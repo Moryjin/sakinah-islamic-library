@@ -1,28 +1,27 @@
 <p align="center">
-  <img src="core/ui/src/main/res/drawable/sakinah_brand_icon.png" alt="Sakinah Brand Icon" width="96" />
+  <img src="core/ui/src/main/res/drawable/sakinah_brand_icon.png" alt="Sakinah Brand Icon" width="112" height="112" />
 </p>
 
-<h1 align="center">Sakinah — Verified Digital Islamic Library (<code>v2.2.0</code>)</h1>
+<h1 align="center">Sakinah — Verified Digital Islamic Library (<code>v2.2.1</code>)</h1>
 
 <p align="center">
-  <strong>Andalusian Sanctuary Edition · In-App Shamela Reader (48 Books + 1 BinBaz Ref) · Four Madhabs &amp; Athari Creed · Offline Prayer &amp; Live Qibla · Media3 Background Audio</strong>
+  <strong>Andalusian Sanctuary Edition · Fluid RTL Navigation &amp; Clean Reader UI · In-App Shamela Reader (48 Books + 1 BinBaz Ref) · Offline Prayer &amp; Live Qibla · Background Audio</strong>
 </p>
 
 <p align="center">
-  <a href="https://github.com/Moryjin/sakinah-islamic-library/actions/workflows/ci.yml"><img src="https://github.com/Moryjin/sakinah-islamic-library/actions/workflows/ci.yml/badge.svg" alt="CI Status" /></a>
-  <a href="https://github.com/Moryjin/sakinah-islamic-library/releases/tag/v2.2.0"><img src="https://img.shields.io/badge/Release-v2.2.0-174E4F?style=flat-square" alt="Release v2.2.0" /></a>
-  <a href="https://github.com/Moryjin/sakinah-islamic-library/releases/download/v2.2.0/sakinah-v2.2.0-kotlin.apk"><img src="https://img.shields.io/badge/Android_APK-4.17_MB-9C661F?style=flat-square&logo=android&logoColor=white" alt="APK 4.17 MB" /></a>
-  <img src="https://img.shields.io/badge/Kotlin-2.1.20-7F52FF?style=flat-square&logo=kotlin&logoColor=white" alt="Kotlin 2.1.20" />
-  <img src="https://img.shields.io/badge/Sources-48_Shamela_%2B_1_BinBaz-1B6652?style=flat-square" alt="48 Shamela + 1 BinBaz" />
-  <img src="https://img.shields.io/badge/App_Privacy-Zero_Ads_%7C_Zero_Analytics-0B1114?style=flat-square" alt="Zero Ads and Zero App Analytics" />
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" alt="MIT License" /></a>
+  <a href="https://github.com/Moryjin/sakinah-islamic-library/releases/latest"><img src="https://img.shields.io/badge/Download_APK-v2.2.1-174E4F?style=for-the-badge&logo=android&logoColor=white" alt="Download APK v2.2.1" /></a>
+  <a href="https://moryjin.github.io/sakinah-islamic-library/"><img src="https://img.shields.io/badge/Website-Live_Showcase-9C661F?style=for-the-badge&logo=githubpages&logoColor=white" alt="Live Showcase" /></a>
+  <a href="https://github.com/Moryjin/sakinah-islamic-library/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Moryjin/sakinah-islamic-library/ci.yml?branch=main&style=for-the-badge&label=Kotlin%20CI&color=1B6652" alt="CI Status" /></a>
+  <img src="https://img.shields.io/badge/Kotlin-2.1.20-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white" alt="Kotlin 2.1.20" />
+  <img src="https://img.shields.io/badge/Sources-48_Shamela_%2B_1_BinBaz-174E4F?style=for-the-badge" alt="48 Shamela + 1 BinBaz" />
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-0B1114?style=for-the-badge" alt="MIT License" /></a>
 </p>
 
 <p align="center">
   <a href="README.md">العربية</a> ·
   <strong>English</strong> ·
   <a href="https://moryjin.github.io/sakinah-islamic-library/">Live Interactive Showcase</a> ·
-  <a href="https://github.com/Moryjin/sakinah-islamic-library/releases/tag/v2.2.0">Download APK &amp; Play AAB</a> ·
+  <a href="https://github.com/Moryjin/sakinah-islamic-library/releases/latest">Download APK &amp; Play AAB (v2.2.1)</a> ·
   <a href="#offline-matrix">Offline Matrix</a> ·
   <a href="#audio-licenses">Audio Licenses</a> ·
   <a href="#privacy-and-provenance">Privacy &amp; Provenance</a>
