@@ -45,6 +45,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.app.sakinah.SakinahViewModel
+import com.app.sakinah.core.data.ShamelaHtmlParser
 import com.app.sakinah.core.model.MadhabBookEntry
 import com.app.sakinah.core.model.MadhabSchool
 import com.app.sakinah.core.model.VERIFIED_MADHAB_BOOKS
@@ -61,6 +62,7 @@ import com.app.sakinah.core.ui.theme.parseSectionColor
 fun MadhabsLibraryScreen(
     vm: SakinahViewModel,
     onBack: () -> Unit,
+    onOpenShamelaBook: (Int) -> Unit,
 ) {
     val c = SakinahTheme.colors
     val context = LocalContext.current
@@ -200,10 +202,16 @@ fun MadhabsLibraryScreen(
             } else {
                 items(filteredBooks, key = { it.id }) { book ->
                     val isSaved = bookmarks.any { it.id == "madhab-${book.id}" }
+                    val shamelaId = remember(book.sourceUrl) { ShamelaHtmlParser.extractBookId(book.sourceUrl) }
                     MadhabBookCard(
                         book = book,
                         isSaved = isSaved,
-                        onOpenSource = { openTrustedExternalUrl(context, book.sourceUrl) },
+                        canReadInApp = shamelaId != null,
+                        onPrimaryRead = {
+                            if (shamelaId != null) onOpenShamelaBook(shamelaId)
+                            else openTrustedExternalUrl(context, book.sourceUrl)
+                        },
+                        onOpenExternal = { openTrustedExternalUrl(context, book.sourceUrl) },
                         onToggleBookmark = { vm.toggleMadhabBookBookmark(book) },
                         onShare = {
                             val shareText = "${book.title}\nالمؤلف: ${book.author}\nالقسم: ${book.school.title} (${book.level})\n\n${book.description}\n\n— المصدر الموثّق (${book.sourceSite}):\n${book.sourceUrl}"
@@ -226,7 +234,9 @@ fun MadhabsLibraryScreen(
 private fun MadhabBookCard(
     book: MadhabBookEntry,
     isSaved: Boolean,
-    onOpenSource: () -> Unit,
+    canReadInApp: Boolean,
+    onPrimaryRead: () -> Unit,
+    onOpenExternal: () -> Unit,
     onToggleBookmark: () -> Unit,
     onShare: () -> Unit,
 ) {
@@ -235,7 +245,7 @@ private fun MadhabBookCard(
 
     SakinahCard(
         borderColor = accent.copy(alpha = 0.35f),
-        onClick = onOpenSource,
+        onClick = onPrimaryRead,
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -274,15 +284,25 @@ private fun MadhabBookCard(
         Spacer(modifier = Modifier.height(6.dp))
         Text(book.description, style = MaterialTheme.typography.bodySmall, color = c.muted)
         Spacer(modifier = Modifier.height(10.dp))
-        Button(
-            onClick = onOpenSource,
-            colors = ButtonDefaults.buttonColors(containerColor = c.surfaceTint, contentColor = c.primary),
-            shape = RoundedCornerShape(14.dp),
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Icon(Icons.Rounded.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp))
-            Spacer(modifier = Modifier.width(6.dp))
-            Text("قراءة الكتاب في ${book.sourceSite} (HTTPS موثّق)")
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(
+                onClick = onPrimaryRead,
+                colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = c.onPrimary),
+                shape = RoundedCornerShape(14.dp),
+                modifier = Modifier.weight(1f),
+            ) {
+                Text(if (canReadInApp) "قراءة صفحات الكتاب داخل التطبيق" else "فتح في ${book.sourceSite}")
+            }
+            if (canReadInApp) {
+                OutlinedButton(
+                    onClick = onOpenExternal,
+                    border = BorderStroke(1.dp, c.border),
+                    shape = RoundedCornerShape(14.dp),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
+                ) {
+                    Icon(Icons.Rounded.OpenInNew, contentDescription = "فتح بالموقع", tint = c.primary, modifier = Modifier.size(18.dp))
+                }
+            }
         }
     }
 }

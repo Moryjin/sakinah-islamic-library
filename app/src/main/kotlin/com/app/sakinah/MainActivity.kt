@@ -45,6 +45,7 @@ import com.app.sakinah.ui.screens.LibraryScreen
 import com.app.sakinah.ui.screens.MadhabsLibraryScreen
 import com.app.sakinah.ui.screens.MethodologyAndSourcesScreen
 import com.app.sakinah.ui.screens.MoreHubScreen
+import com.app.sakinah.ui.screens.PrayerAndQiblaScreen
 import com.app.sakinah.ui.screens.QuranIndexScreen
 import com.app.sakinah.ui.screens.QuranSurahScreen
 import com.app.sakinah.ui.screens.ReaderScreen
@@ -53,6 +54,7 @@ import com.app.sakinah.ui.screens.RecitationsHubScreen
 import com.app.sakinah.ui.screens.SavedScreen
 import com.app.sakinah.ui.screens.SearchScreen
 import com.app.sakinah.ui.screens.SectionDetailScreen
+import com.app.sakinah.ui.screens.ShamelaReaderScreen
 import com.app.sakinah.ui.screens.TasbihScreen
 
 class MainActivity : ComponentActivity() {
@@ -137,6 +139,7 @@ private fun SakinahRootShell(vm: SakinahViewModel) {
                         onOpenTasbih = { navController.navigate("tasbih") },
                         onOpenRecitations = { navController.navigate("recitations") },
                         onOpenMadhabs = { navController.navigate("madhabs") },
+                        onOpenPrayerQibla = { navController.navigate("prayer") },
                         onOpenDownloads = { navController.navigate("downloads") },
                         onOpenMethodology = { navController.navigate("methodology") },
                         onOpenItem = { id -> navController.navigate("reader/$id") },
@@ -174,6 +177,7 @@ private fun SakinahRootShell(vm: SakinahViewModel) {
                         onOpenTasbih = { navController.navigate("tasbih") },
                         onOpenRecitations = { navController.navigate("recitations") },
                         onOpenMadhabs = { navController.navigate("madhabs") },
+                        onOpenPrayerQibla = { navController.navigate("prayer") },
                         onOpenSaved = { navController.navigate("saved") },
                         onOpenDownloads = { navController.navigate("downloads") },
                         onOpenSettings = { navController.navigate("settings") },
@@ -182,7 +186,35 @@ private fun SakinahRootShell(vm: SakinahViewModel) {
                 }
 
                 composable("madhabs") {
-                    MadhabsLibraryScreen(vm = vm, onBack = { navController.popBackStack() })
+                    MadhabsLibraryScreen(
+                        vm = vm,
+                        onBack = { navController.popBackStack() },
+                        onOpenShamelaBook = { bookId -> navController.navigate("shamela/$bookId/1") },
+                    )
+                }
+
+                composable(
+                    route = "shamela/{bookId}/{page}",
+                    arguments = listOf(
+                        navArgument("bookId") { type = NavType.IntType },
+                        navArgument("page") { type = NavType.IntType },
+                    ),
+                ) { entry ->
+                    val bookId = entry.arguments?.getInt("bookId") ?: 6910
+                    val page = entry.arguments?.getInt("page") ?: 1
+                    ShamelaReaderScreen(
+                        bookId = bookId,
+                        initialPage = page,
+                        vm = vm,
+                        onBack = { navController.popBackStack() },
+                    )
+                }
+
+                composable("prayer") {
+                    PrayerAndQiblaScreen(
+                        vm = vm,
+                        onBack = { navController.popBackStack() },
+                    )
                 }
 
                 composable("tasbih") {

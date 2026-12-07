@@ -263,6 +263,12 @@ data class ReadingSettings(
     val dailyWardStreak: Int = 0,
     val tasbihTotalToday: Int = 0,
     val tasbihDateKey: String = "",
+    val selectedCityId: String = "makkah",
+    val customLat: Double? = null,
+    val customLon: Double? = null,
+    val customLocationLabel: String = "",
+    val prayerMethodId: String = "UMM_AL_QURA",
+    val asrHanafi: Boolean = false,
     val morningReminderEnabled: Boolean = false,
     val morningHour: Int = 7,
     val eveningReminderEnabled: Boolean = false,
@@ -517,3 +523,120 @@ val VERIFIED_MADHAB_BOOKS: List<MadhabBookEntry> = listOf(
     MadhabBookEntry("salafi-usul-thalathah", MadhabSchool.SUNNI_SALAFI, "شرح الأصول الثلاثة", "الشيخ عبد الرحمن بن ناصر البراك", "شرح ميسّر", "شرح واضح مؤصّل لمتن الأصول الثلاثة وأدلتها في معرفة العبد ربه ودينه ونبيه.", "المكتبة الشاملة", "https://shamela.ws/book/17774"),
     MadhabBookEntry("salafi-binbaz-fiqh", MadhabSchool.SUNNI_SALAFI, "موسوعة فتاوى الشيخ عبد العزيز بن باز", "سماحة الشيخ عبد العزيز بن باز (ت ١٤٢٠ هـ)", "فتاوى وبحوث", "أقسام الفقه والعقيدة ونور على الدرب من الموقع الرسمي المعتمد للشيخ ابن باز.", "موقع الشيخ ابن باز", "https://binbaz.org.sa/categories/fiqhi"),
 )
+
+// ---- In-App Shamela Book Reader Models ----
+
+data class ShamelaTocItem(
+    val title: String,
+    val pageNumber: Int,
+)
+
+data class ShamelaBookIndex(
+    val bookId: Int,
+    val title: String,
+    val totalPages: Int,
+    val toc: List<ShamelaTocItem>,
+    val sourceUrl: String,
+)
+
+data class ShamelaPageContent(
+    val bookId: Int,
+    val pageNumber: Int,
+    val totalPages: Int,
+    val bookTitle: String,
+    val paragraphs: List<String>,
+    val footnotes: List<String>,
+    val sourceUrl: String,
+)
+
+// ---- Prayer Times & Qibla Models ----
+
+enum class PrayerCalculationMethod(
+    val id: String,
+    val arabicName: String,
+    val fajrAngle: Double,
+    val ishaAngle: Double?,
+    val ishaMinutesAfterMaghrib: Int? = null,
+) {
+    UMM_AL_QURA("UMM_AL_QURA", "تقويم أم القرى (مكة المكرمة)", 18.5, null, 90),
+    MUSLIM_WORLD_LEAGUE("MUSLIM_WORLD_LEAGUE", "رابطة العالم الإسلامي", 18.0, 17.0),
+    EGYPTIAN("EGYPTIAN", "الهيئة المصرية العامة للمساحة", 19.5, 17.5),
+    NORTH_AFRICA("NORTH_AFRICA", "تونس والمغرب العربي", 18.0, 18.0),
+    KARACHI("KARACHI", "جامعة العلوم الإسلامية بكراتشي", 18.0, 18.0),
+    ISNA("ISNA", "أمريكا الشمالية (ISNA)", 15.0, 15.0);
+
+    companion object {
+        fun fromId(id: String): PrayerCalculationMethod = entries.firstOrNull { it.id == id } ?: UMM_AL_QURA
+    }
+}
+
+data class CityPreset(
+    val id: String,
+    val nameAr: String,
+    val countryAr: String,
+    val latitude: Double,
+    val longitude: Double,
+    val tzOffsetHours: Double,
+    val defaultMethod: PrayerCalculationMethod,
+)
+
+val SAKINAH_CITIES: List<CityPreset> = listOf(
+    CityPreset("makkah", "مكة المكرمة", "السعودية", 21.4225, 39.8262, 3.0, PrayerCalculationMethod.UMM_AL_QURA),
+    CityPreset("madinah", "المدينة المنورة", "السعودية", 24.4672, 39.6111, 3.0, PrayerCalculationMethod.UMM_AL_QURA),
+    CityPreset("riyadh", "الرياض", "السعودية", 24.7136, 46.6753, 3.0, PrayerCalculationMethod.UMM_AL_QURA),
+    CityPreset("jeddah", "جدة", "السعودية", 21.4858, 39.1925, 3.0, PrayerCalculationMethod.UMM_AL_QURA),
+    CityPreset("dammam", "الدمام", "السعودية", 26.4207, 50.0888, 3.0, PrayerCalculationMethod.UMM_AL_QURA),
+    CityPreset("cairo", "القاهرة", "مصر", 30.0444, 31.2357, 2.0, PrayerCalculationMethod.EGYPTIAN),
+    CityPreset("alexandria", "الإسكندرية", "مصر", 31.2001, 29.9187, 2.0, PrayerCalculationMethod.EGYPTIAN),
+    CityPreset("tunis", "تونس", "تونس", 36.8065, 10.1815, 1.0, PrayerCalculationMethod.NORTH_AFRICA),
+    CityPreset("sfax", "صفاقس", "تونس", 34.7406, 10.7603, 1.0, PrayerCalculationMethod.NORTH_AFRICA),
+    CityPreset("algiers", "الجزائر", "الجزائر", 36.7538, 3.0588, 1.0, PrayerCalculationMethod.NORTH_AFRICA),
+    CityPreset("rabat", "الرباط", "المغرب", 34.0209, -6.8416, 1.0, PrayerCalculationMethod.NORTH_AFRICA),
+    CityPreset("casablanca", "الدار البيضاء", "المغرب", 33.5731, -7.5898, 1.0, PrayerCalculationMethod.NORTH_AFRICA),
+    CityPreset("tripoli", "طرابلس", "ليبيا", 32.8872, 13.1913, 2.0, PrayerCalculationMethod.EGYPTIAN),
+    CityPreset("jerusalem", "القدس", "فلسطين", 31.7683, 35.2137, 2.0, PrayerCalculationMethod.MUSLIM_WORLD_LEAGUE),
+    CityPreset("amman", "عمّان", "الأردن", 31.9539, 35.9106, 3.0, PrayerCalculationMethod.MUSLIM_WORLD_LEAGUE),
+    CityPreset("damascus", "دمشق", "سوريا", 33.5138, 36.2765, 3.0, PrayerCalculationMethod.MUSLIM_WORLD_LEAGUE),
+    CityPreset("beirut", "بيروت", "لبنان", 33.8938, 35.5018, 2.0, PrayerCalculationMethod.MUSLIM_WORLD_LEAGUE),
+    CityPreset("baghdad", "بغداد", "العراق", 33.3152, 44.3661, 3.0, PrayerCalculationMethod.MUSLIM_WORLD_LEAGUE),
+    CityPreset("kuwait", "الكويت", "الكويت", 29.3759, 47.9774, 3.0, PrayerCalculationMethod.UMM_AL_QURA),
+    CityPreset("doha", "الدوحة", "قطر", 25.2854, 51.5310, 3.0, PrayerCalculationMethod.UMM_AL_QURA),
+    CityPreset("abudhabi", "أبو ظبي", "الإمارات", 24.4539, 54.3773, 4.0, PrayerCalculationMethod.UMM_AL_QURA),
+    CityPreset("dubai", "دبي", "الإمارات", 25.2048, 55.2708, 4.0, PrayerCalculationMethod.UMM_AL_QURA),
+    CityPreset("muscat", "مسقط", "عُمان", 23.5880, 58.3829, 4.0, PrayerCalculationMethod.UMM_AL_QURA),
+    CityPreset("sanaa", "صنعاء", "اليمن", 15.3694, 44.1910, 3.0, PrayerCalculationMethod.UMM_AL_QURA),
+    CityPreset("khartoum", "الخرطوم", "السودان", 15.5007, 32.5599, 2.0, PrayerCalculationMethod.EGYPTIAN),
+    CityPreset("istanbul", "إسطنبول", "تركيا", 41.0082, 28.9784, 3.0, PrayerCalculationMethod.MUSLIM_WORLD_LEAGUE),
+    CityPreset("london", "لندن", "المملكة المتحدة", 51.5072, -0.1276, 0.0, PrayerCalculationMethod.MUSLIM_WORLD_LEAGUE),
+)
+
+data class PrayerTimesDay(
+    val fajrMinutes: Int,
+    val sunriseMinutes: Int,
+    val dhuhrMinutes: Int,
+    val asrMinutes: Int,
+    val maghribMinutes: Int,
+    val ishaMinutes: Int,
+) {
+    fun asOrderedList(): List<Pair<String, Int>> = listOf(
+        "الفجر" to fajrMinutes,
+        "الشروق" to sunriseMinutes,
+        "الظهر" to dhuhrMinutes,
+        "العصر" to asrMinutes,
+        "المغرب" to maghribMinutes,
+        "العشاء" to ishaMinutes,
+    )
+}
+
+fun formatClockMinutes(totalMinutes: Int): String {
+    val normalized = ((totalMinutes % 1440) + 1440) % 1440
+    val h24 = normalized / 60
+    val m = normalized % 60
+    val period = if (h24 < 12) "ص" else "م"
+    val h12 = when {
+        h24 == 0 -> 12
+        h24 > 12 -> h24 - 12
+        else -> h24
+    }
+    return String.format(java.util.Locale.US, "%d:%02d %s", h12, m, period)
+}

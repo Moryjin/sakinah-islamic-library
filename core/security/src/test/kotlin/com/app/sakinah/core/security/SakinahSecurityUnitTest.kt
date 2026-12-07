@@ -95,12 +95,12 @@ class SakinahSecurityUnitTest {
 
     @Test
     fun sakinahLightAndDarkThemesExceedWcagAaContrast() {
-        // Light theme: foreground #1D2B2A on ivory background #FAF7F0
-        assertTrue(SakinahSecurityPolicy.contrastRatio(0xFF1D2B2AL, 0xFFFAF7F0L) >= 7.0)
-        // Dark theme (v1.0.14 high-contrast): foreground #FCFFFC on deep emerald #071511
-        assertTrue(SakinahSecurityPolicy.contrastRatio(0xFFFCFFFCL, 0xFF071511L) >= 12.0)
-        // Dark primary button: onPrimary #0A2B21 on mint primary #A7EED0
-        assertTrue(SakinahSecurityPolicy.contrastRatio(0xFF0A2B21L, 0xFFA7EED0L) >= 8.0)
+        // Andalusian Parchment Light: ink #171F1E on parchment #F5EFE4
+        assertTrue(SakinahSecurityPolicy.contrastRatio(0xFF171F1EL, 0xFFF5EFE4L) >= 12.0)
+        // Midnight Sanctuary Dark: moonlight #F5F2EA on midnight #0B1114
+        assertTrue(SakinahSecurityPolicy.contrastRatio(0xFFF5F2EAL, 0xFF0B1114L) >= 14.0)
+        // Dark primary button: deep teal #0A2627 on turquoise primary #6FE0C8
+        assertTrue(SakinahSecurityPolicy.contrastRatio(0xFF0A2627L, 0xFF6FE0C8L) >= 8.0)
     }
 
     @Test
