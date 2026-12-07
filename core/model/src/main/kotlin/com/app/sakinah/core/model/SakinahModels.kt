@@ -276,6 +276,9 @@ data class ReadingSettings(
     val salawatReminderEnabled: Boolean = false,
     val wardReminderEnabled: Boolean = false,
     val wardHour: Int = 21,
+    val khatmahTargetDays: Int = 30,
+    val khatmahCurrentPage: Int = 1,
+    val hifzBlurMode: Boolean = false,
 )
 
 enum class QuranReciter(

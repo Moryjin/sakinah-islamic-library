@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>سَكينة v2.2 — رقّ الأندلس · المكتبة الإسلامية الرقمية الموثّقة</title>
-  <meta name="description" content="سَكينة v2.2: هوية رقّ الأندلس وسكون المحراب — قارئ داخلي لـ 48 كتاباً من المكتبة الشاملة + مرجع ابن باز (المذاهب الأربعة والعقيدة الأثرية)، مواقيت الصلاة وبوصلة القبلة دون إنترنت، وصوت بالخلفية Media3." />
+  <title>سَكينة v3.0 — المحراب الفلكي · المكتبة الإسلامية الرقمية الموثّقة</title>
+  <meta name="description" content="سَكينة v3.0: القبة السماوية الفلكية لمسار الشمس والهلال، مسبحة الخرز الحركية 60fps، مخطط الختمة ووضع الحفظ، بطاقات الآيات الفنية PNG، وقارئ داخلي لـ 48 كتاباً من المكتبة الشاملة." />
   <link rel="icon" type="image/png" href="assets/icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -20,7 +20,7 @@
         <img src="assets/icon.png" alt="شعار سَكينة" />
         <div class="brand-meta">
           <span>سَكينة · Sakinah</span>
-          <small>v2.3.0 · رقّ الأندلس وسكون المحراب</small>
+          <small>v3.0.0 · المحراب الفلكي ورقّ الأندلس</small>
         </div>
       </a>
       <nav class="nav-links">
@@ -57,7 +57,7 @@
             <div class="cta-row">
               <a class="btn btn-primary" href="https://github.com/Moryjin/sakinah-islamic-library/releases/latest">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                تحميل Android APK (v2.3.0)
+                تحميل Android APK (v3.0.0)
               </a>
               <a class="btn btn-secondary" href="https://github.com/Moryjin/sakinah-islamic-library" target="_blank" rel="noopener">
                 استعراض الشيفرة المفتوحة (MIT)
@@ -77,13 +77,13 @@
         <aside class="sim-shell" aria-label="معاينة تفاعلية لتطبيق سَكينة">
           <div class="sim-header">
             <span>معاينة تفاعلية حية لتجربة التطبيق</span>
-            <span class="pill" style="padding:3px 10px;font-size:0.74rem;">v2.2.0</span>
+            <span class="pill" style="padding:3px 10px;font-size:0.74rem;">v3.0.0</span>
           </div>
           <div class="sim-tabs">
-            <button class="sim-tab active" data-sim="shamela">قارئ الشاملة</button>
-            <button class="sim-tab" data-sim="qibla">الصلاة والقبلة</button>
+            <button class="sim-tab active" data-sim="solar">القبة والمسبحة</button>
+            <button class="sim-tab" data-sim="shamela">قارئ الشاملة</button>
+            <button class="sim-tab" data-sim="qibla">القبلة 60fps</button>
             <button class="sim-tab" data-sim="audio">صوت الخلفية</button>
-            <button class="sim-tab" data-sim="proof">لا سند، لا نص</button>
           </div>
           <div class="sim-screen" id="sim-screen"></div>
         </aside>
@@ -168,7 +168,7 @@
     <section class="section" id="download">
       <div class="section-head">
         <div>
-          <h2>تحميل الإصدار الرسمي <code>v2.2.0</code></h2>
+          <h2>تحميل الإصدار الرسمي <code>v3.0.0</code></h2>
           <p>مبني آلياً عبر <code>GitHub Actions CI</code> ومرفق بالبصمة الأمنية <code>SHA-256</code> للتحقق الكامل.</p>
         </div>
       </div>
@@ -178,18 +178,18 @@
           <h3>حزمة Android APK الأصيلة (4.17 MB)</h3>
           <p>ملف مضغوط ومحسّن بـ <code>R8</code> يتضمن جميع الشاشات والخطوط العربية ومحرك الصلاة والقبلة.</p>
           <div class="cta-row" style="margin:14px 0 0;">
-            <a class="btn btn-primary" href="https://github.com/Moryjin/sakinah-islamic-library/releases/download/v2.2.0/sakinah-v2.2.0-kotlin.apk">تحميل sakinah-v2.2.0-kotlin.apk</a>
+            <a class="btn btn-primary" href="https://github.com/Moryjin/sakinah-islamic-library/releases/latest">تحميل sakinah-v3.0.0-kotlin.apk</a>
           </div>
-          <div class="hash-box">SHA-256: 53337C8D7E62FF38A0E78B25D05954CFD0CD2F8525815B991089FFCF39228528</div>
+          <div class="hash-box">تحقق من SHA256SUMS.txt المرفق مع الإصدار الرسمي v3.0.0</div>
         </div>
         <div class="bento-card">
           <span class="pill gold">لمتجر Google Play</span>
-          <h3>حزمة Android App Bundle — AAB (7.71 MB)</h3>
+          <h3>حزمة Android App Bundle — AAB</h3>
           <p>الحزمة الرسمية المهيأة للنشر المباشر على Google Play Console مع التوزيع الديناميكي.</p>
           <div class="cta-row" style="margin:14px 0 0;">
-            <a class="btn btn-secondary" href="https://github.com/Moryjin/sakinah-islamic-library/releases/download/v2.2.0/sakinah-v2.2.0-play.aab">تحميل sakinah-v2.2.0-play.aab</a>
+            <a class="btn btn-secondary" href="https://github.com/Moryjin/sakinah-islamic-library/releases/latest">تحميل sakinah-v3.0.0-play.aab</a>
           </div>
-          <div class="hash-box">SHA-256: A84A504E46D2F7E4C4DD1DA2242492A45A23BCC320E081AC1E196B76209F1EAF</div>
+          <div class="hash-box">مبني آلياً عبر GitHub Actions CI + SHA256SUMS.txt</div>
         </div>
       </div>
     </section>
@@ -197,7 +197,7 @@
 
   <footer>
     <div class="container">
-      <strong>سَكينة — المكتبة الإسلامية الرقمية (<code>v2.2.0</code> · رقّ الأندلس)</strong> · مفتوحة المصدر برخصة MIT · بلا إعلانات · بلا تتبع · لا سند، لا نص.
+      <strong>سَكينة — المكتبة الإسلامية الرقمية (<code>v3.0.0</code> · المحراب الفلكي)</strong> · مفتوحة المصدر برخصة MIT · بلا إعلانات · بلا تتبع · لا سند، لا نص.
     </div>
   </footer>
 
@@ -218,6 +218,8 @@
     let simCityIdx = 0;
     let simPlaying = true;
     let simSleep = 30;
+    let simTasbih = 12;
+    let simSolarPct = 64;
 
     const simCities = [
       { name: "تونس", deg: 113.2, dir: "الجنوب الشرقي", next: "العصر 3:42 م", dist: "3,210 كم" },
@@ -229,7 +231,38 @@
 
     function renderSim(tab) {
       simTabs.forEach((t) => t.classList.toggle("active", t.dataset.sim === tab));
-      if (tab === "shamela") {
+      if (tab === "solar") {
+        const rad = Math.PI * (1 - simSolarPct / 100);
+        const ox = 150 + Math.cos(rad) * 110;
+        const oy = 96 - Math.sin(rad) * 72;
+        simScreen.innerHTML = `
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <h3>القبة الفلكية ومسبحة الخرز</h3>
+              <span class="pill gold" style="padding:2px 10px;font-size:0.74rem;">أصيل العصر · 28 جمادى الآخرة</span>
+            </div>
+            <svg viewBox="0 0 300 110" style="width:100%;height:105px;background:linear-gradient(135deg,#0C4D40,#146856);border-radius:14px;display:block;">
+              <line x1="20" y1="96" x2="280" y2="96" stroke="rgba(255,255,255,0.28)" stroke-width="1.5"/>
+              <path d="M 40 96 A 110 72 0 0 1 260 96" fill="none" stroke="rgba(255,255,255,0.24)" stroke-dasharray="6 6" stroke-width="2"/>
+              <circle cx="${ox}" cy="${oy}" r="16" fill="rgba(242,193,102,0.28)"/>
+              <circle cx="${ox}" cy="${oy}" r="8" fill="#F2C166"/>
+            </svg>
+            <div style="margin-top:10px;padding:10px;border-radius:12px;background:var(--surface);border:1px solid var(--border);text-align:center;">
+              <div style="font-size:0.78rem;color:var(--muted);margin-bottom:6px;">مسبحة الخرز الحركية — سبحان الله (${simTasbih} / 33)</div>
+              <div style="display:flex;justify-content:center;gap:8px;align-items:center;margin-bottom:8px;">
+                ${[0,1,2,3,4,5,6].map(i => `<span style="width:${i===3?22:14}px;height:${i===3?22:14}px;border-radius:50%;background:${i===3?'#C3944B':'#174E4F'};display:inline-block;box-shadow:inset 2px 2px 4px rgba(255,255,255,0.45);transition:transform 0.2s;"></span>`).join("")}
+              </div>
+              <div class="sim-controls" style="justify-content:center;">
+                <button class="mini-btn primary" id="sim-tasbih-tap">تسبيح (+1)</button>
+                <button class="mini-btn" id="sim-solar-step">تحريك مسار الشمس</button>
+              </div>
+            </div>
+          </div>
+          <div class="proof-strip">جديد v3.0: قبة فلكية 60fps + مسبحة خرز + مخطط الختمة ووضع الحفظ + بطاقات PNG</div>
+        `;
+        document.getElementById("sim-tasbih-tap").onclick = () => { simTasbih = (simTasbih + 1) % 34; renderSim("solar"); };
+        document.getElementById("sim-solar-step").onclick = () => { simSolarPct = (simSolarPct + 18) % 100; renderSim("solar"); };
+      } else if (tab === "shamela") {
         const pages = {
           68: {
             chapter: "كتاب الطهارة — باب ما تكون به الطهارة من الماء",
@@ -334,7 +367,7 @@
       }
     }
     simTabs.forEach((t) => t.addEventListener("click", () => renderSim(t.dataset.sim)));
-    renderSim("shamela");
+    renderSim("solar");
 
     // 49 Verified Books Interactive Explorer
     const books = [

@@ -53,6 +53,9 @@ class SakinahStorage(context: Context) {
             salawatReminderEnabled = p[KEY_REM_SALAWAT] ?: false,
             wardReminderEnabled = p[KEY_REM_WARD] ?: false,
             wardHour = p[KEY_REM_WARD_H] ?: 21,
+            khatmahTargetDays = (p[KEY_KHATMAH_DAYS] ?: 30).coerceIn(7, 365),
+            khatmahCurrentPage = (p[KEY_KHATMAH_PAGE] ?: 1).coerceIn(1, 604),
+            hifzBlurMode = p[KEY_HIFZ_BLUR] ?: false,
         )
     }
 
@@ -102,6 +105,9 @@ class SakinahStorage(context: Context) {
                 salawatReminderEnabled = p[KEY_REM_SALAWAT] ?: false,
                 wardReminderEnabled = p[KEY_REM_WARD] ?: false,
                 wardHour = p[KEY_REM_WARD_H] ?: 21,
+                khatmahTargetDays = (p[KEY_KHATMAH_DAYS] ?: 30).coerceIn(7, 365),
+                khatmahCurrentPage = (p[KEY_KHATMAH_PAGE] ?: 1).coerceIn(1, 604),
+                hifzBlurMode = p[KEY_HIFZ_BLUR] ?: false,
             )
             val next = transform(current)
             p[KEY_THEME] = next.themeMode.name
@@ -136,6 +142,9 @@ class SakinahStorage(context: Context) {
             p[KEY_REM_SALAWAT] = next.salawatReminderEnabled
             p[KEY_REM_WARD] = next.wardReminderEnabled
             p[KEY_REM_WARD_H] = next.wardHour
+            p[KEY_KHATMAH_DAYS] = next.khatmahTargetDays.coerceIn(7, 365)
+            p[KEY_KHATMAH_PAGE] = next.khatmahCurrentPage.coerceIn(1, 604)
+            p[KEY_HIFZ_BLUR] = next.hifzBlurMode
         }
     }
 
@@ -229,5 +238,8 @@ class SakinahStorage(context: Context) {
         private val KEY_REM_SALAWAT = booleanPreferencesKey("rem_salawat")
         private val KEY_REM_WARD = booleanPreferencesKey("rem_ward")
         private val KEY_REM_WARD_H = intPreferencesKey("rem_ward_h")
+        private val KEY_KHATMAH_DAYS = intPreferencesKey("khatmah_target_days")
+        private val KEY_KHATMAH_PAGE = intPreferencesKey("khatmah_current_page")
+        private val KEY_HIFZ_BLUR = booleanPreferencesKey("hifz_blur_mode")
     }
 }

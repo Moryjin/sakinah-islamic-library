@@ -81,11 +81,14 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.app.sakinah.SakinahViewModel
 import com.app.sakinah.core.data.PrayerAndQiblaEngine
+import com.app.sakinah.core.data.SakinahKhatmahAndSolarEngine
 import com.app.sakinah.core.model.PrayerCalculationMethod
 import com.app.sakinah.core.model.SAKINAH_CITIES
 import com.app.sakinah.core.model.formatClockMinutes
 import com.app.sakinah.core.ui.components.IslamicGeometricBackdrop
+import com.app.sakinah.core.ui.components.LiveSolarArcSkyDome
 import com.app.sakinah.core.ui.components.SakinahCard
+import com.app.sakinah.core.ui.components.SakinahRollingNumber
 import com.app.sakinah.core.ui.components.SakinahSearchField
 import com.app.sakinah.core.ui.components.SakinahStatusChip
 import com.app.sakinah.core.ui.components.SakinahTopBar
@@ -161,6 +164,24 @@ fun PrayerAndQiblaScreen(
     }
     val (nextPrayerName, remainingMin) = remember(prayerDay, nowMinuteOfDay) {
         PrayerAndQiblaEngine.findNextPrayer(prayerDay, nowMinuteOfDay)
+    }
+    val solarSkyState = remember(prayerDay, nowMinuteOfDay) {
+        SakinahKhatmahAndSolarEngine.computeSolarSkyState(
+            nowMinutes = nowMinuteOfDay,
+            fajrMin = prayerDay.fajrMinutes,
+            sunriseMin = prayerDay.sunriseMinutes,
+            dhuhrMin = prayerDay.dhuhrMinutes,
+            asrMin = prayerDay.asrMinutes,
+            maghribMin = prayerDay.maghribMinutes,
+            ishaMin = prayerDay.ishaMinutes,
+        )
+    }
+    val hijriDateLabel = remember {
+        SakinahKhatmahAndSolarEngine.approximateHijriDateAr(
+            calToday.get(Calendar.YEAR),
+            calToday.get(Calendar.MONTH) + 1,
+            calToday.get(Calendar.DAY_OF_MONTH),
+        )
     }
     val qiblaBearing = remember(activeLat, activeLon) {
         PrayerAndQiblaEngine.computeQiblaBearing(activeLat, activeLon)
@@ -252,20 +273,41 @@ fun PrayerAndQiblaScreen(
                                     .padding(20.dp),
                                 verticalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
-                                Text("الصلاة القادمة — $activeLocationTitle", style = MaterialTheme.typography.labelLarge, color = Color(0xFFDDF5EB))
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Text("$hijriDateLabel · ${solarSkyState.phase.labelAr}", style = MaterialTheme.typography.labelMedium, color = Color(0xFFFFE5A8))
+                                    Text(activeLocationTitle, style = MaterialTheme.typography.labelSmall, color = Color(0xFFDDF5EB))
+                                }
+                                LiveSolarArcSkyDome(
+                                    progress = solarSkyState.progress,
+                                    isDaytime = solarSkyState.isDaytime,
+                                    modifier = Modifier.fillMaxWidth(),
+                                )
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.Bottom,
                                 ) {
-                                    Text(nextPrayerName, style = MaterialTheme.typography.headlineLarge, color = Color.White)
+                                    Column {
+                                        Text("الصلاة القادمة", style = MaterialTheme.typography.labelSmall, color = Color(0xFFDDF5EB))
+                                        Text(nextPrayerName, style = MaterialTheme.typography.headlineLarge, color = Color.White)
+                                    }
                                     val remH = remainingMin / 60
                                     val remM = remainingMin % 60
-                                    SakinahStatusChip(
-                                        label = "بعد ${remH}س ${remM}د",
-                                        containerColor = Color(0xFFC3944B).copy(alpha = 0.36f),
-                                        contentColor = Color(0xFFFFF0CA),
-                                    )
+                                    Surface(
+                                        shape = RoundedCornerShape(50),
+                                        color = Color(0xFFC3944B).copy(alpha = 0.36f),
+                                    ) {
+                                        SakinahRollingNumber(
+                                            value = "بعد ${remH}س ${remM}د",
+                                            style = MaterialTheme.typography.labelLarge,
+                                            color = Color(0xFFFFF0CA),
+                                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                                        )
+                                    }
                                 }
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     Button(
@@ -502,9 +544,9 @@ private fun QiblaCompassTab(
                     }
                     if (deg != null) {
                         val normalized = ((deg % 360f) + 360f) % 360f
-                        // Low-pass circular smoothing
-                        val diff = ((normalized - azimuthDeg + 540f) % 360f) - 180f
-                        azimuthDeg = ((azimuthDeg + diff * 0.18f) + 360f) % 360f
+                        // Shortest-arc circular low-pass smoothing (zero 359 <-> 0 jump)
+                        val diff = SakinahKhatmahAndSolarEngine.shortestCompassDelta(azimuthDeg, normalized)
+                        azimuthDeg = ((azimuthDeg + diff * 0.2f) + 360f) % 360f
                     }
                 }
 
@@ -521,8 +563,8 @@ private fun QiblaCompassTab(
         }
     }
 
-    val deltaToQibla = (((qiblaBearing.toFloat() - azimuthDeg) + 540f) % 360f) - 180f
-    val isAligned = sensorAvailable && abs(deltaToQibla) <= 5f
+    val deltaToQibla = SakinahKhatmahAndSolarEngine.shortestCompassDelta(azimuthDeg, qiblaBearing.toFloat())
+    val isAligned = sensorAvailable && abs(deltaToQibla) <= 4.5f
 
     LaunchedEffect(isAligned) {
         if (isAligned && !wasAligned) {
@@ -572,6 +614,19 @@ private fun QiblaCompassTab(
                     val cx = size.width / 2f
                     val cy = size.height / 2f
                     val r = size.minDimension / 2f - 8f
+
+                    // Golden-Emerald Magnetic Lock Halo when aligned
+                    if (isAligned) {
+                        drawCircle(
+                            brush = Brush.radialGradient(
+                                colors = listOf(c.success.copy(alpha = 0.26f), c.gold.copy(alpha = 0.12f), Color.Transparent),
+                                center = Offset(cx, cy),
+                                radius = r + 14.dp.toPx(),
+                            ),
+                            radius = r + 14.dp.toPx(),
+                            center = Offset(cx, cy),
+                        )
+                    }
 
                     // Outer ring
                     drawCircle(

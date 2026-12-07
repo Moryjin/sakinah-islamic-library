@@ -4,14 +4,14 @@
   <img src="core/ui/src/main/res/drawable/sakinah_brand_icon.png" alt="شعار سَكينة — رقّ الأندلس" width="112" height="112" />
 </p>
 
-<h1 align="center">سَكينة — المكتبة الإسلامية الرقمية (<code>Sakinah v2.3.0</code>)</h1>
+<h1 align="center">سَكينة — المكتبة الإسلامية الرقمية (<code>Sakinah v3.0.0</code>)</h1>
 
 <p align="center">
-  <strong>إصدار «رقّ الأندلس وسكون المحراب» بواجهة صافية وانتقالات سلسة تدعم RTL · القارئ الداخلي للشاملة · المذاهب الأربعة والعقيدة الأثرية · مواقيت الصلاة والقبلة · تلاوات بالخلفية</strong>
+  <strong>إصدار «محراب الأندلس v3.0» · القبة السماوية الفلكية لمسار الشمس والهلال · مسبحة الخرز الحركية 60fps · مخطط الختمة ووضع الحفظ بالتغطية · بطاقات الآيات والأحاديث الفنية (PNG) · أذكار البطاقات التفاعلية · القارئ الداخلي للشاملة مع النسخ بالسند</strong>
 </p>
 
 <p align="center">
-  <a href="https://github.com/Moryjin/sakinah-islamic-library/releases/latest"><img src="https://img.shields.io/badge/Download_APK-v2.3.0-174E4F?style=for-the-badge&logo=android&logoColor=white" alt="Download APK v2.3.0" /></a>
+  <a href="https://github.com/Moryjin/sakinah-islamic-library/releases/latest"><img src="https://img.shields.io/badge/Download_APK-v3.0.0-174E4F?style=for-the-badge&logo=android&logoColor=white" alt="Download APK v3.0.0" /></a>
   <a href="https://moryjin.github.io/sakinah-islamic-library/"><img src="https://img.shields.io/badge/Website-Live_Showcase-9C661F?style=for-the-badge&logo=githubpages&logoColor=white" alt="Live Showcase" /></a>
   <a href="https://github.com/Moryjin/sakinah-islamic-library/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Moryjin/sakinah-islamic-library/ci.yml?branch=main&style=for-the-badge&label=Kotlin%20CI&color=1B6652" alt="CI Status" /></a>
   <img src="https://img.shields.io/badge/Kotlin-2.1.20-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white" alt="Kotlin 2.1.20" />
@@ -23,7 +23,7 @@
   <strong>العربية</strong> ·
   <a href="README_EN.md">English</a> ·
   <a href="https://moryjin.github.io/sakinah-islamic-library/">الموقع التفاعلي المباشر</a> ·
-  <a href="https://github.com/Moryjin/sakinah-islamic-library/releases/latest">تحميل APK &amp; Play AAB (v2.3.0)</a> ·
+  <a href="https://github.com/Moryjin/sakinah-islamic-library/releases/latest">تحميل APK &amp; Play AAB (v3.0.0)</a> ·
   <a href="#gallery">المعرض البصري</a> ·
   <a href="#offline-matrix">العمل دون إنترنت</a> ·
   <a href="#madhabs">الفهرس (48+1)</a> ·
@@ -46,8 +46,21 @@
 
 ---
 
+## الجديد في `Sakinah v3.0.0` (إصدار المحراب الفلكي)
+
+| الميزة الجديدة في `v3.0.0` | التفاصيل العملية داخل التطبيق |
+| :--- | :--- |
+| **القبة السماوية الحية (`LiveSolarArcSkyDome`) + التاريخ الهجري** | قوس فلكي `60fps` يتتبع مسار الشمس نهاراً والهلال ليلاً وفق مواقيت مدينتك الفعلية، مع عدّاد تنازلي متدحرج للصلاة القادمة وتاريخ هجري محلي دون إنترنت. |
+| **بوصلة القبلة المغناطيسية (`±4.5°`)** | دوران بأقصر زاوية دون قفزات عند `359° ↔ 0°` مع هالة زمردية-ذهبية واهتزاز لمسي عند محاذاة القبلة بدقة. |
+| **مخطط الختمة الذكي + وضع الحفظ (`Hifz Mode`)** | حدّد هدف الختمة (`15 / 30 / 60` يوماً) وتابع الجزء والصفحة اليومية؛ وفي السورة فعّل وضع الحفظ لإخفاء الآيات وكشفها بالضغط عند المراجعة. |
+| **بطاقات الآيات والأحاديث الفنية (`1080×1350 PNG`)** | صمّم وشارك أي آية أو حديث كبطاقة فنية مزخرفة بـ `4` أنماط (`زمردي ليلي`، `رقّ مذهّب`، `رخام أندلسي`، `ليل حالك`) مباشرة عبر `FileProvider`. |
+| **مسبحة الخرز الحركية (`60fps`) + بطاقات الأذكار التفاعلية** | خرز مسبحة ينزلق بفيزياء نابضية مع كل تسبيحة وعدّاد متدحرج، بالإضافة إلى وضع البطاقات التفاعلي في حصن المسلم بالانتقال التلقائي عند اكتمال الذكر. |
+| **ترقية قارئ الشاملة الداخلي** | شريط تقدّم للقراءة أعلى الصفحة، تصفية فورية للفقرات داخل الصفحة، وزر نسخ موثّق بالسند (`«النص» — [الكتاب · صفحة X]`). |
+
+---
+
 <a id="gallery"></a>
-## معرض واجهات سَكينة `v2.2`
+## معرض واجهات سَكينة `v3.0`
 
 <p align="center">
   <img src="docs/images/sakinah-v22-screens-showcase.png" alt="معرض شاشات سَكينة v2.2 — الرئيسية، قارئ الشاملة الداخلي، الصلاة والقبلة، وصوت الخلفية Media3" width="100%" />

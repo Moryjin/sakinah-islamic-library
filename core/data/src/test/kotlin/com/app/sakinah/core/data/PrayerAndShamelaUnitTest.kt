@@ -93,4 +93,57 @@ class PrayerAndShamelaUnitTest {
         assertTrue(page.footnotes[0].contains("أخرجه البخاري"))
         assertEquals(7955, page.totalPages)
     }
+
+    @Test
+    fun solarSkyStateHandlesDaytimeAndMidnightWraparound() {
+        val noon = SakinahKhatmahAndSolarEngine.computeSolarSkyState(
+            nowMinutes = 12 * 60,
+            fajrMin = 5 * 60,
+            sunriseMin = 6 * 60,
+            dhuhrMin = 12 * 60,
+            asrMin = 15 * 60,
+            maghribMin = 18 * 60,
+            ishaMin = 19 * 60 + 30,
+        )
+        assertTrue(noon.isDaytime)
+        assertEquals(0.5f, noon.progress, 0.02f)
+        assertEquals(SkyPhase.NOON, noon.phase)
+
+        val afterMidnight = SakinahKhatmahAndSolarEngine.computeSolarSkyState(
+            nowMinutes = 1 * 60,
+            fajrMin = 5 * 60,
+            sunriseMin = 6 * 60,
+            dhuhrMin = 12 * 60,
+            asrMin = 15 * 60,
+            maghribMin = 18 * 60,
+            ishaMin = 19 * 60 + 30,
+        )
+        assertTrue(!afterMidnight.isDaytime)
+        assertTrue(afterMidnight.progress in 0.5f..0.7f)
+        assertEquals(SkyPhase.NIGHT_STARS, afterMidnight.phase)
+    }
+
+    @Test
+    fun shortestCompassDeltaWrapsCleanlyAcrossZero() {
+        assertEquals(2f, SakinahKhatmahAndSolarEngine.shortestCompassDelta(359f, 1f), 0.01f)
+        assertEquals(-2f, SakinahKhatmahAndSolarEngine.shortestCompassDelta(1f, 359f), 0.01f)
+        assertEquals(0f, SakinahKhatmahAndSolarEngine.shortestCompassDelta(180f, 180f), 0.01f)
+    }
+
+    @Test
+    fun khatmahPlannerAndHijriDateAreBoundsSafe() {
+        val plan = SakinahKhatmahAndSolarEngine.computeKhatmahProgress(currentPage = 1, targetDays = 30)
+        assertEquals(21, plan.dailyPagesGoal)
+        assertEquals(1, plan.currentJuz)
+        assertEquals(603, plan.remainingPages)
+
+        val extreme = SakinahKhatmahAndSolarEngine.computeKhatmahProgress(currentPage = 999, targetDays = 0)
+        assertEquals(604, extreme.currentPage)
+        assertEquals(7, extreme.targetDays)
+        assertEquals(0, extreme.remainingPages)
+        assertEquals(30, extreme.currentJuz)
+
+        val hijri = SakinahKhatmahAndSolarEngine.approximateHijriDateAr(2026, 12, 8)
+        assertTrue("Expected Arabic Hijri suffix هـ, got: $hijri", hijri.endsWith("هـ"))
+    }
 }

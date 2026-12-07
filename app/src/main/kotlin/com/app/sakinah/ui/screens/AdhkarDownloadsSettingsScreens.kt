@@ -63,7 +63,10 @@ import androidx.compose.runtime.setValue
 import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.app.sakinah.SakinahViewModel
@@ -98,6 +101,9 @@ fun AdhkarScreen(
     var loadingOnline by remember { mutableStateOf(false) }
     var errorOnline by remember { mutableStateOf<String?>(null) }
     val tapCounts = remember { mutableStateMapOf<Int, Int>() }
+    var deckMode by remember { mutableStateOf(true) }
+    var deckIndex by remember(selectedCatId) { mutableIntStateOf(0) }
+    val haptic = LocalHapticFeedback.current
 
     LaunchedEffect(tabIndex) {
         if (tabIndex == 1 && categories.isEmpty()) {
@@ -146,33 +152,165 @@ fun AdhkarScreen(
                 errorOnline != null -> Box(modifier = Modifier.padding(16.dp)) {
                     SakinahEmptyState(title = "تعذر التحميل", subtitle = errorOnline.orEmpty())
                 }
-                else -> LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    items(catDhikrs, key = { it.id }) { d ->
-                        val count = tapCounts[d.id] ?: 0
-                        SakinahCard(
-                            onClick = { tapCounts[d.id] = count + 1 },
+                else -> {
+                    Column(modifier = Modifier.fillMaxSize()) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 6.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            Text(d.text, style = MaterialTheme.typography.bodyLarge, color = c.foreground)
-                            Spacer(modifier = Modifier.height(10.dp))
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically,
+                            OutlinedButton(
+                                onClick = { deckMode = true },
+                                border = BorderStroke(1.dp, if (deckMode) c.primary else c.border),
+                                modifier = Modifier.weight(1f),
                             ) {
-                                SakinahStatusChip(label = "المطلوب: ${d.repeat} · عدّك: $count")
-                                if (count > 0) {
-                                    OutlinedButton(onClick = { tapCounts[d.id] = 0 }) {
-                                        Text("تصفير", color = c.primary)
+                                Text("وضع البطاقة الهادئة", color = if (deckMode) c.primary else c.muted)
+                            }
+                            OutlinedButton(
+                                onClick = { deckMode = false },
+                                border = BorderStroke(1.dp, if (!deckMode) c.primary else c.border),
+                                modifier = Modifier.weight(1f),
+                            ) {
+                                Text("قائمة الأذكار (${catDhikrs.size})", color = if (!deckMode) c.primary else c.muted)
+                            }
+                        }
+
+                        if (deckMode && catDhikrs.isNotEmpty()) {
+                            val safeIdx = deckIndex.coerceIn(0, catDhikrs.lastIndex)
+                            val activeDhikr = catDhikrs[safeIdx]
+                            val targetCount = activeDhikr.repeat.coerceAtLeast(1)
+                            val doneCount = tapCounts[activeDhikr.id] ?: 0
+                            val remaining = (targetCount - doneCount).coerceAtLeast(0)
+                            val progress = (doneCount.toFloat() / targetCount.toFloat()).coerceIn(0f, 1f)
+
+                            LazyColumn(
+                                modifier = Modifier.fillMaxSize(),
+                                contentPadding = PaddingValues(16.dp),
+                                verticalArrangement = Arrangement.spacedBy(12.dp),
+                            ) {
+                                item {
+                                    LinearProgressIndicator(
+                                        progress = { (safeIdx + 1).toFloat() / catDhikrs.size.toFloat() },
+                                        modifier = Modifier.fillMaxWidth().height(6.dp),
+                                        color = c.gold,
+                                        trackColor = c.border,
+                                    )
+                                }
+                                item {
+                                    SakinahCard(
+                                        containerColor = c.surfaceTint,
+                                        borderColor = if (remaining == 0) c.success else c.primary.copy(alpha = 0.45f),
+                                        contentPadding = PaddingValues(20.dp),
+                                        onClick = {
+                                            val next = doneCount + 1
+                                            tapCounts[activeDhikr.id] = next
+                                            if (next >= targetCount) {
+                                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                                if (safeIdx < catDhikrs.lastIndex) {
+                                                    deckIndex = safeIdx + 1
+                                                }
+                                            } else {
+                                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                            }
+                                        },
+                                    ) {
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.SpaceBetween,
+                                            verticalAlignment = Alignment.CenterVertically,
+                                        ) {
+                                            SakinahStatusChip(label = "ذكر ${safeIdx + 1} من ${catDhikrs.size}")
+                                            SakinahStatusChip(
+                                                label = if (remaining == 0) "اكتمل ✓" else "متبقي $remaining من $targetCount",
+                                                containerColor = if (remaining == 0) c.success.copy(alpha = 0.2f) else c.goldSoft,
+                                                contentColor = if (remaining == 0) c.success else c.gold,
+                                            )
+                                        }
+                                        Spacer(modifier = Modifier.height(14.dp))
+                                        Text(
+                                            text = activeDhikr.text,
+                                            style = MaterialTheme.typography.titleLarge,
+                                            color = c.foreground,
+                                            textAlign = TextAlign.Center,
+                                            modifier = Modifier.fillMaxWidth(),
+                                        )
+                                        Spacer(modifier = Modifier.height(16.dp))
+                                        LinearProgressIndicator(
+                                            progress = { progress },
+                                            modifier = Modifier.fillMaxWidth().height(8.dp),
+                                            color = if (remaining == 0) c.success else c.primary,
+                                            trackColor = c.border,
+                                        )
+                                        Spacer(modifier = Modifier.height(10.dp))
+                                        Text(
+                                            text = "اضغط على البطاقة للتسبيح والانتقال التلقائي",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = c.muted,
+                                            textAlign = TextAlign.Center,
+                                            modifier = Modifier.fillMaxWidth(),
+                                        )
                                     }
                                 }
+                                item {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                    ) {
+                                        OutlinedButton(
+                                            onClick = { if (safeIdx > 0) deckIndex = safeIdx - 1 },
+                                            enabled = safeIdx > 0,
+                                            border = BorderStroke(1.dp, c.border),
+                                            modifier = Modifier.weight(1f),
+                                        ) {
+                                            Text("الذكر السابق", color = c.foreground)
+                                        }
+                                        Button(
+                                            onClick = { if (safeIdx < catDhikrs.lastIndex) deckIndex = safeIdx + 1 },
+                                            enabled = safeIdx < catDhikrs.lastIndex,
+                                            colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = c.onPrimary),
+                                            modifier = Modifier.weight(1f),
+                                        ) {
+                                            Text("الذكر التالي")
+                                        }
+                                    }
+                                }
+                                item { Spacer(modifier = Modifier.height(84.dp)) }
+                            }
+                        } else {
+                            LazyColumn(
+                                modifier = Modifier.fillMaxSize(),
+                                contentPadding = PaddingValues(16.dp),
+                                verticalArrangement = Arrangement.spacedBy(10.dp),
+                            ) {
+                                items(catDhikrs, key = { it.id }) { d ->
+                                    val count = tapCounts[d.id] ?: 0
+                                    SakinahCard(
+                                        onClick = {
+                                            tapCounts[d.id] = count + 1
+                                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                        },
+                                    ) {
+                                        Text(d.text, style = MaterialTheme.typography.bodyLarge, color = c.foreground)
+                                        Spacer(modifier = Modifier.height(10.dp))
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.SpaceBetween,
+                                            verticalAlignment = Alignment.CenterVertically,
+                                        ) {
+                                            SakinahStatusChip(label = "المطلوب: ${d.repeat} · عدّك: $count")
+                                            if (count > 0) {
+                                                OutlinedButton(onClick = { tapCounts[d.id] = 0 }) {
+                                                    Text("تصفير", color = c.primary)
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                                item { Spacer(modifier = Modifier.height(84.dp)) }
                             }
                         }
                     }
-                    item { Spacer(modifier = Modifier.height(84.dp)) }
                 }
             }
         } else if (tabIndex == 0) {

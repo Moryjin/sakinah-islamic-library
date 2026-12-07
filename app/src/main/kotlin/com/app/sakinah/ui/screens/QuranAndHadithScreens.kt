@@ -23,6 +23,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.BookmarkBorder
 import androidx.compose.material.icons.rounded.CloudDone
@@ -34,12 +35,17 @@ import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -48,11 +54,13 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
@@ -62,7 +70,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.app.sakinah.SakinahDomainLogic
+import com.app.sakinah.SakinahVerseCardGenerator
 import com.app.sakinah.SakinahViewModel
+import com.app.sakinah.VerseCardStyle
+import com.app.sakinah.core.data.SakinahKhatmahAndSolarEngine
 import com.app.sakinah.core.model.DownloadPackId
 import com.app.sakinah.core.model.DownloadStatus
 import com.app.sakinah.core.model.HadithBookSummary
@@ -186,6 +197,94 @@ fun QuranIndexScreen(
                 contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
+                // Smart Khatmah Planner Card
+                if (query.isBlank() && revFilter == "ALL") {
+                    item(key = "khatmah_planner") {
+                        val khatmah = remember(settings.khatmahCurrentPage, settings.khatmahTargetDays) {
+                            SakinahKhatmahAndSolarEngine.computeKhatmahProgress(
+                                currentPage = settings.khatmahCurrentPage,
+                                targetDays = settings.khatmahTargetDays,
+                            )
+                        }
+                        SakinahCard(
+                            containerColor = c.surfaceTint,
+                            borderColor = c.gold.copy(alpha = 0.45f),
+                            contentPadding = PaddingValues(16.dp),
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Column {
+                                    Text("مخطط الختمة الذكي", style = MaterialTheme.typography.titleMedium, color = c.primary)
+                                    Text(
+                                        "الجزء ${khatmah.currentJuz} · صفحة ${khatmah.currentPage} من ٦٠٤",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = c.muted,
+                                    )
+                                }
+                                SakinahStatusChip(
+                                    label = "${khatmah.dailyPagesGoal} صفحة/يوم",
+                                    containerColor = c.goldSoft,
+                                    contentColor = c.gold,
+                                )
+                            }
+                            Spacer(modifier = Modifier.height(10.dp))
+                            LinearProgressIndicator(
+                                progress = { khatmah.percent },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(7.dp)
+                                    .clip(RoundedCornerShape(50)),
+                                color = c.primary,
+                                trackColor = c.border,
+                            )
+                            Spacer(modifier = Modifier.height(10.dp))
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    listOf(15, 30, 60).forEach { days ->
+                                        val active = khatmah.targetDays == days
+                                        Surface(
+                                            shape = RoundedCornerShape(50),
+                                            color = if (active) c.primary else c.surface,
+                                            border = BorderStroke(1.dp, if (active) c.primary else c.border),
+                                            modifier = Modifier
+                                                .clip(RoundedCornerShape(50))
+                                                .clickable { vm.setKhatmahPlan(days, khatmah.currentPage) },
+                                        ) {
+                                            Text(
+                                                text = "$days يوم",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = if (active) c.onPrimary else c.foreground,
+                                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                                            )
+                                        }
+                                    }
+                                }
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    IconButton(
+                                        onClick = { vm.setKhatmahPlan(khatmah.targetDays, (khatmah.currentPage - 1).coerceAtLeast(1)) },
+                                        modifier = Modifier.size(32.dp),
+                                    ) {
+                                        Icon(Icons.Rounded.Remove, contentDescription = "صفحة سابقة", tint = c.primary, modifier = Modifier.size(18.dp))
+                                    }
+                                    Text("ص ${khatmah.currentPage}", style = MaterialTheme.typography.labelMedium, color = c.foreground)
+                                    IconButton(
+                                        onClick = { vm.setKhatmahPlan(khatmah.targetDays, (khatmah.currentPage + 1).coerceAtMost(604)) },
+                                        modifier = Modifier.size(32.dp),
+                                    ) {
+                                        Icon(Icons.Rounded.Add, contentDescription = "صفحة تالية", tint = c.primary, modifier = Modifier.size(18.dp))
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
                 items(filtered, key = { it.number }) { s ->
                     SakinahCard(
                         contentPadding = PaddingValues(14.dp),
@@ -227,6 +326,7 @@ fun QuranIndexScreen(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun QuranSurahScreen(
     surahNumber: Int,
@@ -245,6 +345,8 @@ fun QuranSurahScreen(
     var loading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
     var reloadNonce by remember { mutableIntStateOf(0) }
+    val revealedAyahs = remember(surahNumber) { mutableStateMapOf<Int, Boolean>() }
+    var pendingArtCard by remember { mutableStateOf<Pair<String, String>?>(null) }
     val isBookmarked = bookmarks.any { it.id == "surah-$surahNumber" }
     val selectedReciter = QuranReciter.fromId(settings.preferredReciterId)
     val surahAudioUrl = selectedReciter.surahAudioUrl(surahNumber)
@@ -273,6 +375,22 @@ fun QuranSurahScreen(
             subtitle = surah?.let { "${it.numberOfAyahs} آية · ${if (settings.mushafFlowMode) "وضع المصحف المتصل" else "وضع البطاقات"}" },
             onBack = onBack,
             actions = {
+                IconButton(onClick = {
+                    val next = !settings.hifzBlurMode
+                    vm.setHifzBlurMode(next)
+                    revealedAyahs.clear()
+                    Toast.makeText(
+                        context,
+                        if (next) "تم تفعيل وضع الحفظ — اضغط على الآية لكشفها" else "تم إيقاف وضع الحفظ",
+                        Toast.LENGTH_SHORT,
+                    ).show()
+                }) {
+                    Icon(
+                        imageVector = if (settings.hifzBlurMode) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
+                        contentDescription = "وضع الحفظ والمراجعة",
+                        tint = if (settings.hifzBlurMode) c.gold else c.primary,
+                    )
+                }
                 IconButton(onClick = { vm.setFontSize(settings.fontSizeSp - 2f) }) {
                     Icon(Icons.Rounded.Remove, contentDescription = "تصغير الخط", tint = c.primary)
                 }
@@ -455,15 +573,39 @@ fun QuranSurahScreen(
                         }
                     } else {
                         items(loaded.ayahs, key = { it.numberInSurah }) { ayah ->
-                            SakinahCard(contentPadding = PaddingValues(16.dp)) {
-                                Text(
-                                    text = "${ayah.text} ﴿${ayah.numberInSurah}﴾",
-                                    style = MaterialTheme.typography.bodyLarge.copy(
-                                        fontSize = (settings.fontSizeSp + 2f).sp,
-                                        lineHeight = ((settings.fontSizeSp + 2f) * settings.lineHeightMultiplier).sp,
-                                    ),
-                                    color = c.foreground,
-                                )
+                            val isHiddenForHifz = settings.hifzBlurMode && revealedAyahs[ayah.numberInSurah] != true
+                            SakinahCard(
+                                contentPadding = PaddingValues(16.dp),
+                                onClick = if (settings.hifzBlurMode) {
+                                    { revealedAyahs[ayah.numberInSurah] = !(revealedAyahs[ayah.numberInSurah] ?: false) }
+                                } else null,
+                            ) {
+                                Box(modifier = Modifier.fillMaxWidth()) {
+                                    Text(
+                                        text = "${ayah.text} ﴿${ayah.numberInSurah}﴾",
+                                        style = MaterialTheme.typography.bodyLarge.copy(
+                                            fontSize = (settings.fontSizeSp + 2f).sp,
+                                            lineHeight = ((settings.fontSizeSp + 2f) * settings.lineHeightMultiplier).sp,
+                                        ),
+                                        color = c.foreground,
+                                        modifier = Modifier.alpha(if (isHiddenForHifz) 0.08f else 1f),
+                                    )
+                                    if (isHiddenForHifz) {
+                                        Surface(
+                                            shape = RoundedCornerShape(12.dp),
+                                            color = c.goldSoft,
+                                            border = BorderStroke(1.dp, c.gold.copy(alpha = 0.45f)),
+                                            modifier = Modifier.align(Alignment.Center),
+                                        ) {
+                                            Text(
+                                                text = "اضغط لكشف الآية ﴿${ayah.numberInSurah}﴾",
+                                                style = MaterialTheme.typography.labelMedium,
+                                                color = c.gold,
+                                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
+                                            )
+                                        }
+                                    }
+                                }
                                 Spacer(modifier = Modifier.height(8.dp))
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
@@ -476,6 +618,14 @@ fun QuranSurahScreen(
                                         color = c.muted,
                                     )
                                     Row {
+                                        IconButton(
+                                            onClick = {
+                                                pendingArtCard = ayah.text to "${loaded.name} — الآية ${ayah.numberInSurah}"
+                                            },
+                                            modifier = Modifier.size(34.dp),
+                                        ) {
+                                            Icon(Icons.Rounded.AutoAwesome, contentDescription = "بطاقة آية فنية", tint = c.gold, modifier = Modifier.size(18.dp))
+                                        }
                                         IconButton(
                                             onClick = {
                                                 val formatted = SakinahDomainLogic.formatAyahShare(loaded.name, loaded.number, ayah.numberInSurah, ayah.text)
@@ -559,6 +709,68 @@ fun QuranSurahScreen(
                     item { Spacer(modifier = Modifier.height(104.dp)) }
                 }
             }
+        }
+    }
+
+    pendingArtCard?.let { (verseText, refLabel) ->
+        VerseArtCardPickerSheet(
+            verseText = verseText,
+            referenceLabel = refLabel,
+            onDismiss = { pendingArtCard = null },
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun VerseArtCardPickerSheet(
+    verseText: String,
+    referenceLabel: String,
+    onDismiss: () -> Unit,
+) {
+    val c = SakinahTheme.colors
+    val context = LocalContext.current
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        containerColor = c.surface,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text("مشاركة كبطاقة فنية (PNG)", style = MaterialTheme.typography.titleLarge, color = c.foreground)
+            Text(referenceLabel, style = MaterialTheme.typography.labelMedium, color = c.gold)
+            VerseCardStyle.entries.forEach { style ->
+                SakinahCard(
+                    containerColor = Color(style.bgTop),
+                    borderColor = Color(style.accentColor).copy(alpha = 0.65f),
+                    contentPadding = PaddingValues(14.dp),
+                    onClick = {
+                        SakinahVerseCardGenerator.shareVerseCard(context, verseText, referenceLabel, style)
+                            .onFailure { Toast.makeText(context, "تعذر إنشاء البطاقة: ${it.message}", Toast.LENGTH_SHORT).show() }
+                        onDismiss()
+                    },
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(style.labelAr, style = MaterialTheme.typography.titleMedium, color = Color(style.textColor))
+                            Text(
+                                text = verseText.take(64) + if (verseText.length > 64) "…" else "",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = Color(style.mutedColor),
+                            )
+                        }
+                        Icon(Icons.Rounded.Share, contentDescription = null, tint = Color(style.accentColor))
+                    }
+                }
+            }
+            Spacer(modifier = Modifier.height(20.dp))
         }
     }
 }
@@ -702,17 +914,30 @@ fun HadithSectionScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     items(loaded.hadiths, key = { "${it.number}_${it.chapterNumber}" }) { h ->
+                        val hadithContext = LocalContext.current
                         SakinahCard(contentPadding = PaddingValues(16.dp)) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 SakinahStatusChip(label = "حديث رقم ${h.number}")
-                                SakinahStatusChip(
-                                    label = if (isBukhari) "صحيح البخاري" else "صحيح مسلم",
-                                    containerColor = c.goldSoft,
-                                    contentColor = c.gold,
-                                )
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    SakinahStatusChip(
+                                        label = if (isBukhari) "صحيح البخاري" else "صحيح مسلم",
+                                        containerColor = c.goldSoft,
+                                        contentColor = c.gold,
+                                    )
+                                    IconButton(
+                                        onClick = {
+                                            val ref = "${if (isBukhari) "صحيح البخاري" else "صحيح مسلم"} — حديث ${h.number}"
+                                            SakinahVerseCardGenerator.shareVerseCard(hadithContext, h.text, ref, VerseCardStyle.EMERALD_NIGHT)
+                                        },
+                                        modifier = Modifier.size(32.dp),
+                                    ) {
+                                        Icon(Icons.Rounded.AutoAwesome, contentDescription = "مشاركة كبطاقة فنية", tint = c.gold, modifier = Modifier.size(18.dp))
+                                    }
+                                }
                             }
                             Spacer(modifier = Modifier.height(10.dp))
                             Text(

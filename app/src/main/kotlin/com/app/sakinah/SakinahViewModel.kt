@@ -96,6 +96,21 @@ class SakinahViewModel(application: Application) : AndroidViewModel(application)
         viewModelScope.launch { storage.updateSettings { it.copy(mushafFlowMode = enabled) } }
     }
 
+    fun setHifzBlurMode(enabled: Boolean) {
+        viewModelScope.launch { storage.updateSettings { it.copy(hifzBlurMode = enabled) } }
+    }
+
+    fun setKhatmahPlan(targetDays: Int, currentPage: Int) {
+        viewModelScope.launch {
+            storage.updateSettings {
+                it.copy(
+                    khatmahTargetDays = targetDays.coerceIn(7, 365),
+                    khatmahCurrentPage = currentPage.coerceIn(1, 604),
+                )
+            }
+        }
+    }
+
     fun setPreferredReciter(reciter: QuranReciter) {
         viewModelScope.launch { storage.updateSettings { it.copy(preferredReciterId = reciter.editionId) } }
     }

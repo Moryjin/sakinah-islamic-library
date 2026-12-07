@@ -13,8 +13,8 @@ android {
         applicationId = "com.app.sakinah"
         minSdk = 24
         targetSdk = 35
-        versionCode = 20300
-        versionName = "2.3.0"
+        versionCode = 30000
+        versionName = "3.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

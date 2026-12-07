@@ -25,9 +25,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.BookmarkBorder
+import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.FormatListBulleted
 import androidx.compose.material.icons.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Remove
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -37,6 +39,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
@@ -56,7 +59,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -102,6 +107,9 @@ fun ShamelaReaderScreen(
     var showTocSheet by remember { mutableStateOf(false) }
     var showJumpDialog by remember { mutableStateOf(false) }
     var jumpInput by remember { mutableStateOf("") }
+    var showPageSearch by remember { mutableStateOf(false) }
+    var pageSearchQuery by remember { mutableStateOf("") }
+    val clipboard = LocalClipboardManager.current
 
     val pageBookmarkId = "shamela-$bookId-$currentPage"
     val isBookmarked = bookmarks.any { it.id == pageBookmarkId }
@@ -137,6 +145,9 @@ fun ShamelaReaderScreen(
             subtitle = "صفحة $currentPage من $totalPages · القارئ الداخلي للشاملة",
             onBack = onBack,
             actions = {
+                IconButton(onClick = { showPageSearch = !showPageSearch; if (!showPageSearch) pageSearchQuery = "" }) {
+                    Icon(Icons.Rounded.Search, contentDescription = "بحث في الصفحة", tint = if (showPageSearch) c.gold else c.primary)
+                }
                 IconButton(onClick = { showTocSheet = true }) {
                     Icon(Icons.Rounded.FormatListBulleted, contentDescription = "فهرس الكتاب", tint = c.primary)
                 }
@@ -160,6 +171,23 @@ fun ShamelaReaderScreen(
                 }
             },
         )
+
+        LinearProgressIndicator(
+            progress = { (currentPage.toFloat() / totalPages.coerceAtLeast(1).toFloat()).coerceIn(0f, 1f) },
+            modifier = Modifier.fillMaxWidth().height(3.dp),
+            color = c.gold,
+            trackColor = c.border,
+        )
+
+        if (showPageSearch) {
+            Box(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+                SakinahSearchField(
+                    value = pageSearchQuery,
+                    onValueChange = { pageSearchQuery = it },
+                    placeholder = "تصفية فقرات هذه الصفحة...",
+                )
+            }
+        }
 
         when {
             loading -> Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -198,6 +226,17 @@ fun ShamelaReaderScreen(
                                 SakinahStatusChip(label = "صفحة $currentPage / $totalPages")
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     IconButton(
+                                        onClick = {
+                                            val bodyPreview = loaded.paragraphs.joinToString("\n\n").take(1400)
+                                            val cited = "«$bodyPreview»\n— [$displayTitle · صفحة $currentPage · المكتبة الشاملة]"
+                                            clipboard.setText(AnnotatedString(cited))
+                                            Toast.makeText(context, "تم نسخ الصفحة موثّقة بالسند", Toast.LENGTH_SHORT).show()
+                                        },
+                                        modifier = Modifier.size(34.dp),
+                                    ) {
+                                        Icon(Icons.Rounded.ContentCopy, contentDescription = "نسخ موثق بالسند", tint = c.gold, modifier = Modifier.size(19.dp))
+                                    }
+                                    IconButton(
                                         onClick = { openTrustedExternalUrl(context, loaded.sourceUrl) },
                                         modifier = Modifier.size(34.dp),
                                     ) {
@@ -227,7 +266,18 @@ fun ShamelaReaderScreen(
                                     color = c.muted,
                                 )
                             } else {
-                                loaded.paragraphs.forEachIndexed { idx, para ->
+                                val displayedParagraphs = remember(loaded.paragraphs, pageSearchQuery) {
+                                    val q = pageSearchQuery.trim()
+                                    if (q.isEmpty()) loaded.paragraphs else loaded.paragraphs.filter { it.contains(q, ignoreCase = true) }
+                                }
+                                if (displayedParagraphs.isEmpty()) {
+                                    Text(
+                                        text = "لا توجد فقرات تطابق «$pageSearchQuery» في هذه الصفحة.",
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = c.muted,
+                                    )
+                                }
+                                displayedParagraphs.forEachIndexed { idx, para ->
                                     Text(
                                         text = para,
                                         style = MaterialTheme.typography.bodyLarge.copy(
@@ -237,7 +287,7 @@ fun ShamelaReaderScreen(
                                         color = c.foreground,
                                         textAlign = TextAlign.Start,
                                     )
-                                    if (idx < loaded.paragraphs.lastIndex) {
+                                    if (idx < displayedParagraphs.lastIndex) {
                                         Spacer(modifier = Modifier.height(10.dp))
                                     }
                                 }

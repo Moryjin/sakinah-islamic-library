@@ -2,14 +2,14 @@
   <img src="core/ui/src/main/res/drawable/sakinah_brand_icon.png" alt="Sakinah Brand Icon" width="112" height="112" />
 </p>
 
-<h1 align="center">Sakinah — Verified Digital Islamic Library (<code>v2.3.0</code>)</h1>
+<h1 align="center">Sakinah — Verified Digital Islamic Library (<code>v3.0.0</code>)</h1>
 
 <p align="center">
-  <strong>Andalusian Sanctuary Edition · Fluid RTL Navigation &amp; Clean Reader UI · In-App Shamela Reader (48 Books + 1 BinBaz Ref) · Offline Prayer &amp; Live Qibla · Background Audio</strong>
+  <strong>Astronomical Sanctuary Edition · Live 60fps Solar/Lunar Sky Dome · Physical Gliding Tasbih Beads · Smart Khatmah Planner &amp; Hifz Tap-to-Reveal Mode · 1080×1350 PNG Verse/Hadith Art Cards · Tactile Dhikr Deck · Shamela Citation Copy</strong>
 </p>
 
 <p align="center">
-  <a href="https://github.com/Moryjin/sakinah-islamic-library/releases/latest"><img src="https://img.shields.io/badge/Download_APK-v2.3.0-174E4F?style=for-the-badge&logo=android&logoColor=white" alt="Download APK v2.3.0" /></a>
+  <a href="https://github.com/Moryjin/sakinah-islamic-library/releases/latest"><img src="https://img.shields.io/badge/Download_APK-v3.0.0-174E4F?style=for-the-badge&logo=android&logoColor=white" alt="Download APK v3.0.0" /></a>
   <a href="https://moryjin.github.io/sakinah-islamic-library/"><img src="https://img.shields.io/badge/Website-Live_Showcase-9C661F?style=for-the-badge&logo=githubpages&logoColor=white" alt="Live Showcase" /></a>
   <a href="https://github.com/Moryjin/sakinah-islamic-library/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Moryjin/sakinah-islamic-library/ci.yml?branch=main&style=for-the-badge&label=Kotlin%20CI&color=1B6652" alt="CI Status" /></a>
   <img src="https://img.shields.io/badge/Kotlin-2.1.20-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white" alt="Kotlin 2.1.20" />
@@ -21,7 +21,7 @@
   <a href="README.md">العربية</a> ·
   <strong>English</strong> ·
   <a href="https://moryjin.github.io/sakinah-islamic-library/">Live Interactive Showcase</a> ·
-  <a href="https://github.com/Moryjin/sakinah-islamic-library/releases/latest">Download APK &amp; Play AAB (v2.3.0)</a> ·
+  <a href="https://github.com/Moryjin/sakinah-islamic-library/releases/latest">Download APK &amp; Play AAB (v3.0.0)</a> ·
   <a href="#offline-matrix">Offline Matrix</a> ·
   <a href="#audio-licenses">Audio Licenses</a> ·
   <a href="#privacy-and-provenance">Privacy &amp; Provenance</a>
@@ -39,7 +39,18 @@
 
 ---
 
-## Visual Showcase (`v2.2.0`)
+## What's New in `Sakinah v3.0.0`
+
+- **Live Solar/Crescent Sky Dome (`LiveSolarArcSkyDome`) & Offline Hijri Date**: 60fps Canvas sky arc tracking sun/crescent position between Sunrise & Maghrib with rolling countdown digits (`SakinahRollingNumber`).
+- **Magnetic Qibla Compass Lock (`±4.5°`)**: Shortest-arc angular delta (`359° ↔ 0°` wrap-safe), emerald-gold halo, and haptic lock feedback.
+- **Smart Khatmah Planner & Hifz Blur Mode**: Configurable `15 / 30 / 60`-day reading pace (Juz + daily page target) and tap-to-reveal Ayah veiling for memorization review.
+- **Shareable `1080×1350` PNG Verse & Hadith Art Cards**: 4 ornamental themes (`Emerald Night`, `Gold Parchment`, `Andalusian Marble`, `Deep Obsidian`) exported securely via `FileProvider`.
+- **Physical Gliding Beaded Tasbih (`60fps`) & Tactile Hisn al-Muslim Dhikr Deck**: Spring-gliding prayer beads + full-focus dhikr card deck with haptic countdown and auto-advance.
+- **Upgraded In-App Shamela Reader**: Top linear progress bar, instant in-page paragraph filter, and one-tap citation-formatted copy.
+
+---
+
+## Visual Showcase (`v3.0.0`)
 
 <p align="center">
   <img src="docs/images/sakinah-v22-screens-showcase.png" alt="Sakinah v2.2.0 Four Screens Showcase" width="100%" />

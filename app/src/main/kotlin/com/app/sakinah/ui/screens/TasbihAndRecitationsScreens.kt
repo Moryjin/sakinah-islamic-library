@@ -59,7 +59,9 @@ import com.app.sakinah.SakinahViewModel
 import com.app.sakinah.core.model.DownloadStatus
 import com.app.sakinah.core.model.QuranReciter
 import com.app.sakinah.core.model.VERIFIED_TASBIH_PRESETS
+import com.app.sakinah.core.ui.components.PhysicalBeadedTasbihCanvas
 import com.app.sakinah.core.ui.components.SakinahCard
+import com.app.sakinah.core.ui.components.SakinahRollingNumber
 import com.app.sakinah.core.ui.components.SakinahStatusChip
 import com.app.sakinah.core.ui.components.SakinahTopBar
 import com.app.sakinah.core.ui.components.openTrustedExternalUrl
@@ -170,6 +172,21 @@ fun TasbihScreen(
                 }
             }
 
+            // Physical 3D-feel Gliding Prayer Beads Strip
+            item {
+                SakinahCard(
+                    containerColor = c.surface,
+                    borderColor = c.gold.copy(alpha = 0.35f),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                ) {
+                    PhysicalBeadedTasbihCanvas(
+                        count = currentCount + (roundsCompleted * selectedPreset.target),
+                        target = selectedPreset.target,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            }
+
             // Interactive Circular Haptic Counter Ring
             item {
                 Box(
@@ -217,8 +234,8 @@ fun TasbihScreen(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center,
                         ) {
-                            Text(
-                                text = "$currentCount",
+                            SakinahRollingNumber(
+                                value = "$currentCount",
                                 style = MaterialTheme.typography.headlineLarge.copy(fontSize = 46.sp),
                                 color = c.primary,
                             )
