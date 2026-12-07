@@ -133,8 +133,9 @@ object PrayerAndQiblaEngine {
             dhuhr = midDay(dhuhr) / 24.0
             asr = asrTime(asrFactor, asr) / 24.0
             maghrib = sunAngleTime(0.833, maghrib, ccw = false) / 24.0
-            isha = if (method.ishaAngle != null) {
-                sunAngleTime(method.ishaAngle, isha, ccw = false) / 24.0
+            val ishaAngle = method.ishaAngle
+            isha = if (ishaAngle != null) {
+                sunAngleTime(ishaAngle, isha, ccw = false) / 24.0
             } else {
                 maghrib + (method.ishaMinutesAfterMaghrib ?: 90) / (24.0 * 60.0)
             }
