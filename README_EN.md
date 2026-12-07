@@ -1,0 +1,49 @@
+# Sakinah — Source-First Islamic Digital Library (`v2.0.0`)
+
+<p align="center">
+  <img src="docs/images/sakinah-v2-hero-banner.png" alt="Sakinah v2.0 Native Kotlin Android Banner" width="100%" />
+</p>
+
+<p align="center">
+  <a href="https://github.com/Moryjin/sakinah-islamic-library/actions/workflows/ci.yml"><img src="https://github.com/Moryjin/sakinah-islamic-library/actions/workflows/ci.yml/badge.svg" alt="CI Status" /></a>
+  <a href="https://github.com/Moryjin/sakinah-islamic-library/releases/latest"><img src="https://img.shields.io/github/v/release/Moryjin/sakinah-islamic-library?color=0F5B4C&label=Release" alt="Latest Release" /></a>
+  <img src="https://img.shields.io/badge/Kotlin-2.1.20-7F52FF?logo=kotlin&logoColor=white" alt="Kotlin 2.1.20" />
+  <img src="https://img.shields.io/badge/Jetpack_Compose-Material_3-0F5B4C?logo=jetpackcompose&logoColor=white" alt="Jetpack Compose" />
+  <img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="MIT License" />
+</p>
+
+<p align="center">
+  <a href="README.md">العربية</a> · <strong>English</strong> · <a href="https://moryjin.github.io/sakinah-islamic-library/">Live Showcase Website</a> · <a href="https://github.com/Moryjin/sakinah-islamic-library/releases/latest">Download APK / AAB</a>
+</p>
+
+---
+
+## Overview
+
+**Sakinah (`سَكينة`)** is a calm, open-source, ad-free Arabic Islamic digital library engineered around one strict rule: **"No Source, No Text" (`لا سند، لا نص`)**.
+
+In **`v2.0.0`**, Sakinah was completely rebuilt from its legacy `Expo / React Native` codebase (preserved intact on branch [`archive/expo-v1`](https://github.com/Moryjin/sakinah-islamic-library/tree/archive/expo-v1)) into a **native 6-module Android application** built with **Kotlin 2.1.20, Jetpack Compose Material 3, Room SQLite, DataStore, WorkManager, OkHttp, and AndroidX Media3 ExoPlayer**.
+
+## Highlights
+
+- **Programmatic Source Enforcement (`:core:security`)**: Every bundled and online religious item passes `SakinahSecurityPolicy.hasCompleteCitation(...)` and strict HTTPS host allowlisting across 10 trusted Islamic/academic authorities before rendering.
+- **Complete Core Library**:
+  - Full **Holy Quran (114 Surahs, Uthmani script)** with live font-size/line-height controls, last-read auto-resume, Daily Ward streak tracking, and direct King Saud University Tafsir links.
+  - Full **Sahih Al-Bukhari (97 books)** and **Sahih Muslim (57 sections)** with book/chapter/number citations and `Sunnah.com` / `Dorar.net` verification links.
+  - **Hisn Al-Muslim Adhkar** + interactive tasbih counter + offline local reminders via `WorkManager`.
+  - **17 Library Sections**, **17 Book Catalog entries**, and **25 verified curated local items** with full `CitationProofCard` metadata.
+- **Offline Download Manager (`:core:data`)**: Download complete Quran, Bukhari, and Muslim JSON packs plus CC0-licensed Wikimedia recitations with HTTP/MIME/JSON integrity validation, short hash-safe filenames, cancellation, and clean deletion.
+- **Native Media3 ExoPlayer Audio**: Stream trusted HTTPS recitations or play locally downloaded audio with audio-focus handling and a persistent mini-player bar.
+- **WCAG AA Calibrated Themes**: Warm Ivory Light (`#FAF7F0`), High-Contrast Emerald Dark (`#071511`), and True Black `AMOLED` (`#000000`), verified in unit tests.
+- **Zero Ads / Zero Tracking**: Strictly minimal permissions (`INTERNET`, `ACCESS_NETWORK_STATE`, optional `POST_NOTIFICATIONS`), verified automatically in GitHub Actions CI.
+
+## Build & Test
+
+```bash
+./gradlew :core:model:test :core:security:test :core:database:testDebugUnitTest :core:data:testDebugUnitTest :app:testDebugUnitTest
+./gradlew :app:assembleRelease :app:bundleRelease
+```
+
+## License
+
+MIT License — see [LICENSE](LICENSE).
