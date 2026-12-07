@@ -4,27 +4,33 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>سَكينة v2.2 — رقّ الأندلس · المكتبة الإسلامية الرقمية الموثّقة</title>
-  <meta name="description" content="سَكينة v2.0: نقلة نوعية إلى Kotlin 2.1 و Jetpack Compose — مكتبة إسلامية عربية موثّقة بمنهج «لا سند، لا نص» مع المصحف الشريف وصحيح البخاري وصحيح مسلم وحصن المسلم دون إعلانات." />
+  <meta name="description" content="سَكينة v2.2: هوية رقّ الأندلس وسكون المحراب — قارئ داخلي لصفحات المكتبة الشاملة (49 كتاباً للمذاهب الأربعة وأهل السنة)، مواقيت الصلاة وبوصلة القبلة دون إنترنت، وصوت بالخلفية Media3." />
   <link rel="icon" type="image/png" href="assets/icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <div class="bg-lattice" aria-hidden="true"></div>
+
   <header class="topbar">
     <div class="container topbar-inner">
       <a class="brand" href="#">
         <img src="assets/icon.png" alt="شعار سَكينة" />
-        <span>سَكينة · Sakinah v2.2</span>
+        <div class="brand-meta">
+          <span>سَكينة · Sakinah</span>
+          <small>v2.2.0 · رقّ الأندلس وسكون المحراب</small>
+        </div>
       </a>
       <nav class="nav-links">
-        <a href="#pillars">الأصول العلمية</a>
-        <a href="#architecture">القفزة المعمارية</a>
-        <a href="#sources">المصادر المعتمدة</a>
+        <a href="#gallery">المعرض البصري</a>
+        <a href="#bento">المزايا الهندسية</a>
+        <a href="#madhabs">المذاهب الأربعة (٤٩)</a>
+        <a href="#download">التحميل والتحقق</a>
         <a href="https://github.com/Moryjin/sakinah-islamic-library" target="_blank" rel="noopener">GitHub</a>
       </nav>
-      <div class="theme-switcher" role="group" aria-label="اختيار المظهر">
+      <div class="theme-switcher" role="group" aria-label="اختيار مظهر القراءة">
         <button class="theme-btn active" data-set-theme="light">رقّ الأندلس</button>
         <button class="theme-btn" data-set-theme="dark">سكون المحراب</button>
         <button class="theme-btn" data-set-theme="amoled">ليلة السكينة</button>
@@ -33,122 +39,169 @@
   </header>
 
   <main class="container">
+    <!-- Asymmetric Hero Split + Live Interactive App Simulator -->
     <section class="hero">
-      <div class="hero-card">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <div>
+            <div class="badge-row">
+              <span class="pill">Kotlin 2.1 + Jetpack Compose M3</span>
+              <span class="pill gold">لا سند، لا نص · بلا إعلانات</span>
+              <span class="pill">APK بحجم 4.17 MB فقط</span>
+            </div>
+            <h1>مكتبة إسلامية أصيلة بهوية رقّ الأندلس وسكون المحراب</h1>
+            <p class="lead">
+              اقرأ صفحات <strong>كتب المكتبة الشاملة داخل التطبيق مباشرة</strong> عبر <strong>٤٩ مرجعاً موثّقاً</strong> للمذاهب الفقهية الأربعة وأهل السنة والسلف الصالح، وتابع <strong>مواقيت الصلاة وبوصلة القبلة الحية دون إنترنت</strong>، واستمع للقرآن الكريم (١١٤ سورة) في الخلفية عبر <code>Media3</code> مع مؤقت النوم.
+            </p>
+            <div class="cta-row">
+              <a class="btn btn-primary" href="https://github.com/Moryjin/sakinah-islamic-library/releases/download/v2.2.0/sakinah-v2.2.0-kotlin.apk">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                تحميل Android APK (v2.2.0)
+              </a>
+              <a class="btn btn-secondary" href="https://github.com/Moryjin/sakinah-islamic-library" target="_blank" rel="noopener">
+                استعراض الشيفرة المفتوحة (MIT)
+              </a>
+            </div>
+          </div>
+
+          <div class="metrics-bar">
+            <div class="metric"><strong>٤٩</strong><span>مرجعاً للمذاهب وأهل السنة</span></div>
+            <div class="metric"><strong>١١٤</strong><span>سورة قراءة وصوت بالخلفية</span></div>
+            <div class="metric"><strong>٢٧+</strong><span>مدينة للصلاة وبوصلة القبلة</span></div>
+            <div class="metric"><strong>4.17 MB</strong><span>حجم APK الأصيل</span></div>
+          </div>
+        </div>
+
+        <!-- Live Interactive Simulator -->
+        <aside class="sim-shell" aria-label="معاينة تفاعلية لتطبيق سَكينة">
+          <div class="sim-header">
+            <span>معاينة تفاعلية حية لتجربة التطبيق</span>
+            <span class="pill" style="padding:3px 10px;font-size:0.74rem;">v2.2.0</span>
+          </div>
+          <div class="sim-tabs">
+            <button class="sim-tab active" data-sim="shamela">قارئ الشاملة</button>
+            <button class="sim-tab" data-sim="qibla">الصلاة والقبلة</button>
+            <button class="sim-tab" data-sim="audio">صوت الخلفية</button>
+            <button class="sim-tab" data-sim="proof">لا سند، لا نص</button>
+          </div>
+          <div class="sim-screen" id="sim-screen"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Visual Showcase Gallery -->
+    <section class="section" id="gallery">
+      <div class="section-head">
         <div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <span class="pill">الجيل الثاني الأصيل · Kotlin 2.1 + Compose M3</span>
-            <span class="pill gold">لا سند، لا نص · بلا إعلانات</span>
-          </div>
-          <h1>المكتبة الإسلامية الرقمية الهادئة والموثّقة بالسند</h1>
-          <p class="lead">
-            هوية بصرية جديدة مستوحاة من <strong>رقّ الأندلس وسكون المحراب</strong> وتطبيق أندرويد أصيل بـ <strong>Kotlin 2.1 + Jetpack Compose</strong>: قراءة صفحات <strong>كتب المكتبة الشاملة داخل التطبيق مباشرة</strong> (٤٩ مرجعاً للمذاهب الأربعة وأهل السنة والسلفية مع الفهرس والهوامش)، <strong>مواقيت الصلاة وبوصلة القبلة الحية</strong> دون إنترنت، المصحف (١١٤ سورة بوضع المصحف المتصل وصوت الخلفية Media3)، والصحيحان وحصن المسلم — بلا إعلانات وبلا تتبع.
-          </p>
-          <div class="cta-row">
-            <a class="btn btn-primary" href="https://github.com/Moryjin/sakinah-islamic-library/releases/latest">
-              تحميل تطبيق أندرويد v2.2 (APK)
-            </a>
-            <a class="btn btn-secondary" href="https://github.com/Moryjin/sakinah-islamic-library" target="_blank" rel="noopener">
-              استعراض الشيفرة المفتوحة (MIT)
-            </a>
-          </div>
-          <div class="stats-grid">
-            <div class="stat"><strong>٤٩</strong><span>كتاباً للشاملة داخل التطبيق</span></div>
-            <div class="stat"><strong>٢٧+</strong><span>مدينة للصلاة وبوصلة القبلة</span></div>
-            <div class="stat"><strong>١١٤</strong><span>سورة قراءة وصوت بالخلفية</span></div>
-            <div class="stat"><strong>0</strong><span>إعلانات أو تتبع</span></div>
-          </div>
-        </div>
-
-        <div class="phone-preview">
-          <div class="preview-tabs">
-            <button class="preview-tab active" data-tab="proof">بطاقة التوثيق</button>
-            <button class="preview-tab" data-tab="quran">المصحف الشريف</button>
-            <button class="preview-tab" data-tab="offline">دون إنترنت</button>
-            <button class="preview-tab" data-tab="audio">تلاوات Media3</button>
-          </div>
-          <div class="preview-box" id="preview-box"></div>
+          <h2>معرض الواجهات والهوية البصرية الجديدة</h2>
+          <p>مصمّمة بعناية لتمنح القارئ سكينة المخطوطات الأندلسية ووضوح القراءة الليلية والنهارية بتباين <code>WCAG AA</code>.</p>
         </div>
       </div>
-
-      <div class="banner-wrap">
-        <img src="assets/sakinah-v2-hero-banner.png" alt="لافتة سَكينة الإصدار الثاني الأصيل" />
+      <div class="gallery-frame">
+        <img src="assets/sakinah-v22-screens-showcase.png" alt="معرض الشاشات الأربع لتطبيق سَكينة v2.2" />
+      </div>
+      <div class="gallery-frame">
+        <img src="assets/sakinah-v2-hero-banner.png" alt="اللافتة الرسمية لإصدار سَكينة v2.2 رقّ الأندلس" />
       </div>
     </section>
 
-    <section class="section" id="pillars">
-      <h2 class="section-title">ماذا تقدّم سَكينة v2.0؟</h2>
-      <p class="section-sub">كل ميزة مبنية لخدمة القراءة الهادئة والموثوقية العلمية المطلقة دون أي ضجيج أو تتبع.</p>
-      <div class="cards-grid">
-        <article class="card">
-          <h3>قاعدة «لا سند، لا نص» البرمجية</h3>
-          <p>محرك <code>SakinahSecurityPolicy</code> يتحقق برمجياً من اكتمال بطاقة المصدر وروابط <code>HTTPS</code> المدرجة في القائمة البيضاء قبل عرض أي نص شرعي.</p>
+    <!-- Asymmetric Editorial Bento Grid -->
+    <section class="section" id="bento">
+      <div class="section-head">
+        <div>
+          <h2>هندسة أندرويد أصلية بلا تنازلات</h2>
+          <p>6 وحدات <code>Gradle</code> معزولة، اختبارات <code>JUnit</code> آلية، وصفر إعلانات أو صلاحيات زائدة.</p>
+        </div>
+      </div>
+      <div class="bento-grid">
+        <article class="bento-card tinted span-7">
+          <span class="pill">قراءة تراثية أصلية</span>
+          <h3>القارئ الداخلي لصفحات كتب المكتبة الشاملة</h3>
+          <p>افتح أي كتاب من أمهات كتب المذاهب الأربعة وأهل السنة مباشرة داخل سَكينة: جلب فوري لفهرس الأبواب (<code>TOC</code>) القابل للبحث، فصل الحاشية والهوامش في بطاقة مخصصة، القفز لأي صفحة، حفظ الصفحة الدقيقة في <code>Room</code>، ومشاركة الصفحة مع رابطها الموثّق.</p>
         </article>
-        <article class="card">
-          <h3>المصحف والصحيحان وحصن المسلم</h3>
-          <p>قراءة ١١٤ سورة بالرسم العثماني مع حفظ آخر سورة والورد اليومي، و٩٧ كتاباً في البخاري و٥٧ قسماً في مسلم، وأبواب حصن المسلم مع عدّاد تسبيح.</p>
+        <article class="bento-card gold-tinted span-5">
+          <span class="pill gold">حساب فلكي دون إنترنت</span>
+          <h3>مواقيت الصلاة وبوصلة القبلة الحية</h3>
+          <p>محرّك فلكي محلي (<code>Jean Meeus</code>) لـ 6 طرق حساب (أم القرى، الرابطة، المصرية، تونس والمغرب العربي، كراتشي، ISNA) وتبديل العصر الشافعي/الحنفي + بوصلة حية 60fps بالاهتزاز.</p>
         </article>
-        <article class="card">
-          <h3>العمل دون إنترنت (Offline Packs)</h3>
-          <p>تنزيل حزم القرآن والبخاري ومسلم مع تحقق صارم من رمز HTTP ونوع MIME وسلامة JSON، وإمكانية الإلغاء والحذف وتنظيف الملفات الجزئية.</p>
+        <article class="bento-card span-5">
+          <span class="pill">Media3 MediaSessionService</span>
+          <h3>تشغيل الصوت في الخلفية وشاشة القفل</h3>
+          <p>استماع متواصل لـ ١١٤ سورة (العفاسي وعبد الباسط وبصفر) وتلاوات <code>CC0</code> مع أزرار شاشة القفل وBluetooth، وتقديم ±10 ثوانٍ، وسرعة القراءة، والتكرار للحفظ، ومؤقت النوم التلقائي.</p>
         </article>
-        <article class="card">
-          <h3>مشغّل تلاوات أصيل (Media3)</h3>
-          <p>تشغيل التلاوات المرخّصة (CC0 / Wikimedia Commons) عبر <code>ExoPlayer</code> مع شريط مصغّر عائم وتشغيل محلي تلقائي للتلاوات المنزّلة.</p>
-        </article>
-        <article class="card">
-          <h3>تذكيرات محلية عبر WorkManager</h3>
-          <p>إشعارات محلية لأذكار الصباح والمساء والصلاة على النبي ﷺ والورد اليومي تعمل على الجهاز مباشرة دون أي خادم دفع أو تتبع.</p>
-        </article>
-        <article class="card">
-          <h3>٣ مظاهر بتباين WCAG AA</h3>
-          <p>النهاري العاجي الهادئ (<code>#FAF7F0</code>)، والليلي الزمردي عالي التباين (<code>#071511</code>)، ووضع <code>AMOLED</code> الأسود الخالص، مع تحكم حي بالخط.</p>
+        <article class="bento-card span-7">
+          <span class="pill gold">قاعدة «لا سند، لا نص» البرمجية</span>
+          <h3>المصحف بوضعين + الصحيحان + حصن المسلم والمسبحة</h3>
+          <p>وضع المصحف المتصل (<code>Mushaf Flow</code>) أو البطاقات آية بآية، صحيح البخاري (٩٧ كتاباً)، صحيح مسلم (٥٧ قسماً)، المسبحة التفاعلية بـ ٧ أذكار نبوية مسندة، وحزم العمل دون إنترنت مع تحقق <code>HTTP/MIME/JSON</code>.</p>
         </article>
       </div>
     </section>
 
-    <section class="section" id="architecture">
-      <h2 class="section-title">القفزة المعمارية: من Expo v1 إلى Kotlin Native v2</h2>
-      <p class="section-sub">تم حفظ نسخة الجيل الأول بالكامل على فرع <code>archive/expo-v1</code> وبناء الجيل الثاني من الصفر بهندسة أصلية.</p>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>المحور</th>
-              <th>الجيل الأول (v1.0.15 — Expo / RN)</th>
-              <th>الجيل الثاني (v2.0.0 — Kotlin Native)</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr><td>البيئة البرمجية</td><td>Expo SDK 54 + React Native + JS Bridge</td><td><strong>Kotlin 2.1.20 + Jetpack Compose Material 3</strong></td></tr>
-            <tr><td>التقسيم المعماري</td><td>مشروع أحادي متعدد الأطر</td><td><strong>6 وحدات Gradle معزولة</strong> (<code>model</code>, <code>security</code>, <code>database</code>, <code>data</code>, <code>ui</code>, <code>app</code>)</td></tr>
-            <tr><td>قاعدة البيانات والإعدادات</td><td>AsyncStorage</td><td><strong>Room SQLite + Proto/Preferences DataStore</strong></td></tr>
-            <tr><td>مشغّل الصوت</td><td>expo-audio</td><td><strong>AndroidX Media3 ExoPlayer الأصيل</strong></td></tr>
-            <tr><td>التذكيرات المحلية</td><td>expo-notifications</td><td><strong>AndroidX WorkManager + NotificationChannel</strong></td></tr>
-            <tr><td>الموثوقية والاختبارات</td><td>اختبارات سكربت متفرقة</td><td><strong>اختبارات JUnit متعددة الوحدات + بوابة CI لـ APK &amp; Play AAB</strong></td></tr>
-          </tbody>
-        </table>
+    <!-- Interactive 49-Book Madhabs & Ahl al-Sunnah Explorer -->
+    <section class="section" id="madhabs">
+      <div class="section-head">
+        <div>
+          <h2>مكتبة المذاهب الأربعة وأهل السنة والسلفية (٤٩ مرجعاً)</h2>
+          <p>تصفّح الفهرس الموثّق مباشرة وابحث بالمذهب أو اسم الكتاب أو المؤلف — كل كتاب يفتح داخل قارئ الشاملة المدمج في التطبيق.</p>
+        </div>
       </div>
+
+      <div class="gallery-frame">
+        <img src="assets/sakinah-v22-madhabs-showcase.png" alt="خريطة المذاهب الأربعة وأهل السنة والجماعة — 49 كتاباً" />
+      </div>
+
+      <div class="filter-bar">
+        <input class="search-input" id="book-search" type="search" placeholder="ابحث عن كتاب أو مؤلف (المغني، المدونة، الأم، بدائع الصنائع، الواسطية...)..." />
+        <button class="mini-btn active" data-school="ALL">الكل (٤٩)</button>
+        <button class="mini-btn" data-school="hanafi">الحنفية (٩)</button>
+        <button class="mini-btn" data-school="maliki">المالكية (٩)</button>
+        <button class="mini-btn" data-school="shafii">الشافعية (١٠)</button>
+        <button class="mini-btn" data-school="hanbali">الحنبلية (١٠)</button>
+        <button class="mini-btn" data-school="salafi">أهل السنة والسلف (١١)</button>
+      </div>
+
+      <div class="books-grid" id="books-grid"></div>
     </section>
 
-    <section class="section" id="sources">
-      <h2 class="section-title">المصادر العلمية العشرة المعتمدة</h2>
-      <p class="section-sub">جميع الروابط الخارجية والتنزيلات محصورة برمجياً في النطاقات الموثّقة التالية فقط:</p>
-      <div class="cards-grid">
-        <div class="card"><h3>مجمع الملك فهد &amp; AlQuran Cloud</h3><p>مصحف المدينة النبوية بالرسم العثماني ومشروع المصحف الإلكتروني بجامعة الملك سعود.</p></div>
-        <div class="card"><h3>الدرر السنية &amp; Sunnah.com</h3><p>الموسوعة الحديثية لتخريج الأحاديث ودرجاتها وأسانيد الصحيحين والسنن.</p></div>
-        <div class="card"><h3>حصن المسلم &amp; المكتبة الشاملة</h3><p>الأذكار المأثورة، كتب الفقه والسيرة والتزكية، وموقع الشيخ ابن باز والويكيميديا المرخّصة.</p></div>
+    <!-- Release Download & SHA-256 Verification -->
+    <section class="section" id="download">
+      <div class="section-head">
+        <div>
+          <h2>تحميل الإصدار الرسمي <code>v2.2.0</code></h2>
+          <p>مبني آلياً عبر <code>GitHub Actions CI</code> ومرفق بالبصمة الأمنية <code>SHA-256</code> للتحقق الكامل.</p>
+        </div>
+      </div>
+      <div class="dl-grid">
+        <div class="bento-card tinted">
+          <span class="pill">للتثبيت المباشر على أندرويد 7.0+</span>
+          <h3>حزمة Android APK الأصيلة (4.17 MB)</h3>
+          <p>ملف مضغوط ومحسّن بـ <code>R8</code> يتضمن جميع الشاشات والخطوط العربية ومحرك الصلاة والقبلة.</p>
+          <div class="cta-row" style="margin:14px 0 0;">
+            <a class="btn btn-primary" href="https://github.com/Moryjin/sakinah-islamic-library/releases/download/v2.2.0/sakinah-v2.2.0-kotlin.apk">تحميل sakinah-v2.2.0-kotlin.apk</a>
+          </div>
+          <div class="hash-box">SHA-256: 53337C8D7E62FF38A0E78B25D05954CFD0CD2F8525815B991089FFCF39228528</div>
+        </div>
+        <div class="bento-card">
+          <span class="pill gold">لمتجر Google Play</span>
+          <h3>حزمة Android App Bundle — AAB (7.71 MB)</h3>
+          <p>الحزمة الرسمية المهيأة للنشر المباشر على Google Play Console مع التوزيع الديناميكي.</p>
+          <div class="cta-row" style="margin:14px 0 0;">
+            <a class="btn btn-secondary" href="https://github.com/Moryjin/sakinah-islamic-library/releases/download/v2.2.0/sakinah-v2.2.0-play.aab">تحميل sakinah-v2.2.0-play.aab</a>
+          </div>
+          <div class="hash-box">SHA-256: A84A504E46D2F7E4C4DD1DA2242492A45A23BCC320E081AC1E196B76209F1EAF</div>
+        </div>
       </div>
     </section>
   </main>
 
   <footer>
     <div class="container">
-      <strong>سَكينة — المكتبة الإسلامية الرقمية (v2.0.0)</strong> · مفتوحة المصدر برخصة MIT · بلا إعلانات · بلا تتبع · لا سند، لا نص.
+      <strong>سَكينة — المكتبة الإسلامية الرقمية (<code>v2.2.0</code> · رقّ الأندلس)</strong> · مفتوحة المصدر برخصة MIT · بلا إعلانات · بلا تتبع · لا سند، لا نص.
     </div>
   </footer>
 
   <script>
+    // Theme Switcher
     const themeBtns = document.querySelectorAll("[data-set-theme]");
     themeBtns.forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -157,38 +210,215 @@
       });
     });
 
-    const previewData = {
-      proof: {
-        title: "بطاقة التوثيق والمصدر · لا سند، لا نص",
-        body: "عن عمر بن الخطاب رضي الله عنه: «إنما الأعمال بالنيات وإنما لكل امرئ ما نوى...» — يظهر معه الراوي والإسناد والكتاب والباب والرقم ودرجة الصحة ورابطا الدرر السنية و Sunnah.com.",
-        strip: "✓ تم التحقق من المصدر: sunnah.com & dorar.net (HTTPS Allowlisted)"
-      },
-      quran: {
-        title: "المصحف الشريف — ١١٤ سورة بالرسم العثماني",
-        body: "قراءة هادئة مع تحكم فوري بحجم الخط وتباعد الأسطر، حفظ تلقائي لآخر سورة مقروءة، عدّاد الورد اليومي، ورابط مباشر للتفسير المعتمد بجامعة الملك سعود.",
-        strip: "✓ المصحف متاح للقراءة المباشرة أو دون إنترنت بالكامل"
-      },
-      offline: {
-        title: "مدير التنزيلات والعمل دون إنترنت",
-        body: "نزّل حزمة القرآن الكريم (١١٤ سورة) أو صحيح البخاري (٩٧ كتاباً) أو صحيح مسلم (٥٧ قسماً) مع تحقق من سلامة JSON وحجم الملف وتنظيف آمن للملفات الجزئية.",
-        strip: "✓ تخزين محلي مؤمّن في Room SQLite دون أي صلاحيات زائدة"
-      },
-      audio: {
-        title: "مشغّل التلاوات المرخّصة — Media3 ExoPlayer",
-        body: "استماع مباشر أو تنزيل محلي للتلاوات الموثّقة بترخيص CC0 من Wikimedia Commons مع شريط تحكم عائم يدعم التركيز الصوتي للنظام وأسماء ملفات آمنة.",
-        strip: "✓ 0 إعلانات · 0 صلاحيات ميكروفون (RECORD_AUDIO)"
-      }
-    };
+    // Live Interactive Phone Simulator
+    const simScreen = document.getElementById("sim-screen");
+    const simTabs = document.querySelectorAll("[data-sim]");
+    let shamelaPage = 68;
+    let simCityIdx = 0;
+    let simPlaying = true;
+    let simSleep = 30;
 
-    const box = document.getElementById("preview-box");
-    const tabs = document.querySelectorAll("[data-tab]");
-    function renderTab(key) {
-      const d = previewData[key];
-      box.innerHTML = `<h3>${d.title}</h3><p style="margin:0;color:var(--muted);">${d.body}</p><div class="proof-strip">${d.strip}</div>`;
-      tabs.forEach((t) => t.classList.toggle("active", t.dataset.tab === key));
+    const simCities = [
+      { name: "تونس", deg: 113.2, dir: "الجنوب الشرقي", next: "العصر 3:42 م", dist: "3,210 كم" },
+      { name: "الرياض", deg: 244.6, dir: "الجنوب الغربي", next: "المغرب 5:14 م", dist: "790 كم" },
+      { name: "القاهرة", deg: 136.1, dir: "الجنوب الشرقي", next: "العصر 3:18 م", dist: "1,286 كم" },
+      { name: "مكة المكرمة", deg: 0.0, dir: "المسجد الحرام", next: "المغرب 5:41 م", dist: "0 كم" },
+      { name: "لندن", deg: 119.0, dir: "الجنوب الشرقي", next: "الظهر 12:04 م", dist: "4,795 كم" }
+    ];
+
+    function renderSim(tab) {
+      simTabs.forEach((t) => t.classList.toggle("active", t.dataset.sim === tab));
+      if (tab === "shamela") {
+        const pages = {
+          68: {
+            chapter: "كتاب الطهارة — باب ما تكون به الطهارة من الماء",
+            text: "قال أبو القاسم رحمه الله: (باب ما تكون به الطهارة من الماء). التقدير: هذا باب ما تكون به الطهارة من الماء، فحذف المبتدأ للعلم به، وقوله «ما تكون به» أي تحصل وتحدث.",
+            foot: "الحاشية (١): أخرجه البخاري ومسلم من حديث عمر بن الخطاب رضي الله عنه."
+          },
+          69: {
+            chapter: "كتاب الطهارة — أقسام المياه عند الفقهاء",
+            text: "مسألة: الماء على ثلاثة أضرب: طهور مطهّر لغيره وهو الباقي على أصل خلقته، وطاهر غير مطهّر، ونجس لا يرفع حدثاً ولا يزيل خبثاً. وبيّن المصنف أدلة المذاهب الأربعة بإنصاف.",
+            foot: "الحاشية (٢): راجع الإنصاف للمرداوي والمجموع للإمام النووي في تحقيق أقسام المياه."
+          }
+        };
+        const p = pages[shamelaPage] || pages[68];
+        simScreen.innerHTML = `
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <h3>المغني لابن قدامة</h3>
+              <span class="pill" style="padding:2px 10px;font-size:0.74rem;">ص ${shamelaPage} / 7955</span>
+            </div>
+            <div style="font-size:0.82rem;font-weight:700;color:var(--gold);margin-bottom:6px;">${p.chapter}</div>
+            <p style="margin:0;font-size:0.9rem;color:var(--fg);">${p.text}</p>
+            <div style="margin-top:10px;padding:8px 10px;border-radius:10px;background:var(--surface);border:1px solid var(--border);font-size:0.78rem;color:var(--muted);">${p.foot}</div>
+          </div>
+          <div>
+            <div class="sim-controls">
+              <button class="mini-btn" id="pg-prev">الصفحة السابقة</button>
+              <button class="mini-btn primary" id="pg-next">الصفحة التالية</button>
+            </div>
+            <div class="proof-strip">المصدر: shamela.ws/book/6910/${shamelaPage} (قراءة داخل التطبيق)</div>
+          </div>
+        `;
+        document.getElementById("pg-prev").onclick = () => { shamelaPage = 68; renderSim("shamela"); };
+        document.getElementById("pg-next").onclick = () => { shamelaPage = 69; renderSim("shamela"); };
+      } else if (tab === "qibla") {
+        const city = simCities[simCityIdx];
+        simScreen.innerHTML = `
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <h3>مواقيت الصلاة والقبلة</h3>
+              <span class="pill gold" style="padding:2px 10px;font-size:0.74rem;">${city.name}</span>
+            </div>
+            <div class="compass-ring">
+              <div class="compass-needle" style="transform: rotate(${city.deg}deg);"></div>
+              <div class="compass-hub"></div>
+            </div>
+            <div style="text-align:center;font-size:0.85rem;color:var(--fg);font-weight:700;">
+              القبلة: ${city.deg}° (${city.dir}) · ${city.dist}
+            </div>
+            <div style="text-align:center;font-size:0.82rem;color:var(--muted);">
+              الصلاة القادمة: ${city.next} · حساب فلكي دون إنترنت
+            </div>
+          </div>
+          <div>
+            <div class="sim-controls" style="justify-content:center;">
+              ${simCities.map((c, i) => `<button class="mini-btn ${i === simCityIdx ? "active" : ""}" data-city="${i}">${c.name}</button>`).join("")}
+            </div>
+            <div class="proof-strip">يعمل دون إنترنت لـ 27 مدينة + GPS اختياري + بوصلة 60fps</div>
+          </div>
+        `;
+        simScreen.querySelectorAll("[data-city]").forEach((b) => {
+          b.onclick = () => { simCityIdx = Number(b.dataset.city); renderSim("qibla"); };
+        });
+      } else if (tab === "audio") {
+        simScreen.innerHTML = `
+          <div>
+            <h3>سُورَةُ ٱلْكَهْفِ — تشغيل بالخلفية</h3>
+            <p style="margin:0 0 10px;font-size:0.86rem;color:var(--muted);">الشيخ مشاري راشد العفاسي · رواية حفص عن عاصم</p>
+            <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px;">
+              <div style="display:flex;justify-content:space-between;font-size:0.78rem;color:var(--muted);margin-bottom:6px;">
+                <span>14:22</span><span>${simPlaying ? "قيد التشغيل بالخلفية" : "متوقف مؤقتاً"}</span><span>23:10</span>
+              </div>
+              <div style="height:6px;background:var(--border);border-radius:99px;overflow:hidden;">
+                <div style="width:62%;height:100%;background:var(--primary);"></div>
+              </div>
+              <div class="sim-controls" style="justify-content:center;margin-top:14px;">
+                <button class="mini-btn primary" id="sim-play">${simPlaying ? "إيقاف مؤقت" : "استئناف التلاوة"}</button>
+                <button class="mini-btn" id="sim-sleep">مؤقت النوم: ${simSleep} دقيقة</button>
+              </div>
+            </div>
+          </div>
+          <div class="proof-strip">Media3 MediaSessionService · شاشة القفل + Bluetooth + 114 سورة</div>
+        `;
+        document.getElementById("sim-play").onclick = () => { simPlaying = !simPlaying; renderSim("audio"); };
+        document.getElementById("sim-sleep").onclick = () => {
+          const cycle = [15, 30, 45, 60];
+          simSleep = cycle[(cycle.indexOf(simSleep) + 1) % cycle.length];
+          renderSim("audio");
+        };
+      } else {
+        simScreen.innerHTML = `
+          <div>
+            <h3>بطاقة التوثيق الإلزامية · لا سند، لا نص</h3>
+            <p style="margin:0 0 10px;font-size:0.88rem;color:var(--fg);">عن عمر بن الخطاب رضي الله عنه: «إنما الأعمال بالنيات وإنما لكل امرئ ما نوى...»</p>
+            <div style="font-size:0.82rem;color:var(--muted);display:grid;gap:4px;">
+              <div><strong>الكتاب:</strong> صحيح البخاري — كتاب بدء الوحي (حديث ١)</div>
+              <div><strong>الحكم:</strong> صحيح متفق عليه — أخرجه البخاري ومسلم</div>
+              <div><strong>التحقق المباشر:</strong> sunnah.com &amp; dorar.net (HTTPS)</div>
+            </div>
+          </div>
+          <div class="proof-strip">محرك SakinahSecurityPolicy يمنع عرض أي نص دون سند ومصدر</div>
+        `;
+      }
     }
-    tabs.forEach((t) => t.addEventListener("click", () => renderTab(t.dataset.tab)));
-    renderTab("proof");
+    simTabs.forEach((t) => t.addEventListener("click", () => renderSim(t.dataset.sim)));
+    renderSim("shamela");
+
+    // 49 Verified Books Interactive Explorer
+    const books = [
+      ["hanafi", "الحنفية", "الأصل لمحمد بن الحسن الشيباني", "الإمام الشيباني", "https://shamela.ws/book/6164"],
+      ["hanafi", "الحنفية", "كتاب الخراج لأبي يوسف", "القاضي أبو يوسف", "https://shamela.ws/book/26333"],
+      ["hanafi", "الحنفية", "المبسوط للسرخسي", "شمس الأئمة السرخسي", "https://shamela.ws/book/5423"],
+      ["hanafi", "الحنفية", "بدائع الصنائع في ترتيب الشرائع", "علاء الدين الكاساني", "https://shamela.ws/book/8183"],
+      ["hanafi", "الحنفية", "الهداية في شرح بداية المبتدي", "برهان الدين المرغيناني", "https://shamela.ws/book/11820"],
+      ["hanafi", "الحنفية", "الاختيار لتعليل المختار", "عبد الله الموصلي", "https://shamela.ws/book/1066"],
+      ["hanafi", "الحنفية", "تبيين الحقائق شرح كنز الدقائق", "فخر الدين الزيلعي", "https://shamela.ws/book/23023"],
+      ["hanafi", "الحنفية", "البحر الرائق شرح كنز الدقائق", "زين الدين ابن نجيم", "https://shamela.ws/book/12227"],
+      ["hanafi", "الحنفية", "حاشية ابن عابدين (رد المحتار)", "محمد أمين ابن عابدين", "https://shamela.ws/book/21613"],
+      ["maliki", "المالكية", "المدونة الكبرى", "الإمام مالك رواية سحنون", "https://shamela.ws/book/587"],
+      ["maliki", "المالكية", "الرسالة الفقهية", "ابن أبي زيد القيرواني", "https://shamela.ws/book/11373"],
+      ["maliki", "المالكية", "الكافي في فقه أهل المدينة", "الحافظ ابن عبد البر", "https://shamela.ws/book/7367"],
+      ["maliki", "المالكية", "بداية المجتهد ونهاية المقتصد", "أبو الوليد ابن رشد", "https://shamela.ws/book/21739"],
+      ["maliki", "المالكية", "الذخيرة للقرافي", "شهاب الدين القرافي", "https://shamela.ws/book/1717"],
+      ["maliki", "المالكية", "مواهب الجليل في شرح مختصر خليل", "شمس الدين الحطاب", "https://shamela.ws/book/569"],
+      ["maliki", "المالكية", "التاج والإكليل لمختصر خليل", "محمد بن يوسف المواق", "https://shamela.ws/book/21611"],
+      ["maliki", "المالكية", "الشرح الكبير وحاشية الدسوقي", "الدردير والدسوقي", "https://shamela.ws/book/21604"],
+      ["maliki", "المالكية", "بلغة السالك (حاشية الصاوي)", "أحمد الصاوي", "https://shamela.ws/book/21607"],
+      ["shafii", "الشافعية", "كتاب الأم للإمام الشافعي", "الإمام محمد بن إدريس الشافعي", "https://shamela.ws/book/1655"],
+      ["shafii", "الشافعية", "مختصر المزني", "الإمام إسماعيل المزني", "https://shamela.ws/book/914"],
+      ["shafii", "الشافعية", "الحاوي الكبير", "أبو الحسن الماوردي", "https://shamela.ws/book/6157"],
+      ["shafii", "الشافعية", "المهذب في فقه الإمام الشافعي", "أبو إسحاق الشيرازي", "https://shamela.ws/book/11813"],
+      ["shafii", "الشافعية", "المجموع شرح المهذب", "الإمام محيي الدين النووي", "https://shamela.ws/book/2186"],
+      ["shafii", "الشافعية", "منهاج الطالبين وعمدة المفتين", "الإمام محيي الدين النووي", "https://shamela.ws/book/12096"],
+      ["shafii", "الشافعية", "روضة الطالبين وعمدة المفتين", "الإمام محيي الدين النووي", "https://shamela.ws/book/499"],
+      ["shafii", "الشافعية", "مغني المحتاج", "الخطيب الشربيني", "https://shamela.ws/book/11444"],
+      ["shafii", "الشافعية", "تحفة المحتاج في شرح المنهاج", "ابن حجر الهيتمي", "https://shamela.ws/book/9059"],
+      ["shafii", "الشافعية", "نهاية المحتاج إلى شرح المنهاج", "شمس الدين الرملي", "https://shamela.ws/book/3565"],
+      ["hanbali", "الحنبلية", "الجامع لعلوم الإمام أحمد — الفقه", "مسائل وروايات الإمام أحمد", "https://shamela.ws/book/20878"],
+      ["hanbali", "الحنبلية", "عمدة الفقه", "ابن قدامة المقدسي", "https://shamela.ws/book/11315"],
+      ["hanbali", "الحنبلية", "المقنع في فقه الإمام أحمد", "ابن قدامة المقدسي", "https://shamela.ws/book/19233"],
+      ["hanbali", "الحنبلية", "الكافي في فقه الإمام أحمد", "ابن قدامة المقدسي", "https://shamela.ws/book/21731"],
+      ["hanbali", "الحنبلية", "المغني لابن قدامة (ت التركي)", "ابن قدامة المقدسي", "https://shamela.ws/book/6910"],
+      ["hanbali", "الحنبلية", "الإنصاف في معرفة الراجح", "علاء الدين المرداوي", "https://shamela.ws/book/19228"],
+      ["hanbali", "الحنبلية", "زاد المستقنع في اختصار المقنع", "شرف الدين الحجاوي", "https://shamela.ws/book/11230"],
+      ["hanbali", "الحنبلية", "الروض المربع بشرح زاد المستقنع", "منصور البهوتي", "https://shamela.ws/book/147658"],
+      ["hanbali", "الحنبلية", "كشاف القناع عن متن الإقناع", "منصور البهوتي", "https://shamela.ws/book/21642"],
+      ["hanbali", "الحنبلية", "الشرح الممتع على زاد المستقنع", "الشيخ ابن عثيمين", "https://shamela.ws/book/10649"],
+      ["salafi", "أهل السنة والسلف", "أصول السنة للإمام أحمد", "الإمام أحمد بن حنبل", "https://shamela.ws/book/6418"],
+      ["salafi", "أهل السنة والسلف", "شرح السنة للإمام المزني", "الإمام إسماعيل المزني", "https://shamela.ws/book/6484"],
+      ["salafi", "أهل السنة والسلف", "كتاب الإيمان لأبي عبيد", "أبو عبيد القاسم بن سلام", "https://shamela.ws/book/11316"],
+      ["salafi", "أهل السنة والسلف", "السنة لعبد الله بن الإمام أحمد", "عبد الله بن أحمد بن حنبل", "https://shamela.ws/book/323"],
+      ["salafi", "أهل السنة والسلف", "متن العقيدة الطحاوية (الألباني)", "الإمام الطحاوي", "https://shamela.ws/book/9568"],
+      ["salafi", "أهل السنة والسلف", "لمعة الاعتقاد الهادي إلى سبيل الرشاد", "ابن قدامة المقدسي", "https://shamela.ws/book/30855"],
+      ["salafi", "أهل السنة والسلف", "العقيدة الواسطية", "شيخ الإسلام ابن تيمية", "https://shamela.ws/book/22665"],
+      ["salafi", "أهل السنة والسلف", "الرسالة التدمرية", "شيخ الإسلام ابن تيمية", "https://shamela.ws/book/22666"],
+      ["salafi", "أهل السنة والسلف", "تيسير العزيز الحميد (شرح كتاب التوحيد)", "الشيخ سليمان بن عبد الله", "https://shamela.ws/book/2378"],
+      ["salafi", "أهل السنة والسلف", "شرح الأصول الثلاثة", "الشيخ عبد الرحمن البراك", "https://shamela.ws/book/17774"],
+      ["salafi", "أهل السنة والسلف", "موسوعة فتاوى الشيخ ابن باز", "سماحة الشيخ عبد العزيز بن باز", "https://binbaz.org.sa/categories/fiqhi"]
+    ];
+
+    let activeSchool = "ALL";
+    const searchEl = document.getElementById("book-search");
+    const gridEl = document.getElementById("books-grid");
+    const schoolBtns = document.querySelectorAll("[data-school]");
+
+    function renderBooks() {
+      const q = (searchEl.value || "").trim().toLowerCase();
+      const filtered = books.filter(([sc, label, title, author]) => {
+        const okSchool = activeSchool === "ALL" || sc === activeSchool;
+        const okQuery = !q || title.toLowerCase().includes(q) || author.toLowerCase().includes(q) || label.toLowerCase().includes(q);
+        return okSchool && okQuery;
+      });
+      gridEl.innerHTML = filtered.map(([, label, title, author, url]) => `
+        <article class="book-tile">
+          <div>
+            <span class="pill" style="padding:2px 9px;font-size:0.74rem;">${label}</span>
+            <h4>${title}</h4>
+            <small>${author}</small>
+          </div>
+          <a class="book-link" href="${url}" target="_blank" rel="noopener">المصدر الموثّق (HTTPS) &larr;</a>
+        </article>
+      `).join("") || `<p style="color:var(--muted);">لا توجد كتب مطابقة للبحث.</p>`;
+    }
+
+    schoolBtns.forEach((b) => b.addEventListener("click", () => {
+      activeSchool = b.dataset.school;
+      schoolBtns.forEach((x) => x.classList.toggle("active", x === b));
+      renderBooks();
+    }));
+    searchEl.addEventListener("input", renderBooks);
+    renderBooks();
   </script>
 </body>
 </html>
