@@ -30,11 +30,15 @@ class SakinahStorage(context: Context) {
             }.getOrDefault(SakinahThemeMode.LIGHT),
             fontSizeSp = (p[KEY_FONT_SIZE] ?: 20f).coerceIn(15f, 30f),
             lineHeightMultiplier = (p[KEY_LINE_HEIGHT] ?: 1.75f).coerceIn(1.4f, 2.2f),
+            mushafFlowMode = p[KEY_MUSHAF_FLOW] ?: true,
+            preferredReciterId = p[KEY_RECITER_ID] ?: "ar.alafasy",
             lastSurahNumber = (p[KEY_LAST_SURAH_NUM] ?: 1).coerceIn(1, 114),
             lastSurahName = p[KEY_LAST_SURAH_NAME] ?: "سُورَةُ ٱلْفَاتِحَةِ",
             dailyWardCompletedToday = p[KEY_WARD_DONE] ?: false,
             dailyWardDateKey = p[KEY_WARD_DATE].orEmpty(),
             dailyWardStreak = p[KEY_WARD_STREAK] ?: 0,
+            tasbihTotalToday = p[KEY_TASBIH_TOTAL] ?: 0,
+            tasbihDateKey = p[KEY_TASBIH_DATE].orEmpty(),
             morningReminderEnabled = p[KEY_REM_MORNING] ?: false,
             morningHour = p[KEY_REM_MORNING_H] ?: 7,
             eveningReminderEnabled = p[KEY_REM_EVENING] ?: false,
@@ -69,11 +73,15 @@ class SakinahStorage(context: Context) {
                     .getOrDefault(SakinahThemeMode.LIGHT),
                 fontSizeSp = p[KEY_FONT_SIZE] ?: 20f,
                 lineHeightMultiplier = p[KEY_LINE_HEIGHT] ?: 1.75f,
+                mushafFlowMode = p[KEY_MUSHAF_FLOW] ?: true,
+                preferredReciterId = p[KEY_RECITER_ID] ?: "ar.alafasy",
                 lastSurahNumber = p[KEY_LAST_SURAH_NUM] ?: 1,
                 lastSurahName = p[KEY_LAST_SURAH_NAME] ?: "سُورَةُ ٱلْفَاتِحَةِ",
                 dailyWardCompletedToday = p[KEY_WARD_DONE] ?: false,
                 dailyWardDateKey = p[KEY_WARD_DATE].orEmpty(),
                 dailyWardStreak = p[KEY_WARD_STREAK] ?: 0,
+                tasbihTotalToday = p[KEY_TASBIH_TOTAL] ?: 0,
+                tasbihDateKey = p[KEY_TASBIH_DATE].orEmpty(),
                 morningReminderEnabled = p[KEY_REM_MORNING] ?: false,
                 morningHour = p[KEY_REM_MORNING_H] ?: 7,
                 eveningReminderEnabled = p[KEY_REM_EVENING] ?: false,
@@ -86,11 +94,15 @@ class SakinahStorage(context: Context) {
             p[KEY_THEME] = next.themeMode.name
             p[KEY_FONT_SIZE] = next.fontSizeSp.coerceIn(15f, 30f)
             p[KEY_LINE_HEIGHT] = next.lineHeightMultiplier.coerceIn(1.4f, 2.2f)
+            p[KEY_MUSHAF_FLOW] = next.mushafFlowMode
+            p[KEY_RECITER_ID] = next.preferredReciterId
             p[KEY_LAST_SURAH_NUM] = next.lastSurahNumber.coerceIn(1, 114)
             p[KEY_LAST_SURAH_NAME] = next.lastSurahName
             p[KEY_WARD_DONE] = next.dailyWardCompletedToday
             p[KEY_WARD_DATE] = next.dailyWardDateKey
             p[KEY_WARD_STREAK] = next.dailyWardStreak
+            p[KEY_TASBIH_TOTAL] = next.tasbihTotalToday
+            p[KEY_TASBIH_DATE] = next.tasbihDateKey
             p[KEY_REM_MORNING] = next.morningReminderEnabled
             p[KEY_REM_MORNING_H] = next.morningHour
             p[KEY_REM_EVENING] = next.eveningReminderEnabled
@@ -154,11 +166,15 @@ class SakinahStorage(context: Context) {
         private val KEY_THEME = stringPreferencesKey("theme_mode")
         private val KEY_FONT_SIZE = floatPreferencesKey("font_size_sp")
         private val KEY_LINE_HEIGHT = floatPreferencesKey("line_height_mult")
+        private val KEY_MUSHAF_FLOW = booleanPreferencesKey("mushaf_flow_mode")
+        private val KEY_RECITER_ID = stringPreferencesKey("preferred_reciter_id")
         private val KEY_LAST_SURAH_NUM = intPreferencesKey("last_surah_num")
         private val KEY_LAST_SURAH_NAME = stringPreferencesKey("last_surah_name")
         private val KEY_WARD_DONE = booleanPreferencesKey("ward_done_today")
         private val KEY_WARD_DATE = stringPreferencesKey("ward_date_key")
         private val KEY_WARD_STREAK = intPreferencesKey("ward_streak")
+        private val KEY_TASBIH_TOTAL = intPreferencesKey("tasbih_total_today")
+        private val KEY_TASBIH_DATE = stringPreferencesKey("tasbih_date_key")
         private val KEY_REM_MORNING = booleanPreferencesKey("rem_morning")
         private val KEY_REM_MORNING_H = intPreferencesKey("rem_morning_h")
         private val KEY_REM_EVENING = booleanPreferencesKey("rem_evening")

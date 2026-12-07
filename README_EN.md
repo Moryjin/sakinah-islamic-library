@@ -1,4 +1,4 @@
-# Sakinah — Source-First Islamic Digital Library (`v2.0.0`)
+# Sakinah — Source-First Islamic Digital Library (`v2.1.0`)
 
 <p align="center">
   <img src="docs/images/sakinah-v2-hero-banner.png" alt="Sakinah v2.0 Native Kotlin Android Banner" width="100%" />
@@ -33,7 +33,9 @@ In **`v2.0.0`**, Sakinah was completely rebuilt from its legacy `Expo / React Na
   - **Hisn Al-Muslim Adhkar** + interactive tasbih counter + offline local reminders via `WorkManager`.
   - **17 Library Sections**, **17 Book Catalog entries**, and **25 verified curated local items** with full `CitationProofCard` metadata.
 - **Offline Download Manager (`:core:data`)**: Download complete Quran, Bukhari, and Muslim JSON packs plus CC0-licensed Wikimedia recitations with HTTP/MIME/JSON integrity validation, short hash-safe filenames, cancellation, and clean deletion.
-- **Native Media3 ExoPlayer Audio**: Stream trusted HTTPS recitations or play locally downloaded audio with audio-focus handling and a persistent mini-player bar.
+- **Background Audio Playback (`Media3 MediaSessionService`)**: Uninterrupted Quran & licensed CC0 recitation playback with screen off, lock-screen controls, Bluetooth support, expandable full player sheet, seek ±10s, playback speed (`0.75x–1.5x`), repeat-one for memorization, and sleep timer (`15/30/45/60m`) across all **114 Surahs** (Alafasy, Abdulbasit, Basfar via `cdn.islamic.network`).
+- **Four Fiqh Madhabs & Ahl al-Sunnah / Salafi Library (49 Verified References)**: Dedicated filterable, searchable, bookmarkable catalog covering **Hanafi (9)**, **Maliki (9)**, **Shafi'i (10)**, **Hanbali (10)**, and **Ahl al-Sunnah wal-Jama'ah / Salafi foundations (11)** — every single book linked directly to live-verified HTTPS pages on `shamela.ws` and `binbaz.org.sa`.
+- **Refreshed Islamic Geometric UI & Practical Features**: Native Compose `Canvas` Rub el Hizb hero backdrop, time-of-day Arabic greetings, Daily Verified Reflection card, **Continuous Mushaf Flow vs. Ayah Cards** toggle with 1-tap ayah copy/share, and an interactive haptic **Smart Tasbih** ring with 7 authenticated prophetic dhikr presets.
 - **WCAG AA Calibrated Themes**: Warm Ivory Light (`#FAF7F0`), High-Contrast Emerald Dark (`#071511`), and True Black `AMOLED` (`#000000`), verified in unit tests.
 - **Zero Ads / Zero Tracking**: Strictly minimal permissions (`INTERNET`, `ACCESS_NETWORK_STATE`, optional `POST_NOTIFICATIONS`), verified automatically in GitHub Actions CI.
 

@@ -1,6 +1,9 @@
 package com.app.sakinah.ui.screens
 
+import android.content.Intent
+import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,17 +17,25 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.BookmarkBorder
 import androidx.compose.material.icons.rounded.CloudDone
+import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.OpenInNew
+import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Remove
+import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -42,14 +53,21 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.app.sakinah.SakinahDomainLogic
 import com.app.sakinah.SakinahViewModel
 import com.app.sakinah.core.model.DownloadPackId
+import com.app.sakinah.core.model.DownloadStatus
 import com.app.sakinah.core.model.HadithBookSummary
 import com.app.sakinah.core.model.HadithSection
+import com.app.sakinah.core.model.QuranReciter
 import com.app.sakinah.core.model.QuranSurah
 import com.app.sakinah.core.model.QuranSurahSummary
 import com.app.sakinah.core.model.SourceMeta
@@ -73,8 +91,11 @@ fun QuranIndexScreen(
     var loading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
     var query by remember { mutableStateOf("") }
+    var revFilter by remember { mutableStateOf("ALL") }
     var reloadNonce by remember { mutableIntStateOf(0) }
     val savedDownloads by vm.savedDownloads.collectAsState()
+    val settings by vm.settings.collectAsState()
+    val reciter = QuranReciter.fromId(settings.preferredReciterId)
     val hasOfflineQuran = savedDownloads.any { it.key == DownloadPackId.QURAN_UTHMANI.key }
 
     LaunchedEffect(reloadNonce) {
@@ -85,20 +106,26 @@ fun QuranIndexScreen(
             .onFailure { error = it.message ?: "تعذر تحميل فهرس السور"; loading = false }
     }
 
-    val filtered = remember(surahs, query) {
+    val filtered = remember(surahs, query, revFilter) {
         val q = query.trim()
-        if (q.isEmpty()) surahs
-        else surahs.filter {
-            it.name.contains(q, ignoreCase = true) ||
-                it.englishName.contains(q, ignoreCase = true) ||
-                it.number.toString() == q
+        surahs.filter { s ->
+            val matchType = when (revFilter) {
+                "MECCAN" -> !s.revelationType.equals("Medinan", true)
+                "MEDINAN" -> s.revelationType.equals("Medinan", true)
+                else -> true
+            }
+            val matchQuery = q.isEmpty() ||
+                s.name.contains(q, ignoreCase = true) ||
+                s.englishName.contains(q, ignoreCase = true) ||
+                s.number.toString() == q
+            matchType && matchQuery
         }
     }
 
     Column(modifier = Modifier.fillMaxSize()) {
         SakinahTopBar(
             title = "المصحف الشريف",
-            subtitle = if (hasOfflineQuran) "١١٤ سورة · متاح دون إنترنت" else "١١٤ سورة · الرسم العثماني (AlQuran Cloud)",
+            subtitle = if (hasOfflineQuran) "١١٤ سورة · قراءة دون إنترنت + صوت بالخلفية" else "١١٤ سورة · الرسم العثماني + تلاوات الخلفية",
             actions = {
                 IconButton(onClick = onOpenDownloads) {
                     Icon(
@@ -115,6 +142,31 @@ fun QuranIndexScreen(
                 onValueChange = { query = it },
                 placeholder = "ابحث باسم السورة أو رقمها (١ - ١١٤)...",
             )
+        }
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            listOf("ALL" to "الكل (١١٤)", "MECCAN" to "مكية", "MEDINAN" to "مدنية").forEach { (key, label) ->
+                val active = revFilter == key
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = if (active) c.primary else c.surface,
+                    border = BorderStroke(1.dp, if (active) c.primary else c.border),
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(50))
+                        .clickable { revFilter = key },
+                ) {
+                    Text(
+                        text = label,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = if (active) c.onPrimary else c.foreground,
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
+                    )
+                }
+            }
         }
 
         when {
@@ -161,11 +213,15 @@ fun QuranIndexScreen(
                                     color = c.muted,
                                 )
                             }
-                            SakinahStatusChip(label = "قراءة")
+                            IconButton(
+                                onClick = { vm.playSurahRecitation(s.number, s.name, reciter) },
+                            ) {
+                                Icon(Icons.Rounded.PlayArrow, contentDescription = "تشغيل السورة بالخلفية", tint = c.primary)
+                            }
                         }
                     }
                 }
-                item { Spacer(modifier = Modifier.height(84.dp)) }
+                item { Spacer(modifier = Modifier.height(104.dp)) }
             }
         }
     }
@@ -176,16 +232,25 @@ fun QuranSurahScreen(
     surahNumber: Int,
     vm: SakinahViewModel,
     onBack: () -> Unit,
+    onOpenSurah: (Int) -> Unit,
 ) {
     val c = SakinahTheme.colors
     val context = LocalContext.current
+    val clipboard = LocalClipboardManager.current
     val settings by vm.settings.collectAsState()
     val bookmarks by vm.bookmarks.collectAsState()
+    val savedDownloads by vm.savedDownloads.collectAsState()
+    val downloadTasks by vm.downloadTasks.collectAsState()
     var surah by remember { mutableStateOf<QuranSurah?>(null) }
     var loading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
     var reloadNonce by remember { mutableIntStateOf(0) }
     val isBookmarked = bookmarks.any { it.id == "surah-$surahNumber" }
+    val selectedReciter = QuranReciter.fromId(settings.preferredReciterId)
+    val surahAudioUrl = selectedReciter.surahAudioUrl(surahNumber)
+    val surahAudioKey = "audio:$surahAudioUrl"
+    val isAudioOffline = savedDownloads.any { it.key == surahAudioKey }
+    val audioTask = downloadTasks[surahAudioKey]
 
     LaunchedEffect(surahNumber, reloadNonce) {
         loading = true
@@ -205,7 +270,7 @@ fun QuranSurahScreen(
     Column(modifier = Modifier.fillMaxSize()) {
         SakinahTopBar(
             title = surah?.name ?: "سورة رقم $surahNumber",
-            subtitle = surah?.let { "${it.numberOfAyahs} آية · الرسم العثماني" },
+            subtitle = surah?.let { "${it.numberOfAyahs} آية · ${if (settings.mushafFlowMode) "وضع المصحف المتصل" else "وضع البطاقات"}" },
             onBack = onBack,
             actions = {
                 IconButton(onClick = { vm.setFontSize(settings.fontSizeSp - 2f) }) {
@@ -241,8 +306,113 @@ fun QuranSurahScreen(
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
+                    // Direct Background Audio & Reading Mode Card
+                    item {
+                        SakinahCard(
+                            containerColor = c.surfaceTint.copy(alpha = 0.55f),
+                            borderColor = c.primary.copy(alpha = 0.35f),
+                            contentPadding = PaddingValues(14.dp),
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    Icon(Icons.Rounded.GraphicEq, contentDescription = null, tint = c.primary, modifier = Modifier.size(18.dp))
+                                    Text("استماع بالخلفية", style = MaterialTheme.typography.titleSmall, color = c.primary)
+                                }
+                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    Surface(
+                                        shape = RoundedCornerShape(50),
+                                        color = if (settings.mushafFlowMode) c.primary else c.surface,
+                                        modifier = Modifier.clip(RoundedCornerShape(50)).clickable { vm.setMushafFlowMode(true) },
+                                    ) {
+                                        Text(
+                                            text = "مصحف متصل",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = if (settings.mushafFlowMode) c.onPrimary else c.foreground,
+                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                                        )
+                                    }
+                                    Surface(
+                                        shape = RoundedCornerShape(50),
+                                        color = if (!settings.mushafFlowMode) c.primary else c.surface,
+                                        modifier = Modifier.clip(RoundedCornerShape(50)).clickable { vm.setMushafFlowMode(false) },
+                                    ) {
+                                        Text(
+                                            text = "آية بآية",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = if (!settings.mushafFlowMode) c.onPrimary else c.foreground,
+                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                                        )
+                                    }
+                                }
+                            }
+
+                            Spacer(modifier = Modifier.height(8.dp))
+                            LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                items(QuranReciter.entries, key = { it.editionId }) { r ->
+                                    val active = r == selectedReciter
+                                    Surface(
+                                        shape = RoundedCornerShape(50),
+                                        color = if (active) c.goldSoft else c.surface,
+                                        border = BorderStroke(1.dp, if (active) c.gold else c.border),
+                                        modifier = Modifier.clip(RoundedCornerShape(50)).clickable { vm.setPreferredReciter(r) },
+                                    ) {
+                                        Text(
+                                            text = r.arabicName,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = if (active) c.gold else c.foreground,
+                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                                        )
+                                    }
+                                }
+                            }
+
+                            Spacer(modifier = Modifier.height(10.dp))
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Button(
+                                    onClick = { vm.playSurahRecitation(loaded.number, loaded.name, selectedReciter) },
+                                    colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = c.onPrimary),
+                                    shape = RoundedCornerShape(14.dp),
+                                    modifier = Modifier.weight(1f),
+                                ) {
+                                    Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text(if (isAudioOffline) "تشغيل بالخلفية (محلي)" else "تشغيل السورة بالخلفية")
+                                }
+                                OutlinedButton(
+                                    onClick = {
+                                        if (isAudioOffline) vm.deleteDownload(surahAudioKey)
+                                        else vm.downloadSurahRecitation(loaded.number, loaded.name, selectedReciter)
+                                    },
+                                    border = BorderStroke(1.dp, c.border),
+                                    shape = RoundedCornerShape(14.dp),
+                                ) {
+                                    Icon(
+                                        imageVector = if (isAudioOffline) Icons.Rounded.CloudDone else Icons.Rounded.Download,
+                                        contentDescription = null,
+                                        tint = c.primary,
+                                        modifier = Modifier.size(18.dp),
+                                    )
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Text(
+                                        text = when {
+                                            audioTask?.status == DownloadStatus.DOWNLOADING -> "${(audioTask.progress * 100).toInt()}%"
+                                            isAudioOffline -> "محفوظ"
+                                            else -> "MP3"
+                                        },
+                                        color = c.foreground,
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    // Basmala Header
                     if (loaded.number != 1 && loaded.number != 9) {
                         item {
                             SakinahCard(
@@ -261,22 +431,104 @@ fun QuranSurahScreen(
                         }
                     }
 
-                    items(loaded.ayahs, key = { it.numberInSurah }) { ayah ->
-                        SakinahCard(contentPadding = PaddingValues(16.dp)) {
-                            Text(
-                                text = "${ayah.text} ﴿${ayah.numberInSurah}﴾",
-                                style = MaterialTheme.typography.bodyLarge.copy(
-                                    fontSize = (settings.fontSizeSp + 2f).sp,
-                                    lineHeight = ((settings.fontSizeSp + 2f) * settings.lineHeightMultiplier).sp,
-                                ),
-                                color = c.foreground,
-                            )
-                            Spacer(modifier = Modifier.height(6.dp))
-                            Text(
-                                text = "الجزء ${ayah.juz} · الصفحة ${ayah.page}",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = c.muted,
-                            )
+                    // Continuous Mushaf Page Mode vs Ayah-by-Ayah Cards Mode
+                    if (settings.mushafFlowMode) {
+                        item {
+                            val combinedText = remember(loaded.ayahs) {
+                                loaded.ayahs.joinToString("  ") { "${it.text} ﴿${it.numberInSurah}﴾" }
+                            }
+                            SakinahCard(
+                                containerColor = if (c.isDark) c.surface else Color(0xFFFFFBF2),
+                                borderColor = c.gold.copy(alpha = 0.38f),
+                                contentPadding = PaddingValues(20.dp),
+                            ) {
+                                Text(
+                                    text = combinedText,
+                                    style = MaterialTheme.typography.bodyLarge.copy(
+                                        fontSize = (settings.fontSizeSp + 3f).sp,
+                                        lineHeight = ((settings.fontSizeSp + 3f) * (settings.lineHeightMultiplier + 0.15f)).sp,
+                                    ),
+                                    color = c.foreground,
+                                    textAlign = TextAlign.Justify,
+                                )
+                            }
+                        }
+                    } else {
+                        items(loaded.ayahs, key = { it.numberInSurah }) { ayah ->
+                            SakinahCard(contentPadding = PaddingValues(16.dp)) {
+                                Text(
+                                    text = "${ayah.text} ﴿${ayah.numberInSurah}﴾",
+                                    style = MaterialTheme.typography.bodyLarge.copy(
+                                        fontSize = (settings.fontSizeSp + 2f).sp,
+                                        lineHeight = ((settings.fontSizeSp + 2f) * settings.lineHeightMultiplier).sp,
+                                    ),
+                                    color = c.foreground,
+                                )
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Text(
+                                        text = "الجزء ${ayah.juz} · الصفحة ${ayah.page}",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = c.muted,
+                                    )
+                                    Row {
+                                        IconButton(
+                                            onClick = {
+                                                val formatted = SakinahDomainLogic.formatAyahShare(loaded.name, loaded.number, ayah.numberInSurah, ayah.text)
+                                                clipboard.setText(AnnotatedString(formatted))
+                                                Toast.makeText(context, "تم نسخ الآية مع المرجع", Toast.LENGTH_SHORT).show()
+                                            },
+                                            modifier = Modifier.size(34.dp),
+                                        ) {
+                                            Icon(Icons.Rounded.ContentCopy, contentDescription = "نسخ الآية", tint = c.primary, modifier = Modifier.size(18.dp))
+                                        }
+                                        IconButton(
+                                            onClick = {
+                                                val formatted = SakinahDomainLogic.formatAyahShare(loaded.name, loaded.number, ayah.numberInSurah, ayah.text)
+                                                val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                                                    type = "text/plain"
+                                                    putExtra(Intent.EXTRA_TEXT, formatted)
+                                                }
+                                                context.startActivity(Intent.createChooser(sendIntent, "مشاركة الآية"))
+                                            },
+                                            modifier = Modifier.size(34.dp),
+                                        ) {
+                                            Icon(Icons.Rounded.Share, contentDescription = "مشاركة الآية", tint = c.primary, modifier = Modifier.size(18.dp))
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    // Next / Previous Surah Navigation
+                    item {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            if (loaded.number > 1) {
+                                OutlinedButton(
+                                    onClick = { onOpenSurah(loaded.number - 1) },
+                                    border = BorderStroke(1.dp, c.border),
+                                    modifier = Modifier.weight(1f),
+                                ) {
+                                    Text("السورة السابقة (${loaded.number - 1})", color = c.foreground)
+                                }
+                            }
+                            if (loaded.number < 114) {
+                                Button(
+                                    onClick = { onOpenSurah(loaded.number + 1) },
+                                    colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = c.onPrimary),
+                                    modifier = Modifier.weight(1f),
+                                ) {
+                                    Text("السورة التالية (${loaded.number + 1})")
+                                }
+                            }
                         }
                     }
 
@@ -287,7 +539,7 @@ fun QuranSurahScreen(
                                 reference = "${loaded.name} (${loaded.numberOfAyahs} آية)",
                                 url = "https://quran.ksu.edu.sa/index.php?l=ar#aya=${loaded.number}_1",
                                 site = "جامعة الملك سعود / AlQuran Cloud",
-                                note = "النص القرآني محفوظ كما ورد من المصدر دون أي تعديل، ورابط التفسير المعتمد يفتح مصحف جامعة الملك سعود.",
+                                note = "النص القرآني محفوظ كما ورد من المصدر دون أي تعديل، والتلاوات الصوتية عبر AlQuran Cloud CDN المعتمد.",
                             ),
                         )
                     }
@@ -304,7 +556,7 @@ fun QuranSurahScreen(
                         }
                     }
 
-                    item { Spacer(modifier = Modifier.height(84.dp)) }
+                    item { Spacer(modifier = Modifier.height(104.dp)) }
                 }
             }
         }
@@ -395,7 +647,7 @@ fun HadithHubScreen(
                         }
                     }
                 }
-                item { Spacer(modifier = Modifier.height(84.dp)) }
+                item { Spacer(modifier = Modifier.height(104.dp)) }
             }
         }
     }
@@ -486,7 +738,7 @@ fun HadithSectionScreen(
                             ),
                         )
                     }
-                    item { Spacer(modifier = Modifier.height(84.dp)) }
+                    item { Spacer(modifier = Modifier.height(104.dp)) }
                 }
             }
         }

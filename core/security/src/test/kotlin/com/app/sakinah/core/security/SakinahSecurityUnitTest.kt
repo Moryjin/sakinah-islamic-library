@@ -2,7 +2,11 @@ package com.app.sakinah.core.security
 
 import com.app.sakinah.core.model.HadithMeta
 import com.app.sakinah.core.model.LibraryItem
+import com.app.sakinah.core.model.MadhabSchool
+import com.app.sakinah.core.model.QuranReciter
 import com.app.sakinah.core.model.SourceMeta
+import com.app.sakinah.core.model.VERIFIED_MADHAB_BOOKS
+import com.app.sakinah.core.model.VERIFIED_TASBIH_PRESETS
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -97,5 +101,27 @@ class SakinahSecurityUnitTest {
         assertTrue(SakinahSecurityPolicy.contrastRatio(0xFFFCFFFCL, 0xFF071511L) >= 12.0)
         // Dark primary button: onPrimary #0A2B21 on mint primary #A7EED0
         assertTrue(SakinahSecurityPolicy.contrastRatio(0xFF0A2B21L, 0xFFA7EED0L) >= 8.0)
+    }
+
+    @Test
+    fun allFourMadhabsBooksTasbihPresetsAndQuranRecitersAreVerifiedHttps() {
+        assertEquals(49, VERIFIED_MADHAB_BOOKS.size)
+        assertEquals(49, VERIFIED_MADHAB_BOOKS.map { it.id }.toSet().size)
+        MadhabSchool.entries.forEach { school ->
+            assertTrue("Untrusted school URL: ${school.categoryUrl}", SakinahSecurityPolicy.isTrustedHttpsUrl(school.categoryUrl))
+            assertTrue("School must have >= 9 verified books: ${school.id}", VERIFIED_MADHAB_BOOKS.count { it.school == school } >= 9)
+        }
+        VERIFIED_MADHAB_BOOKS.forEach { book ->
+            assertTrue("Blank title: ${book.id}", book.title.isNotBlank())
+            assertTrue("Blank author: ${book.id}", book.author.isNotBlank())
+            assertTrue("Untrusted book URL: ${book.sourceUrl}", SakinahSecurityPolicy.isTrustedHttpsUrl(book.sourceUrl))
+        }
+        VERIFIED_TASBIH_PRESETS.forEach { preset ->
+            assertTrue("Untrusted tasbih URL: ${preset.sourceUrl}", SakinahSecurityPolicy.isTrustedHttpsUrl(preset.sourceUrl))
+        }
+        QuranReciter.entries.forEach { reciter ->
+            assertTrue(SakinahSecurityPolicy.isTrustedHttpsUrl(reciter.surahAudioUrl(1)))
+            assertTrue(SakinahSecurityPolicy.isTrustedHttpsUrl(reciter.surahAudioUrl(114)))
+        }
     }
 }

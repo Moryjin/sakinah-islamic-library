@@ -5,6 +5,7 @@ import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -14,6 +15,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -26,7 +28,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.ExpandLess
+import androidx.compose.material.icons.rounded.Forward10
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.LocalLibrary
@@ -34,23 +39,37 @@ import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material.icons.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Repeat
+import androidx.compose.material.icons.rounded.RepeatOne
+import androidx.compose.material.icons.rounded.Replay10
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.VerifiedUser
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -62,8 +81,12 @@ import com.app.sakinah.core.model.QiraatMeta
 import com.app.sakinah.core.model.ReminderMeta
 import com.app.sakinah.core.model.SourceMeta
 import com.app.sakinah.core.model.TafsirMeta
+import com.app.sakinah.core.model.formatDurationMs
 import com.app.sakinah.core.security.SakinahSecurityPolicy
 import com.app.sakinah.core.ui.theme.SakinahTheme
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
 
 fun openTrustedExternalUrl(context: Context, rawUrl: String) {
     val safe = SakinahSecurityPolicy.trustedUrlOrNull(rawUrl)
@@ -79,6 +102,56 @@ fun openTrustedExternalUrl(context: Context, rawUrl: String) {
     }
 }
 
+/**
+ * Pure Jetpack Compose vector canvas rendering delicate 8-point Islamic geometric star rosettes
+ * (Rub el Hizb) in translucent antique gold — zero heavy raster assets, silky 60fps.
+ */
+@Composable
+fun IslamicGeometricBackdrop(
+    modifier: Modifier = Modifier,
+    lineColor: Color = Color(0xFFFFE0A3).copy(alpha = 0.14f),
+) {
+    Canvas(modifier = modifier.fillMaxSize()) {
+        val step = 110f
+        val radius = 38f
+        val cols = (size.width / step).toInt() + 2
+        val rows = (size.height / step).toInt() + 2
+        for (r in 0..rows) {
+            for (c in 0..cols) {
+                val cx = c * step + if (r % 2 == 1) step * 0.5f else 0f
+                val cy = r * step
+                val sq1 = Path()
+                val sq2 = Path()
+                for (i in 0..3) {
+                    val a1 = (i * 90.0) * PI / 180.0
+                    val a2 = (i * 90.0 + 45.0) * PI / 180.0
+                    val x1 = cx + (radius * cos(a1)).toFloat()
+                    val y1 = cy + (radius * sin(a1)).toFloat()
+                    val x2 = cx + (radius * cos(a2)).toFloat()
+                    val y2 = cy + (radius * sin(a2)).toFloat()
+                    if (i == 0) {
+                        sq1.moveTo(x1, y1)
+                        sq2.moveTo(x2, y2)
+                    } else {
+                        sq1.lineTo(x1, y1)
+                        sq2.lineTo(x2, y2)
+                    }
+                }
+                sq1.close()
+                sq2.close()
+                drawPath(sq1, color = lineColor, style = Stroke(width = 1.2f))
+                drawPath(sq2, color = lineColor, style = Stroke(width = 1.2f))
+                drawCircle(
+                    color = lineColor,
+                    radius = radius * 0.36f,
+                    center = Offset(cx, cy),
+                    style = Stroke(width = 1f),
+                )
+            }
+        }
+    }
+}
+
 @Composable
 fun SakinahCard(
     modifier: Modifier = Modifier,
@@ -91,8 +164,8 @@ fun SakinahCard(
     Surface(
         modifier = modifier
             .fillMaxWidth()
-            .then(if (onClick != null) Modifier.clip(RoundedCornerShape(20.dp)).clickable(onClick = onClick) else Modifier),
-        shape = RoundedCornerShape(20.dp),
+            .then(if (onClick != null) Modifier.clip(RoundedCornerShape(22.dp)).clickable(onClick = onClick) else Modifier),
+        shape = RoundedCornerShape(22.dp),
         color = containerColor,
         border = BorderStroke(1.dp, borderColor),
         tonalElevation = 0.dp,
@@ -190,7 +263,7 @@ fun SakinahSearchField(
         onValueChange = onValueChange,
         modifier = modifier.fillMaxWidth(),
         singleLine = true,
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(18.dp),
         placeholder = { Text(placeholder, style = MaterialTheme.typography.bodyMedium, color = c.muted) },
         leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null, tint = c.primary) },
         trailingIcon = {
@@ -309,8 +382,9 @@ fun CitationProofCard(
             HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp), color = c.border)
             ProofRow(label = "المؤلف", value = book.author)
             ProofRow(label = "الطبعة", value = book.edition)
-            if (!book.publisher.isNullOrBlank()) {
-                ProofRow(label = "الناشر", value = book.publisher!!)
+            val publisher = book.publisher
+            if (!publisher.isNullOrBlank()) {
+                ProofRow(label = "الناشر", value = publisher)
             }
             ProofRow(label = "الموضع", value = book.location)
         }
@@ -412,15 +486,15 @@ fun SakinahFloatingBottomBar(
     ) {
         Surface(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(24.dp),
-            color = c.surface,
-            border = BorderStroke(1.dp, c.border),
-            shadowElevation = 6.dp,
+            shape = RoundedCornerShape(28.dp),
+            color = c.surface.copy(alpha = 0.96f),
+            border = BorderStroke(1.dp, c.primary.copy(alpha = 0.22f)),
+            shadowElevation = 10.dp,
         ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 6.dp, vertical = 8.dp),
+                    .padding(horizontal = 8.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.SpaceEvenly,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -429,10 +503,10 @@ fun SakinahFloatingBottomBar(
                     Column(
                         modifier = Modifier
                             .weight(1f)
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(if (selected) c.surfaceTint else Color.Transparent)
+                            .clip(RoundedCornerShape(20.dp))
+                            .background(if (selected) c.primary.copy(alpha = 0.14f) else Color.Transparent)
                             .clickable { onSelect(tab) }
-                            .padding(vertical = 6.dp),
+                            .padding(vertical = 7.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(3.dp),
                     ) {
@@ -444,7 +518,9 @@ fun SakinahFloatingBottomBar(
                         )
                         Text(
                             text = tab.label,
-                            style = MaterialTheme.typography.labelSmall,
+                            style = MaterialTheme.typography.labelSmall.copy(
+                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                            ),
                             color = if (selected) c.primary else c.muted,
                             maxLines = 1,
                         )
@@ -462,6 +538,8 @@ fun SakinahAudioMiniBar(
     isPlaying: Boolean,
     isBuffering: Boolean,
     progress: Float,
+    sleepRemainingSec: Int?,
+    onExpand: () -> Unit,
     onTogglePlayPause: () -> Unit,
     onStop: () -> Unit,
     modifier: Modifier = Modifier,
@@ -470,35 +548,54 @@ fun SakinahAudioMiniBar(
     Surface(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 14.dp, vertical = 4.dp),
-        shape = RoundedCornerShape(18.dp),
+            .padding(horizontal = 14.dp, vertical = 4.dp)
+            .clip(RoundedCornerShape(20.dp))
+            .clickable(onClick = onExpand),
+        shape = RoundedCornerShape(20.dp),
         color = c.surfaceElevated,
-        border = BorderStroke(1.dp, c.primary.copy(alpha = 0.4f)),
-        shadowElevation = 4.dp,
+        border = BorderStroke(1.dp, c.primary.copy(alpha = 0.42f)),
+        shadowElevation = 8.dp,
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                    .padding(horizontal = 12.dp, vertical = 9.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                Surface(shape = CircleShape, color = c.primary.copy(alpha = 0.16f), modifier = Modifier.size(36.dp)) {
+                Surface(shape = CircleShape, color = c.primary.copy(alpha = 0.18f), modifier = Modifier.size(38.dp)) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(Icons.Rounded.GraphicEq, contentDescription = null, tint = c.primary, modifier = Modifier.size(20.dp))
                     }
                 }
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(title, style = MaterialTheme.typography.titleSmall, color = c.foreground, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(
+                            text = title,
+                            style = MaterialTheme.typography.titleSmall,
+                            color = c.foreground,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false),
+                        )
+                        if (sleepRemainingSec != null) {
+                            SakinahStatusChip(
+                                label = "مؤقت ${formatDurationMs(sleepRemainingSec * 1000L)}",
+                                containerColor = c.goldSoft,
+                                contentColor = c.gold,
+                            )
+                        }
+                    }
                     Text(
-                        text = if (isBuffering) "جارٍ التحميل..." else reciter,
+                        text = if (isBuffering) "جارٍ التحميل · يعمل بالخلفية..." else "$reciter · يعمل بالخلفية",
                         style = MaterialTheme.typography.labelSmall,
                         color = c.muted,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
+                Icon(Icons.Rounded.ExpandLess, contentDescription = "توسيع المشغّل", tint = c.muted, modifier = Modifier.size(20.dp))
                 IconButton(onClick = onTogglePlayPause) {
                     Icon(
                         imageVector = if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
@@ -518,6 +615,204 @@ fun SakinahAudioMiniBar(
                 color = c.primary,
                 trackColor = c.border,
             )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SakinahAudioPlayerSheet(
+    title: String,
+    reciter: String,
+    isPlaying: Boolean,
+    isBuffering: Boolean,
+    isLocalOffline: Boolean,
+    positionMs: Long,
+    durationMs: Long,
+    playbackSpeed: Float,
+    repeatOne: Boolean,
+    sleepRemainingSec: Int?,
+    error: String?,
+    onDismiss: () -> Unit,
+    onTogglePlayPause: () -> Unit,
+    onSeekTo: (Long) -> Unit,
+    onSeekBy: (Long) -> Unit,
+    onSelectSpeed: (Float) -> Unit,
+    onToggleRepeatOne: () -> Unit,
+    onSelectSleepMinutes: (Int?) -> Unit,
+    onStop: () -> Unit,
+) {
+    val c = SakinahTheme.colors
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+        containerColor = c.surface,
+        contentColor = c.foreground,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .padding(horizontal = 20.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            // Header
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Surface(shape = RoundedCornerShape(16.dp), color = c.surfaceTint, modifier = Modifier.size(54.dp)) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(Icons.Rounded.GraphicEq, contentDescription = null, tint = c.primary, modifier = Modifier.size(28.dp))
+                    }
+                }
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(title, style = MaterialTheme.typography.titleLarge, color = c.foreground, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(reciter, style = MaterialTheme.typography.bodySmall, color = c.primary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    SakinahStatusChip(
+                        label = if (isLocalOffline) "تشغيل محلي بالخلفية · دون إنترنت" else "تشغيل بالخلفية + شاشة القفل (Media3)",
+                        containerColor = c.goldSoft,
+                        contentColor = c.gold,
+                    )
+                }
+            }
+
+            if (!error.isNullOrBlank()) {
+                Text(error, style = MaterialTheme.typography.bodySmall, color = c.error)
+            }
+
+            // Progress Scrubber
+            Column {
+                val safeDuration = durationMs.coerceAtLeast(1L)
+                Slider(
+                    value = positionMs.coerceIn(0L, safeDuration).toFloat() / safeDuration.toFloat(),
+                    onValueChange = { ratio -> onSeekTo((ratio * safeDuration).toLong()) },
+                    colors = SliderDefaults.colors(thumbColor = c.primary, activeTrackColor = c.primary),
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Text(formatDurationMs(positionMs), style = MaterialTheme.typography.labelSmall, color = c.muted)
+                    Text(
+                        text = if (isBuffering) "جارٍ التحميل..." else formatDurationMs(durationMs),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = c.muted,
+                    )
+                }
+            }
+
+            // Primary Transport Controls
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceEvenly,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                IconButton(onClick = onToggleRepeatOne) {
+                    Icon(
+                        imageVector = if (repeatOne) Icons.Rounded.RepeatOne else Icons.Rounded.Repeat,
+                        contentDescription = "تكرار التلاوة للحفظ",
+                        tint = if (repeatOne) c.primary else c.muted,
+                    )
+                }
+                IconButton(onClick = { onSeekBy(-10_000L) }) {
+                    Icon(Icons.Rounded.Replay10, contentDescription = "رجوع ١٠ ثوانٍ", tint = c.foreground, modifier = Modifier.size(30.dp))
+                }
+                Surface(
+                    shape = CircleShape,
+                    color = c.primary,
+                    modifier = Modifier.size(64.dp),
+                ) {
+                    IconButton(onClick = onTogglePlayPause) {
+                        Icon(
+                            imageVector = if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                            contentDescription = if (isPlaying) "إيقاف مؤقت" else "تشغيل",
+                            tint = c.onPrimary,
+                            modifier = Modifier.size(34.dp),
+                        )
+                    }
+                }
+                IconButton(onClick = { onSeekBy(10_000L) }) {
+                    Icon(Icons.Rounded.Forward10, contentDescription = "تقديم ١٠ ثوانٍ", tint = c.foreground, modifier = Modifier.size(30.dp))
+                }
+                IconButton(onClick = { onStop(); onDismiss() }) {
+                    Icon(Icons.Rounded.Close, contentDescription = "إيقاف كامل", tint = c.error)
+                }
+            }
+
+            HorizontalDivider(color = c.border)
+
+            // Playback Speed Pills
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Icon(Icons.Rounded.Speed, contentDescription = null, tint = c.primary, modifier = Modifier.size(18.dp))
+                Text("السرعة:", style = MaterialTheme.typography.labelMedium, color = c.foreground)
+                listOf(0.75f, 1.0f, 1.25f, 1.5f).forEach { sp ->
+                    val active = kotlin.math.abs(playbackSpeed - sp) < 0.05f
+                    Surface(
+                        shape = RoundedCornerShape(50),
+                        color = if (active) c.primary else c.surfaceElevated,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(50))
+                            .clickable { onSelectSpeed(sp) },
+                    ) {
+                        Text(
+                            text = "${sp}x",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = if (active) c.onPrimary else c.foreground,
+                            modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp),
+                        )
+                    }
+                }
+            }
+
+            // Sleep Timer Pills
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Icon(Icons.Rounded.Bedtime, contentDescription = null, tint = c.gold, modifier = Modifier.size(18.dp))
+                    Text(
+                        text = if (sleepRemainingSec != null) {
+                            "مؤقت النوم يعمل: ${formatDurationMs(sleepRemainingSec * 1000L)}"
+                        } else {
+                            "مؤقت النوم التلقائي (يوقف التلاوة بهدوء):"
+                        },
+                        style = MaterialTheme.typography.labelMedium,
+                        color = c.foreground,
+                    )
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(null to "إيقاف", 15 to "١٥ د", 30 to "٣٠ د", 45 to "٤٥ د", 60 to "٦٠ د").forEach { (mins, label) ->
+                        val active = (mins == null && sleepRemainingSec == null)
+                        OutlinedButton(
+                            onClick = { onSelectSleepMinutes(mins) },
+                            border = BorderStroke(1.dp, if (active) c.primary else c.border),
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            Text(label, style = MaterialTheme.typography.labelSmall, color = if (active) c.primary else c.foreground)
+                        }
+                    }
+                }
+            }
+
+            Button(
+                onClick = onDismiss,
+                colors = ButtonDefaults.buttonColors(containerColor = c.surfaceTint, contentColor = c.primary),
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(14.dp),
+            ) {
+                Text("تصغير والاستمرار بالاستماع في الخلفية")
+            }
+            Spacer(modifier = Modifier.height(6.dp))
         }
     }
 }

@@ -14,6 +14,8 @@ import com.app.sakinah.core.model.BookmarkItem
 import com.app.sakinah.core.model.DownloadPackId
 import com.app.sakinah.core.model.DownloadProgressItem
 import com.app.sakinah.core.model.LibraryItem
+import com.app.sakinah.core.model.MadhabBookEntry
+import com.app.sakinah.core.model.QuranReciter
 import com.app.sakinah.core.model.ReadingSettings
 import com.app.sakinah.core.model.RecitationMeta
 import com.app.sakinah.core.model.SakinahLibraryBundle
@@ -24,6 +26,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
+import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 
@@ -63,34 +66,51 @@ class SakinahViewModel(application: Application) : AndroidViewModel(application)
 
     fun searchLibrary(query: String): List<LibraryItem> = SakinahDomainLogic.filterLibraryItems(bundle.items, query)
 
+    fun dailyVerifiedItem(): LibraryItem? {
+        val dayOfYear = Calendar.getInstance().get(Calendar.DAY_OF_YEAR)
+        return SakinahDomainLogic.pickDailyVerifiedItem(bundle.items, dayOfYear)
+    }
+
+    fun currentGreeting(): Pair<String, String> {
+        val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
+        return SakinahDomainLogic.timeOfDayGreeting(hour)
+    }
+
     fun setThemeMode(mode: SakinahThemeMode) {
-        viewModelScope.launch {
-            storage.updateSettings { it.copy(themeMode = mode) }
-        }
+        viewModelScope.launch { storage.updateSettings { it.copy(themeMode = mode) } }
     }
 
     fun setFontSize(sp: Float) {
-        viewModelScope.launch {
-            storage.updateSettings { it.copy(fontSizeSp = sp.coerceIn(15f, 30f)) }
-        }
+        viewModelScope.launch { storage.updateSettings { it.copy(fontSizeSp = sp.coerceIn(15f, 30f)) } }
     }
 
     fun setLineHeight(mult: Float) {
-        viewModelScope.launch {
-            storage.updateSettings { it.copy(lineHeightMultiplier = mult.coerceIn(1.4f, 2.2f)) }
-        }
+        viewModelScope.launch { storage.updateSettings { it.copy(lineHeightMultiplier = mult.coerceIn(1.4f, 2.2f)) } }
+    }
+
+    fun setMushafFlowMode(enabled: Boolean) {
+        viewModelScope.launch { storage.updateSettings { it.copy(mushafFlowMode = enabled) } }
+    }
+
+    fun setPreferredReciter(reciter: QuranReciter) {
+        viewModelScope.launch { storage.updateSettings { it.copy(preferredReciterId = reciter.editionId) } }
     }
 
     fun saveLastReadSurah(number: Int, name: String) {
-        viewModelScope.launch {
-            storage.updateSettings { it.copy(lastSurahNumber = number, lastSurahName = name) }
-        }
+        viewModelScope.launch { storage.updateSettings { it.copy(lastSurahNumber = number, lastSurahName = name) } }
     }
 
     fun toggleDailyWard() {
         val today = todayKey()
         viewModelScope.launch {
             storage.updateSettings { cur -> SakinahDomainLogic.toggleDailyWard(cur, today) }
+        }
+    }
+
+    fun incrementTasbihToday(delta: Int = 1) {
+        val today = todayKey()
+        viewModelScope.launch {
+            storage.updateSettings { cur -> SakinahDomainLogic.incrementTasbih(cur, today, delta) }
         }
     }
 
@@ -148,12 +168,35 @@ class SakinahViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
+    fun toggleMadhabBookBookmark(book: MadhabBookEntry) {
+        viewModelScope.launch {
+            storage.toggleBookmark(
+                BookmarkItem(
+                    id = "madhab-${book.id}",
+                    title = book.title,
+                    subtitle = "${book.author} · ${book.school.title}",
+                    kind = book.school.id,
+                    route = "madhabs",
+                    sourceLabel = book.sourceSite,
+                    sourceUrl = book.sourceUrl,
+                ),
+            )
+        }
+    }
+
     fun startPackDownload(pack: DownloadPackId) {
         viewModelScope.launch { downloadManager.downloadPack(pack) }
     }
 
     fun startRecitationDownload(rec: RecitationMeta) {
         viewModelScope.launch { downloadManager.downloadRecitation("${rec.title} — ${rec.reciter}", rec.audioUrl) }
+    }
+
+    fun downloadSurahRecitation(surahNumber: Int, surahName: String, reciter: QuranReciter) {
+        val url = reciter.surahAudioUrl(surahNumber)
+        viewModelScope.launch {
+            downloadManager.downloadRecitation("$surahName — ${reciter.arabicName}", url)
+        }
     }
 
     fun cancelDownload(key: String) = downloadManager.cancelDownload(key)
@@ -174,11 +217,25 @@ class SakinahViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
+    fun playSurahRecitation(surahNumber: Int, surahName: String, reciter: QuranReciter) {
+        val url = reciter.surahAudioUrl(surahNumber)
+        viewModelScope.launch {
+            val local = storage.getValidLocalDownloadFile("audio:$url")
+            audioPlayer.play(
+                title = surahName,
+                reciter = "${reciter.arabicName} · ${reciter.styleLabel}",
+                remoteUrl = url,
+                localFile = local,
+            )
+        }
+    }
+
     fun todayKey(): String = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
 
     override fun onCleared() {
         super.onCleared()
-        audioPlayer.release()
+        // Detach UI controller cleanly while keeping MediaSessionService alive in background
+        audioPlayer.releaseControllerOnly()
     }
 }
 
@@ -217,6 +274,27 @@ object SakinahDomainLogic {
         }
     }
 
+    fun incrementTasbih(current: ReadingSettings, todayDateKey: String, delta: Int = 1): ReadingSettings {
+        val base = if (current.tasbihDateKey == todayDateKey) current.tasbihTotalToday else 0
+        return current.copy(
+            tasbihDateKey = todayDateKey,
+            tasbihTotalToday = (base + delta).coerceAtLeast(0),
+        )
+    }
+
+    fun pickDailyVerifiedItem(items: List<LibraryItem>, dayOfYear: Int): LibraryItem? {
+        if (items.isEmpty()) return null
+        val index = (dayOfYear.coerceAtLeast(0)) % items.size
+        return items[index]
+    }
+
+    fun timeOfDayGreeting(hourOfDay: Int): Pair<String, String> = when (hourOfDay.coerceIn(0, 23)) {
+        in 4..11 -> "صباح السكينة والذكر" to "ابدأ صباحك بأذكار الصباح ووردك القرآني الموثّق"
+        in 12..16 -> "طاب يومك بذكر الله" to "تصفّح المصحف والصحيحين بهدوء ودون تشويش"
+        in 17..20 -> "مساء الطمأنينة والسكينة" to "وقت أذكار المساء وتلاوة هادئة في الخلفية"
+        else -> "سكون الليل وقيامه" to "شغّل تلاوة خاشعة بالخلفية مع مؤقت النوم التلقائي"
+    }
+
     fun formatShareCitation(item: LibraryItem): String = buildString {
         appendLine(item.title)
         if (item.subtitle.isNotBlank()) appendLine(item.subtitle)
@@ -227,4 +305,7 @@ object SakinahDomainLogic {
         appendLine("${item.source.label} — ${item.source.reference}")
         appendLine(item.source.url)
     }
+
+    fun formatAyahShare(surahName: String, surahNumber: Int, ayahNumber: Int, ayahText: String): String =
+        "﴿$ayahText﴾\n— $surahName (آية $ayahNumber)\nhttps://quran.ksu.edu.sa/index.php?l=ar#aya=${surahNumber}_${ayahNumber}"
 }

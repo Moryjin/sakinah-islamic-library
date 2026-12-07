@@ -20,6 +20,7 @@ object SakinahSecurityPolicy {
     val DEFAULT_ALLOWED_HOSTS: Set<String> = setOf(
         "alquran.cloud",
         "api.alquran.cloud",
+        "cdn.islamic.network",
         "qurancomplex.gov.sa",
         "quran.ksu.edu.sa",
         "dorar.net",
