@@ -43,7 +43,7 @@ object SakinahMotion {
 
 @Composable
 fun SakinahRollingNumber(
-    value: Int,
+    value: String,
     suffix: String = "",
     style: TextStyle = MaterialTheme.typography.titleLarge,
     color: Color = SakinahTheme.colors.primary,
@@ -57,9 +57,9 @@ fun SakinahRollingNumber(
         },
         modifier = modifier,
         label = "sakinahOdometer",
-    ) { num ->
+    ) { txt ->
         Text(
-            text = if (suffix.isBlank()) "$num" else "$num $suffix",
+            text = if (suffix.isBlank()) txt else "$txt $suffix",
             style = style,
             color = color,
             maxLines = 1,

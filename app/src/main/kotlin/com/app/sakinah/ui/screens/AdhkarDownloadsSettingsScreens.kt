@@ -179,7 +179,7 @@ fun AdhkarScreen(
                         if (deckMode && catDhikrs.isNotEmpty()) {
                             val safeIdx = deckIndex.coerceIn(0, catDhikrs.lastIndex)
                             val activeDhikr = catDhikrs[safeIdx]
-                            val targetCount = activeDhikr.repeat.coerceAtLeast(1)
+                            val targetCount = activeDhikr.repeat.trim().toIntOrNull()?.coerceAtLeast(1) ?: 1
                             val doneCount = tapCounts[activeDhikr.id] ?: 0
                             val remaining = (targetCount - doneCount).coerceAtLeast(0)
                             val progress = (doneCount.toFloat() / targetCount.toFloat()).coerceIn(0f, 1f)
