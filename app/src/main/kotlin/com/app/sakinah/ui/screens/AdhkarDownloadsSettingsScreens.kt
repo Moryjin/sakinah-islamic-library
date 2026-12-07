@@ -25,12 +25,14 @@ import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.CloudDone
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -218,6 +220,9 @@ fun AdhkarScreen(
 fun MoreHubScreen(
     vm: SakinahViewModel,
     onOpenSearch: () -> Unit,
+    onOpenTasbih: () -> Unit,
+    onOpenRecitations: () -> Unit,
+    onOpenMadhabs: () -> Unit,
     onOpenSaved: () -> Unit,
     onOpenDownloads: () -> Unit,
     onOpenSettings: () -> Unit,
@@ -228,12 +233,21 @@ fun MoreHubScreen(
     val savedDownloads by vm.savedDownloads.collectAsState()
 
     Column(modifier = Modifier.fillMaxSize()) {
-        SakinahTopBar(title = "المزيد والإعدادات", subtitle = "سَكينة v2.0.0 · نسخة Kotlin أصلية")
+        SakinahTopBar(title = "المزيد والإعدادات", subtitle = "سَكينة v2.1.0 · صوت بالخلفية + المذاهب الأربعة")
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
+            item {
+                MoreRowItem("كتب المذاهب الأربعة وأهل السنة والسلفية", "الحنفية · المالكية · الشافعية · الحنبلية · العقيدة (٤٩ مرجعاً موثّقاً)", Icons.Rounded.VerifiedUser, onOpenMadhabs)
+            }
+            item {
+                MoreRowItem("تلاوات الخلفية ومؤقت النوم", "استمع لـ ١١٤ سورة والتلاوات المرخّصة مع إغلاق الشاشة", Icons.Rounded.GraphicEq, onOpenRecitations)
+            }
+            item {
+                MoreRowItem("المسبحة التفاعلية الهادئة", "أذكار نبوية موثّقة بحلقة تقدم واهتزاز لطيف وعدّاد يومي", Icons.Rounded.TouchApp, onOpenTasbih)
+            }
             item {
                 MoreRowItem("البحث الشامل في المكتبة", "ابحث في جميع المواد الموثّقة بالسند والمصدر", Icons.Rounded.Search, onOpenSearch)
             }
@@ -247,7 +261,7 @@ fun MoreHubScreen(
                 MoreRowItem("إعدادات القراءة والمظهر والتذكيرات", "الوضع الفاتح / الداكن / AMOLED وحجم الخط والإشعارات", Icons.Rounded.Settings, onOpenSettings)
             }
             item {
-                MoreRowItem("منهج التوثيق والمصادر المعتمدة", "قاعدة «لا سند، لا نص» وجميع المنصات الموثّقة العشر", Icons.Rounded.VerifiedUser, onOpenMethodology)
+                MoreRowItem("منهج التوثيق والمصادر المعتمدة", "قاعدة «لا سند، لا نص» وجميع المنصات الموثّقة المعتمدة", Icons.Rounded.VerifiedUser, onOpenMethodology)
             }
             item {
                 SakinahCard(containerColor = c.surfaceTint.copy(alpha = 0.5f)) {

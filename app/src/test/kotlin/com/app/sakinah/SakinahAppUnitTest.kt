@@ -3,8 +3,10 @@ package com.app.sakinah
 import com.app.sakinah.core.model.LibraryItem
 import com.app.sakinah.core.model.ReadingSettings
 import com.app.sakinah.core.model.SourceMeta
+import com.app.sakinah.core.model.formatDurationMs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -65,10 +67,42 @@ class SakinahAppUnitTest {
     }
 
     @Test
-    fun `share citation always appends verified source URL`() {
+    fun `tasbih counter increments same day and resets on new day`() {
+        val start = ReadingSettings(tasbihTotalToday = 33, tasbihDateKey = "2026-12-06")
+        val sameDay = SakinahDomainLogic.incrementTasbih(start, "2026-12-06", 1)
+        assertEquals(34, sameDay.tasbihTotalToday)
+        val nextDay = SakinahDomainLogic.incrementTasbih(sameDay, "2026-12-07", 1)
+        assertEquals(1, nextDay.tasbihTotalToday)
+        assertEquals("2026-12-07", nextDay.tasbihDateKey)
+    }
+
+    @Test
+    fun `greeting and daily item helpers cover all hours and rotate cleanly`() {
+        assertTrue(SakinahDomainLogic.timeOfDayGreeting(7).first.contains("صباح"))
+        assertTrue(SakinahDomainLogic.timeOfDayGreeting(14).first.contains("يومك"))
+        assertTrue(SakinahDomainLogic.timeOfDayGreeting(19).first.contains("مساء"))
+        assertTrue(SakinahDomainLogic.timeOfDayGreeting(23).first.contains("الليل"))
+
+        val day0 = SakinahDomainLogic.pickDailyVerifiedItem(sampleItems, 0)
+        val day1 = SakinahDomainLogic.pickDailyVerifiedItem(sampleItems, 1)
+        assertNotNull(day0)
+        assertNotNull(day1)
+        assertEquals("hadith-niyyah", day0?.id)
+        assertEquals("adhkar-morning", day1?.id)
+    }
+
+    @Test
+    fun `share citations and audio duration formatting are accurate`() {
         val text = SakinahDomainLogic.formatShareCitation(sampleItems.first())
         assertTrue(text.contains("إنما الأعمال بالنيات"))
         assertTrue(text.contains("لا سند، لا نص"))
         assertTrue(text.contains("https://sunnah.com/bukhari:1"))
+
+        val ayah = SakinahDomainLogic.formatAyahShare("سورة الفاتحة", 1, 1, "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ")
+        assertTrue(ayah.contains("https://quran.ksu.edu.sa/index.php?l=ar#aya=1_1"))
+
+        assertEquals("00:00", formatDurationMs(0L))
+        assertEquals("05:10", formatDurationMs(310_000L))
+        assertEquals("1:02:03", formatDurationMs(3_723_000L))
     }
 }

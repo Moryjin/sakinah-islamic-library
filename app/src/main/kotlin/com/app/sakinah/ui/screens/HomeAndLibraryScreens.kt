@@ -4,6 +4,7 @@ import android.content.Intent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -28,17 +30,19 @@ import androidx.compose.material.icons.rounded.BookmarkBorder
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.CloudDone
 import androidx.compose.material.icons.rounded.Download
-import androidx.compose.material.icons.rounded.LocalLibrary
+import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.RadioButtonUnchecked
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -56,9 +60,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -66,7 +70,10 @@ import com.app.sakinah.SakinahDomainLogic
 import com.app.sakinah.SakinahViewModel
 import com.app.sakinah.core.model.DownloadStatus
 import com.app.sakinah.core.model.LibraryItem
+import com.app.sakinah.core.model.QuranReciter
+import com.app.sakinah.core.model.VERIFIED_MADHAB_BOOKS
 import com.app.sakinah.core.ui.components.CitationProofCard
+import com.app.sakinah.core.ui.components.IslamicGeometricBackdrop
 import com.app.sakinah.core.ui.components.SakinahCard
 import com.app.sakinah.core.ui.components.SakinahEmptyState
 import com.app.sakinah.core.ui.components.SakinahStatusChip
@@ -84,28 +91,37 @@ fun HomeScreen(
     onOpenSurah: (Int) -> Unit,
     onOpenHadith: (String) -> Unit,
     onOpenAdhkar: () -> Unit,
+    onOpenTasbih: () -> Unit,
+    onOpenRecitations: () -> Unit,
+    onOpenMadhabs: () -> Unit,
     onOpenDownloads: () -> Unit,
     onOpenMethodology: () -> Unit,
     onOpenItem: (String) -> Unit,
 ) {
     val c = SakinahTheme.colors
+    val context = LocalContext.current
     val settings by vm.settings.collectAsState()
     val savedDownloads by vm.savedDownloads.collectAsState()
     val todayKey = remember { vm.todayKey() }
     val wardDoneToday = settings.dailyWardDateKey == todayKey && settings.dailyWardCompletedToday
+    val tasbihToday = if (settings.tasbihDateKey == todayKey) settings.tasbihTotalToday else 0
+    val (greetingTitle, greetingSub) = remember { vm.currentGreeting() }
+    val dailyItem = remember(vm.bundle.items) { vm.dailyVerifiedItem() }
     val featuredItems = remember(vm.bundle.items) { vm.bundle.items.take(6) }
+    val preferredReciter = QuranReciter.fromId(settings.preferredReciterId)
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        // Brand Hero Header
+        // Refreshed v2.1 Hero Card with Native Geometric Islamic Canvas Backdrop
         item {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(24.dp),
-                border = BorderStroke(1.dp, c.primary.copy(alpha = 0.25f)),
+                shape = RoundedCornerShape(28.dp),
+                border = BorderStroke(1.dp, Color(0xFFC3944B).copy(alpha = 0.42f)),
+                shadowElevation = 6.dp,
             ) {
                 Box(
                     modifier = Modifier
@@ -113,42 +129,58 @@ fun HomeScreen(
                         .background(
                             Brush.linearGradient(
                                 colors = if (c.isDark) {
-                                    listOf(Color(0xFF0E342A), Color(0xFF154236))
+                                    listOf(Color(0xFF0A2820), Color(0xFF124235), Color(0xFF0D2E25))
                                 } else {
-                                    listOf(Color(0xFF0F5B4C), Color(0xFF156E5C))
+                                    listOf(Color(0xFF0C4D40), Color(0xFF146856), Color(0xFF0E5446))
                                 },
                             ),
-                        )
-                        .padding(18.dp),
+                        ),
                 ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    IslamicGeometricBackdrop(
+                        modifier = Modifier.matchParentSize(),
+                        lineColor = Color(0xFFFFE0A3).copy(alpha = 0.14f),
+                    )
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(20.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
-                            Image(
-                                painter = painterResource(id = UiR.drawable.sakinah_brand_icon),
-                                contentDescription = "شعار سَكينة",
-                                modifier = Modifier
-                                    .size(54.dp)
-                                    .clip(RoundedCornerShape(14.dp)),
-                            )
+                            Surface(
+                                shape = RoundedCornerShape(16.dp),
+                                border = BorderStroke(1.5.dp, Color(0xFFFFE0A3).copy(alpha = 0.55f)),
+                                color = Color.Transparent,
+                            ) {
+                                Image(
+                                    painter = painterResource(id = UiR.drawable.sakinah_brand_icon),
+                                    contentDescription = "شعار سَكينة",
+                                    modifier = Modifier
+                                        .size(54.dp)
+                                        .clip(RoundedCornerShape(15.dp)),
+                                )
+                            }
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "سَكينة · المكتبة الإسلامية الرقمية",
+                                    text = greetingTitle,
                                     style = MaterialTheme.typography.titleLarge,
                                     color = Color.White,
                                 )
                                 Text(
-                                    text = "الإصدار الثاني الأصيل · لا سند، لا نص · بلا إعلانات",
+                                    text = greetingSub,
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = Color(0xFFD9F3E7),
+                                    color = Color(0xFFDDF5EB),
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis,
                                 )
                             }
                             Surface(
                                 shape = CircleShape,
-                                color = Color.White.copy(alpha = 0.16f),
-                                modifier = Modifier.size(42.dp),
+                                color = Color.White.copy(alpha = 0.18f),
+                                modifier = Modifier.size(44.dp),
                             ) {
                                 IconButton(onClick = onOpenSearch) {
                                     Icon(Icons.Rounded.Search, contentDescription = "بحث", tint = Color.White)
@@ -158,19 +190,19 @@ fun HomeScreen(
 
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             SakinahStatusChip(
-                                label = "${vm.bundle.items.size} مادة موثّقة",
-                                containerColor = Color.White.copy(alpha = 0.16f),
-                                contentColor = Color.White,
+                                label = "سَكينة v2.1 · لا سند، لا نص",
+                                containerColor = Color(0xFFC3944B).copy(alpha = 0.34f),
+                                contentColor = Color(0xFFFFF0CA),
                             )
                             SakinahStatusChip(
-                                label = "${vm.bundle.sourceDirectory.size} مصادر معتمدة",
-                                containerColor = Color(0xFFC3944B).copy(alpha = 0.30f),
-                                contentColor = Color(0xFFFFEBC2),
+                                label = "صوت بالخلفية",
+                                containerColor = Color.White.copy(alpha = 0.18f),
+                                contentColor = Color.White,
                             )
                             if (savedDownloads.isNotEmpty()) {
                                 SakinahStatusChip(
                                     label = "${savedDownloads.size} دون إنترنت",
-                                    containerColor = Color.White.copy(alpha = 0.16f),
+                                    containerColor = Color.White.copy(alpha = 0.18f),
                                     contentColor = Color.White,
                                 )
                             }
@@ -180,22 +212,68 @@ fun HomeScreen(
             }
         }
 
-        // Daily Ward Card + Resume Reading
+        // Quick Action Ribbon (Background Recitations, Tasbih, Mushaf, Offline)
+        item {
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                item {
+                    QuickActionPill(
+                        label = "تلاوات الخلفية",
+                        icon = Icons.Rounded.GraphicEq,
+                        accent = c.primary,
+                        onClick = onOpenRecitations,
+                    )
+                }
+                item {
+                    QuickActionPill(
+                        label = "المذاهب الأربعة",
+                        icon = Icons.Rounded.VerifiedUser,
+                        accent = c.gold,
+                        onClick = onOpenMadhabs,
+                    )
+                }
+                item {
+                    QuickActionPill(
+                        label = if (tasbihToday > 0) "المسبحة ($tasbihToday)" else "المسبحة الهادئة",
+                        icon = Icons.Rounded.TouchApp,
+                        accent = c.gold,
+                        onClick = onOpenTasbih,
+                    )
+                }
+                item {
+                    QuickActionPill(
+                        label = "المصحف الشريف",
+                        icon = Icons.AutoMirrored.Rounded.MenuBook,
+                        accent = c.primary,
+                        onClick = onOpenQuran,
+                    )
+                }
+                item {
+                    QuickActionPill(
+                        label = "التنزيلات",
+                        icon = Icons.Rounded.CloudDone,
+                        accent = c.success,
+                        onClick = onOpenDownloads,
+                    )
+                }
+            }
+        }
+
+        // Daily Ward + 1-Tap Resume & Background Audio Card
         item {
             SakinahCard(
                 containerColor = c.surface,
-                borderColor = if (wardDoneToday) c.success.copy(alpha = 0.5f) else c.border,
+                borderColor = if (wardDoneToday) c.success.copy(alpha = 0.55f) else c.border,
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
-                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text("الورد اليومي الهادئ", style = MaterialTheme.typography.titleMedium, color = c.foreground)
+                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text("الورد اليومي والاستماع", style = MaterialTheme.typography.titleMedium, color = c.foreground)
                         Text(
                             text = if (wardDoneToday) {
-                                "أتممت ورد اليوم بفضل الله · سلسلة ${settings.dailyWardStreak} يوم"
+                                "أتممت ورد اليوم بحمد الله · سلسلة ${settings.dailyWardStreak} يوم"
                             } else {
                                 "آخر قراءة: ${settings.lastSurahName} · السلسلة: ${settings.dailyWardStreak} يوم"
                             },
@@ -212,30 +290,97 @@ fun HomeScreen(
                         )
                     }
                 }
+                Spacer(modifier = Modifier.height(8.dp))
+                LinearProgressIndicator(
+                    progress = { (settings.lastSurahNumber.toFloat() / 114f).coerceIn(0.02f, 1f) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(5.dp)
+                        .clip(RoundedCornerShape(50)),
+                    color = c.primary,
+                    trackColor = c.surfaceTint,
+                )
                 Spacer(modifier = Modifier.height(10.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(
                         onClick = { onOpenSurah(settings.lastSurahNumber) },
                         colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = c.onPrimary),
                         shape = RoundedCornerShape(14.dp),
                         modifier = Modifier.weight(1f),
                     ) {
-                        Text("متابعة ${settings.lastSurahName}", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text("قراءة ${settings.lastSurahName}", maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                     OutlinedButton(
-                        onClick = onOpenDownloads,
+                        onClick = {
+                            vm.playSurahRecitation(
+                                surahNumber = settings.lastSurahNumber,
+                                surahName = settings.lastSurahName,
+                                reciter = preferredReciter,
+                            )
+                        },
                         shape = RoundedCornerShape(14.dp),
-                        border = BorderStroke(1.dp, c.border),
+                        border = BorderStroke(1.dp, c.gold),
                     ) {
-                        Icon(Icons.Rounded.CloudDone, contentDescription = null, modifier = Modifier.size(18.dp), tint = c.primary)
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text("التنزيلات", color = c.foreground)
+                        Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp), tint = c.gold)
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text("استماع", color = c.gold)
                     }
                 }
             }
         }
 
-        // Quick 4 Core Pillars Grid
+        // Daily Verified Reflection Card ("إشراقة اليوم الموثّقة")
+        if (dailyItem != null) {
+            item {
+                SakinahCard(
+                    containerColor = c.goldSoft.copy(alpha = if (c.isDark) 0.72f else 0.85f),
+                    borderColor = c.gold.copy(alpha = 0.42f),
+                    onClick = { onOpenItem(dailyItem.id) },
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = c.gold, modifier = Modifier.size(18.dp))
+                            Text("إشراقة اليوم الموثّقة", style = MaterialTheme.typography.titleSmall, color = c.gold)
+                        }
+                        IconButton(
+                            onClick = {
+                                val text = SakinahDomainLogic.formatShareCitation(dailyItem)
+                                val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                                    type = "text/plain"
+                                    putExtra(Intent.EXTRA_TEXT, text)
+                                }
+                                context.startActivity(Intent.createChooser(sendIntent, "مشاركة إشراقة اليوم بالسند"))
+                            },
+                            modifier = Modifier.size(32.dp),
+                        ) {
+                            Icon(Icons.Rounded.Share, contentDescription = "مشاركة بالسند", tint = c.gold, modifier = Modifier.size(18.dp))
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(dailyItem.title, style = MaterialTheme.typography.titleMedium, color = c.foreground)
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = dailyItem.excerpt,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = c.foreground.copy(alpha = 0.88f),
+                        maxLines = 3,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = "المصدر: ${dailyItem.source.label} · اضغط لقراءة بطاقة السند الكاملة",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = c.primary,
+                    )
+                }
+            }
+        }
+
+        // Core Pillars 2x2 Grid
         item {
             Text("الأصول العلمية الكاملة", style = MaterialTheme.typography.titleMedium, color = c.foreground)
             Spacer(modifier = Modifier.height(8.dp))
@@ -243,7 +388,7 @@ fun HomeScreen(
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     QuickPillarCard(
                         title = "المصحف الشريف",
-                        subtitle = "١١٤ سورة بالرسم العثماني",
+                        subtitle = "١١٤ سورة · قراءة واستماع",
                         accent = c.primary,
                         modifier = Modifier.weight(1f),
                         onClick = onOpenQuran,
@@ -266,11 +411,29 @@ fun HomeScreen(
                     )
                     QuickPillarCard(
                         title = "حصن المسلم",
-                        subtitle = "الأذكار والتسبيح والتذكير",
+                        subtitle = "الأذكار والتذكير المحلي",
                         accent = c.gold,
                         modifier = Modifier.weight(1f),
                         onClick = onOpenAdhkar,
                     )
+                }
+                SakinahCard(
+                    containerColor = c.surfaceTint.copy(alpha = 0.55f),
+                    borderColor = c.primary.copy(alpha = 0.35f),
+                    contentPadding = PaddingValues(14.dp),
+                    onClick = onOpenMadhabs,
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("كتب المذاهب الفقهية الأربعة وأهل السنة والسلفية", style = MaterialTheme.typography.titleSmall, color = c.primary)
+                            Text("الحنفية · المالكية · الشافعية · الحنبلية · أصول الاعتقاد (${VERIFIED_MADHAB_BOOKS.size} مرجعاً موثّقاً)", style = MaterialTheme.typography.bodySmall, color = c.muted)
+                        }
+                        SakinahStatusChip(label = "${VERIFIED_MADHAB_BOOKS.size} كتاباً")
+                    }
                 }
             }
         }
@@ -282,7 +445,7 @@ fun HomeScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("مختارات موثّقة بالسند والمصدر", style = MaterialTheme.typography.titleMedium, color = c.foreground)
+                Text("مختارات موثّقة بالسند", style = MaterialTheme.typography.titleMedium, color = c.foreground)
                 OutlinedButton(
                     onClick = onOpenMethodology,
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
@@ -301,7 +464,34 @@ fun HomeScreen(
             )
         }
 
-        item { Spacer(modifier = Modifier.height(84.dp)) }
+        item { Spacer(modifier = Modifier.height(104.dp)) }
+    }
+}
+
+@Composable
+private fun QuickActionPill(
+    label: String,
+    icon: ImageVector,
+    accent: Color,
+    onClick: () -> Unit,
+) {
+    val c = SakinahTheme.colors
+    Surface(
+        shape = RoundedCornerShape(18.dp),
+        color = c.surface,
+        border = BorderStroke(1.dp, accent.copy(alpha = 0.35f)),
+        modifier = Modifier
+            .clip(RoundedCornerShape(18.dp))
+            .clickable(onClick = onClick),
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(19.dp))
+            Text(label, style = MaterialTheme.typography.labelLarge, color = c.foreground)
+        }
     }
 }
 
@@ -372,6 +562,7 @@ fun LibraryItemRowCard(
 fun LibraryScreen(
     vm: SakinahViewModel,
     onOpenSection: (String) -> Unit,
+    onOpenMadhabs: () -> Unit,
     onOpenSearch: () -> Unit,
 ) {
     val c = SakinahTheme.colors
@@ -405,6 +596,24 @@ fun LibraryScreen(
                 contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
+                item {
+                    SakinahCard(
+                        containerColor = c.goldSoft.copy(alpha = if (c.isDark) 0.7f else 0.85f),
+                        borderColor = c.gold.copy(alpha = 0.45f),
+                        onClick = onOpenMadhabs,
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text("كتب المذاهب الأربعة وأهل السنة والسلفية", style = MaterialTheme.typography.titleMedium, color = c.foreground, modifier = Modifier.weight(1f))
+                            SakinahStatusChip(label = "${VERIFIED_MADHAB_BOOKS.size} مرجعاً", containerColor = c.primary, contentColor = c.onPrimary)
+                        }
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text("الحنفية · المالكية · الشافعية · الحنبلية · أمهات كتب العقيدة والمنهج السلفي (الشاملة وموقع ابن باز)", style = MaterialTheme.typography.bodySmall, color = c.muted)
+                    }
+                }
                 items(sections, key = { it.key }) { (kind, meta) ->
                     val count = remember(kind) { vm.itemsInSection(kind).size }
                     val accent = parseSectionColor(meta.color, c.primary)
@@ -428,7 +637,7 @@ fun LibraryScreen(
                         Text(meta.description, style = MaterialTheme.typography.bodySmall, color = c.muted)
                     }
                 }
-                item { Spacer(modifier = Modifier.height(84.dp)) }
+                item { Spacer(modifier = Modifier.height(104.dp)) }
             }
         } else {
             LazyColumn(
@@ -452,7 +661,7 @@ fun LibraryScreen(
                         SakinahStatusChip(label = entry.catalogLabel)
                     }
                 }
-                item { Spacer(modifier = Modifier.height(84.dp)) }
+                item { Spacer(modifier = Modifier.height(104.dp)) }
             }
         }
     }
@@ -518,7 +727,7 @@ fun SectionDetailScreen(
                     )
                 }
             }
-            item { Spacer(modifier = Modifier.height(84.dp)) }
+            item { Spacer(modifier = Modifier.height(104.dp)) }
         }
     }
 }
@@ -586,7 +795,6 @@ fun ReaderScreen(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            // Main Verified Text Body
             item {
                 SakinahCard(contentPadding = PaddingValues(20.dp)) {
                     if (item.subtitle.isNotBlank()) {
@@ -604,10 +812,9 @@ fun ReaderScreen(
                 }
             }
 
-            // Licensed Recitations with ExoPlayer + Offline Download
             if (recitations.isNotEmpty()) {
                 item {
-                    Text("التلاوات الصوتية المرخّصة", style = MaterialTheme.typography.titleMedium, color = c.foreground)
+                    Text("التلاوات الصوتية بالخلفية (مرخّصة)", style = MaterialTheme.typography.titleMedium, color = c.foreground)
                 }
                 items(recitations, key = { it.audioUrl }) { rec ->
                     val audioKey = "audio:${rec.audioUrl}"
@@ -626,7 +833,7 @@ fun ReaderScreen(
                             ) {
                                 Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(modifier = Modifier.width(4.dp))
-                                Text(if (isSavedOffline) "تشغيل دون إنترنت" else "استماع مباشر")
+                                Text(if (isSavedOffline) "تشغيل بالخلفية (محلي)" else "استماع بالخلفية")
                             }
                             OutlinedButton(
                                 onClick = {
@@ -655,7 +862,6 @@ fun ReaderScreen(
                 }
             }
 
-            // Mandatory Source Proof Card
             item {
                 CitationProofCard(
                     source = item.source,
@@ -667,7 +873,7 @@ fun ReaderScreen(
                 )
             }
 
-            item { Spacer(modifier = Modifier.height(92.dp)) }
+            item { Spacer(modifier = Modifier.height(104.dp)) }
         }
     }
 }

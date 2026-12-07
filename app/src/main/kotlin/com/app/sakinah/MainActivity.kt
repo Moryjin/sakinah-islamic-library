@@ -16,9 +16,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
@@ -29,6 +31,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.app.sakinah.core.model.SakinahThemeMode
 import com.app.sakinah.core.ui.components.SakinahAudioMiniBar
+import com.app.sakinah.core.ui.components.SakinahAudioPlayerSheet
 import com.app.sakinah.core.ui.components.SakinahFloatingBottomBar
 import com.app.sakinah.core.ui.components.SakinahMainTab
 import com.app.sakinah.core.ui.theme.SakinahAppTheme
@@ -39,15 +42,18 @@ import com.app.sakinah.ui.screens.HadithHubScreen
 import com.app.sakinah.ui.screens.HadithSectionScreen
 import com.app.sakinah.ui.screens.HomeScreen
 import com.app.sakinah.ui.screens.LibraryScreen
+import com.app.sakinah.ui.screens.MadhabsLibraryScreen
 import com.app.sakinah.ui.screens.MethodologyAndSourcesScreen
 import com.app.sakinah.ui.screens.MoreHubScreen
 import com.app.sakinah.ui.screens.QuranIndexScreen
 import com.app.sakinah.ui.screens.QuranSurahScreen
 import com.app.sakinah.ui.screens.ReaderScreen
 import com.app.sakinah.ui.screens.ReadingSettingsScreen
+import com.app.sakinah.ui.screens.RecitationsHubScreen
 import com.app.sakinah.ui.screens.SavedScreen
 import com.app.sakinah.ui.screens.SearchScreen
 import com.app.sakinah.ui.screens.SectionDetailScreen
+import com.app.sakinah.ui.screens.TasbihScreen
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -89,6 +95,7 @@ private fun SakinahRootShell(vm: SakinahViewModel) {
     val audioState by vm.audioState.collectAsState()
     val topLevelRoutes = SakinahMainTab.entries.map { it.route }.toSet()
     val showBottomBar = currentRoute in topLevelRoutes
+    var showAudioSheet by remember { mutableStateOf(false) }
 
     Box(
         modifier = Modifier
@@ -127,6 +134,9 @@ private fun SakinahRootShell(vm: SakinahViewModel) {
                                 restoreState = true
                             }
                         },
+                        onOpenTasbih = { navController.navigate("tasbih") },
+                        onOpenRecitations = { navController.navigate("recitations") },
+                        onOpenMadhabs = { navController.navigate("madhabs") },
                         onOpenDownloads = { navController.navigate("downloads") },
                         onOpenMethodology = { navController.navigate("methodology") },
                         onOpenItem = { id -> navController.navigate("reader/$id") },
@@ -137,6 +147,7 @@ private fun SakinahRootShell(vm: SakinahViewModel) {
                     LibraryScreen(
                         vm = vm,
                         onOpenSection = { kind -> navController.navigate("section/$kind") },
+                        onOpenMadhabs = { navController.navigate("madhabs") },
                         onOpenSearch = { navController.navigate("search") },
                     )
                 }
@@ -160,10 +171,34 @@ private fun SakinahRootShell(vm: SakinahViewModel) {
                     MoreHubScreen(
                         vm = vm,
                         onOpenSearch = { navController.navigate("search") },
+                        onOpenTasbih = { navController.navigate("tasbih") },
+                        onOpenRecitations = { navController.navigate("recitations") },
+                        onOpenMadhabs = { navController.navigate("madhabs") },
                         onOpenSaved = { navController.navigate("saved") },
                         onOpenDownloads = { navController.navigate("downloads") },
                         onOpenSettings = { navController.navigate("settings") },
                         onOpenMethodology = { navController.navigate("methodology") },
+                    )
+                }
+
+                composable("madhabs") {
+                    MadhabsLibraryScreen(vm = vm, onBack = { navController.popBackStack() })
+                }
+
+                composable("tasbih") {
+                    TasbihScreen(vm = vm, onBack = { navController.popBackStack() })
+                }
+
+                composable("recitations") {
+                    RecitationsHubScreen(
+                        vm = vm,
+                        onBack = { navController.popBackStack() },
+                        onOpenQuranIndex = {
+                            navController.navigate(SakinahMainTab.QURAN.route) {
+                                popUpTo(SakinahMainTab.HOME.route) { saveState = true }
+                                launchSingleTop = true
+                            }
+                        },
                     )
                 }
 
@@ -201,6 +236,11 @@ private fun SakinahRootShell(vm: SakinahViewModel) {
                         surahNumber = surahNumber,
                         vm = vm,
                         onBack = { navController.popBackStack() },
+                        onOpenSurah = { nextNum ->
+                            navController.navigate("quran/$nextNum") {
+                                popUpTo("quran/$surahNumber") { inclusive = true }
+                            }
+                        },
                     )
                 }
 
@@ -263,7 +303,7 @@ private fun SakinahRootShell(vm: SakinahViewModel) {
                 }
             }
 
-            // Bottom Overlay: Audio Mini Player + Floating Navigation Bar
+            // Bottom Overlay: Expandable Background Audio Mini-Bar + Glass Floating Navigation Bar
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -276,8 +316,13 @@ private fun SakinahRootShell(vm: SakinahViewModel) {
                         isPlaying = audioState.isPlaying,
                         isBuffering = audioState.isBuffering,
                         progress = audioState.progress,
+                        sleepRemainingSec = audioState.sleepRemainingSec,
+                        onExpand = { showAudioSheet = true },
                         onTogglePlayPause = { vm.audioPlayer.togglePlayPause() },
-                        onStop = { vm.audioPlayer.stop() },
+                        onStop = {
+                            showAudioSheet = false
+                            vm.audioPlayer.stop()
+                        },
                     )
                 }
                 if (showBottomBar) {
@@ -294,5 +339,29 @@ private fun SakinahRootShell(vm: SakinahViewModel) {
                 }
             }
         }
+    }
+
+    if (showAudioSheet && audioState.activeUrl != null) {
+        SakinahAudioPlayerSheet(
+            title = audioState.title,
+            reciter = audioState.reciter,
+            isPlaying = audioState.isPlaying,
+            isBuffering = audioState.isBuffering,
+            isLocalOffline = audioState.isLocalOffline,
+            positionMs = audioState.positionMs,
+            durationMs = audioState.durationMs,
+            playbackSpeed = audioState.playbackSpeed,
+            repeatOne = audioState.repeatOne,
+            sleepRemainingSec = audioState.sleepRemainingSec,
+            error = audioState.error,
+            onDismiss = { showAudioSheet = false },
+            onTogglePlayPause = { vm.audioPlayer.togglePlayPause() },
+            onSeekTo = { vm.audioPlayer.seekTo(it) },
+            onSeekBy = { vm.audioPlayer.seekBy(it) },
+            onSelectSpeed = { vm.audioPlayer.setPlaybackSpeed(it) },
+            onToggleRepeatOne = { vm.audioPlayer.toggleRepeatOne() },
+            onSelectSleepMinutes = { vm.audioPlayer.setSleepTimerMinutes(it) },
+            onStop = { vm.audioPlayer.stop() },
+        )
     }
 }
