@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.doublePreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
@@ -39,6 +40,12 @@ class SakinahStorage(context: Context) {
             dailyWardStreak = p[KEY_WARD_STREAK] ?: 0,
             tasbihTotalToday = p[KEY_TASBIH_TOTAL] ?: 0,
             tasbihDateKey = p[KEY_TASBIH_DATE].orEmpty(),
+            selectedCityId = p[KEY_CITY_ID] ?: "makkah",
+            customLat = p[KEY_CUSTOM_LAT],
+            customLon = p[KEY_CUSTOM_LON],
+            customLocationLabel = p[KEY_CUSTOM_LOC_LABEL].orEmpty(),
+            prayerMethodId = p[KEY_PRAYER_METHOD] ?: "UMM_AL_QURA",
+            asrHanafi = p[KEY_ASR_HANAFI] ?: false,
             morningReminderEnabled = p[KEY_REM_MORNING] ?: false,
             morningHour = p[KEY_REM_MORNING_H] ?: 7,
             eveningReminderEnabled = p[KEY_REM_EVENING] ?: false,
@@ -82,6 +89,12 @@ class SakinahStorage(context: Context) {
                 dailyWardStreak = p[KEY_WARD_STREAK] ?: 0,
                 tasbihTotalToday = p[KEY_TASBIH_TOTAL] ?: 0,
                 tasbihDateKey = p[KEY_TASBIH_DATE].orEmpty(),
+                selectedCityId = p[KEY_CITY_ID] ?: "makkah",
+                customLat = p[KEY_CUSTOM_LAT],
+                customLon = p[KEY_CUSTOM_LON],
+                customLocationLabel = p[KEY_CUSTOM_LOC_LABEL].orEmpty(),
+                prayerMethodId = p[KEY_PRAYER_METHOD] ?: "UMM_AL_QURA",
+                asrHanafi = p[KEY_ASR_HANAFI] ?: false,
                 morningReminderEnabled = p[KEY_REM_MORNING] ?: false,
                 morningHour = p[KEY_REM_MORNING_H] ?: 7,
                 eveningReminderEnabled = p[KEY_REM_EVENING] ?: false,
@@ -103,6 +116,19 @@ class SakinahStorage(context: Context) {
             p[KEY_WARD_STREAK] = next.dailyWardStreak
             p[KEY_TASBIH_TOTAL] = next.tasbihTotalToday
             p[KEY_TASBIH_DATE] = next.tasbihDateKey
+            p[KEY_CITY_ID] = next.selectedCityId
+            val lat = next.customLat
+            val lon = next.customLon
+            if (lat != null && lon != null) {
+                p[KEY_CUSTOM_LAT] = lat
+                p[KEY_CUSTOM_LON] = lon
+            } else {
+                p.remove(KEY_CUSTOM_LAT)
+                p.remove(KEY_CUSTOM_LON)
+            }
+            p[KEY_CUSTOM_LOC_LABEL] = next.customLocationLabel
+            p[KEY_PRAYER_METHOD] = next.prayerMethodId
+            p[KEY_ASR_HANAFI] = next.asrHanafi
             p[KEY_REM_MORNING] = next.morningReminderEnabled
             p[KEY_REM_MORNING_H] = next.morningHour
             p[KEY_REM_EVENING] = next.eveningReminderEnabled
@@ -175,6 +201,12 @@ class SakinahStorage(context: Context) {
         private val KEY_WARD_STREAK = intPreferencesKey("ward_streak")
         private val KEY_TASBIH_TOTAL = intPreferencesKey("tasbih_total_today")
         private val KEY_TASBIH_DATE = stringPreferencesKey("tasbih_date_key")
+        private val KEY_CITY_ID = stringPreferencesKey("prayer_city_id")
+        private val KEY_CUSTOM_LAT = doublePreferencesKey("prayer_custom_lat")
+        private val KEY_CUSTOM_LON = doublePreferencesKey("prayer_custom_lon")
+        private val KEY_CUSTOM_LOC_LABEL = stringPreferencesKey("prayer_custom_label")
+        private val KEY_PRAYER_METHOD = stringPreferencesKey("prayer_method_id")
+        private val KEY_ASR_HANAFI = booleanPreferencesKey("prayer_asr_hanafi")
         private val KEY_REM_MORNING = booleanPreferencesKey("rem_morning")
         private val KEY_REM_MORNING_H = intPreferencesKey("rem_morning_h")
         private val KEY_REM_EVENING = booleanPreferencesKey("rem_evening")

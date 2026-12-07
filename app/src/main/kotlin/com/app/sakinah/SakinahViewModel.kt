@@ -8,13 +8,16 @@ import com.app.sakinah.audio.SakinahAudioPlayer
 import com.app.sakinah.core.data.SakinahDownloadManager
 import com.app.sakinah.core.data.SakinahLibraryLoader
 import com.app.sakinah.core.data.SakinahOnlineRepository
+import com.app.sakinah.core.data.ShamelaReaderRepository
 import com.app.sakinah.core.database.DownloadRecordEntity
 import com.app.sakinah.core.database.SakinahStorage
 import com.app.sakinah.core.model.BookmarkItem
+import com.app.sakinah.core.model.CityPreset
 import com.app.sakinah.core.model.DownloadPackId
 import com.app.sakinah.core.model.DownloadProgressItem
 import com.app.sakinah.core.model.LibraryItem
 import com.app.sakinah.core.model.MadhabBookEntry
+import com.app.sakinah.core.model.PrayerCalculationMethod
 import com.app.sakinah.core.model.QuranReciter
 import com.app.sakinah.core.model.ReadingSettings
 import com.app.sakinah.core.model.RecitationMeta
@@ -34,6 +37,7 @@ class SakinahViewModel(application: Application) : AndroidViewModel(application)
     private val appContext = application.applicationContext
     val storage = SakinahStorage(appContext)
     val onlineRepo = SakinahOnlineRepository(storage)
+    val shamelaRepo = ShamelaReaderRepository()
     val downloadManager = SakinahDownloadManager(appContext, storage)
     val audioPlayer = SakinahAudioPlayer(appContext)
 
@@ -181,6 +185,56 @@ class SakinahViewModel(application: Application) : AndroidViewModel(application)
                     sourceUrl = book.sourceUrl,
                 ),
             )
+        }
+    }
+
+    fun toggleShamelaPageBookmark(bookId: Int, pageNumber: Int, bookTitle: String) {
+        viewModelScope.launch {
+            storage.toggleBookmark(
+                BookmarkItem(
+                    id = "shamela-$bookId-$pageNumber",
+                    title = "$bookTitle — صفحة $pageNumber",
+                    subtitle = "قارئ المكتبة الشاملة الداخلي",
+                    kind = "shamela",
+                    route = "shamela/$bookId/$pageNumber",
+                    sourceLabel = "المكتبة الشاملة",
+                    sourceUrl = "https://shamela.ws/book/$bookId/$pageNumber",
+                ),
+            )
+        }
+    }
+
+    fun selectPrayerCity(city: CityPreset) {
+        viewModelScope.launch {
+            storage.updateSettings {
+                it.copy(
+                    selectedCityId = city.id,
+                    customLat = null,
+                    customLon = null,
+                    customLocationLabel = "",
+                    prayerMethodId = city.defaultMethod.id,
+                )
+            }
+        }
+    }
+
+    fun setCustomGpsLocation(lat: Double, lon: Double, label: String) {
+        viewModelScope.launch {
+            storage.updateSettings {
+                it.copy(customLat = lat, customLon = lon, customLocationLabel = label)
+            }
+        }
+    }
+
+    fun setPrayerMethod(method: PrayerCalculationMethod) {
+        viewModelScope.launch {
+            storage.updateSettings { it.copy(prayerMethodId = method.id) }
+        }
+    }
+
+    fun setAsrHanafi(hanafi: Boolean) {
+        viewModelScope.launch {
+            storage.updateSettings { it.copy(asrHanafi = hanafi) }
         }
     }
 

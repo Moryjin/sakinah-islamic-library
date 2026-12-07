@@ -25,6 +25,7 @@ import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.CloudDone
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.NotificationsActive
@@ -223,6 +224,7 @@ fun MoreHubScreen(
     onOpenTasbih: () -> Unit,
     onOpenRecitations: () -> Unit,
     onOpenMadhabs: () -> Unit,
+    onOpenPrayerQibla: () -> Unit,
     onOpenSaved: () -> Unit,
     onOpenDownloads: () -> Unit,
     onOpenSettings: () -> Unit,
@@ -233,14 +235,17 @@ fun MoreHubScreen(
     val savedDownloads by vm.savedDownloads.collectAsState()
 
     Column(modifier = Modifier.fillMaxSize()) {
-        SakinahTopBar(title = "المزيد والإعدادات", subtitle = "سَكينة v2.1.0 · صوت بالخلفية + المذاهب الأربعة")
+        SakinahTopBar(title = "المزيد والإعدادات", subtitle = "سَكينة v2.2.0 · رقّ الأندلس · قارئ الشاملة والقبلة")
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             item {
-                MoreRowItem("كتب المذاهب الأربعة وأهل السنة والسلفية", "الحنفية · المالكية · الشافعية · الحنبلية · العقيدة (٤٩ مرجعاً موثّقاً)", Icons.Rounded.VerifiedUser, onOpenMadhabs)
+                MoreRowItem("مواقيت الصلاة وبوصلة القبلة", "حساب فلكي دون إنترنت لـ ٢٧ مدينة + GPS + بوصلة حية للكعبة", Icons.Rounded.Explore, onOpenPrayerQibla)
+            }
+            item {
+                MoreRowItem("كتب المذاهب الأربعة وأهل السنة والسلفية", "الحنفية · المالكية · الشافعية · الحنبلية · العقيدة (قراءة داخل التطبيق)", Icons.Rounded.VerifiedUser, onOpenMadhabs)
             }
             item {
                 MoreRowItem("تلاوات الخلفية ومؤقت النوم", "استمع لـ ١١٤ سورة والتلاوات المرخّصة مع إغلاق الشاشة", Icons.Rounded.GraphicEq, onOpenRecitations)
@@ -518,9 +523,9 @@ fun ReadingSettingsScreen(
                     Spacer(modifier = Modifier.height(10.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         listOf(
-                            SakinahThemeMode.LIGHT to "نهاري عاجي",
-                            SakinahThemeMode.DARK to "ليلي زمردي",
-                            SakinahThemeMode.AMOLED to "AMOLED أسود",
+                            SakinahThemeMode.LIGHT to "رقّ الأندلس",
+                            SakinahThemeMode.DARK to "سكون المحراب",
+                            SakinahThemeMode.AMOLED to "ليلة السكينة",
                         ).forEach { (mode, label) ->
                             val selected = settings.themeMode == mode
                             if (selected) {
