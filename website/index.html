@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>سَكينة v2.0 — المكتبة الإسلامية الرقمية الموثّقة</title>
+  <meta name="description" content="سَكينة v2.0: نقلة نوعية إلى Kotlin 2.1 و Jetpack Compose — مكتبة إسلامية عربية موثّقة بمنهج «لا سند، لا نص» مع المصحف الشريف وصحيح البخاري وصحيح مسلم وحصن المسلم دون إعلانات." />
+  <link rel="icon" type="image/png" href="assets/icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="#">
+        <img src="assets/icon.png" alt="شعار سَكينة" />
+        <span>سَكينة · Sakinah v2.0</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#pillars">الأصول العلمية</a>
+        <a href="#architecture">القفزة المعمارية</a>
+        <a href="#sources">المصادر المعتمدة</a>
+        <a href="https://github.com/Moryjin/sakinah-islamic-library" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+      <div class="theme-switcher" role="group" aria-label="اختيار المظهر">
+        <button class="theme-btn active" data-set-theme="light">نهاري عاجي</button>
+        <button class="theme-btn" data-set-theme="dark">ليلي زمردي</button>
+        <button class="theme-btn" data-set-theme="amoled">AMOLED</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="hero-card">
+        <div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <span class="pill">الجيل الثاني الأصيل · Kotlin 2.1 + Compose M3</span>
+            <span class="pill gold">لا سند، لا نص · بلا إعلانات</span>
+          </div>
+          <h1>المكتبة الإسلامية الرقمية الهادئة والموثّقة بالسند</h1>
+          <p class="lead">
+            إعادة بناء جذرية من <code>Expo / React Native</code> إلى <strong>6 وحدات Kotlin أصلية</strong> للأندرويد:
+            المصحف الشريف كاملاً (١١٤ سورة)، صحيح البخاري (٩٧ كتاباً)، صحيح مسلم (٥٧ قسماً)، وحصن المسلم مع
+            مشغّل تلاوات <code>Media3 ExoPlayer</code> ومدير تنزيلات دون إنترنت وتذكيرات محلية.
+          </p>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="https://github.com/Moryjin/sakinah-islamic-library/releases/latest">
+              تحميل تطبيق أندرويد v2.0 (APK)
+            </a>
+            <a class="btn btn-secondary" href="https://github.com/Moryjin/sakinah-islamic-library" target="_blank" rel="noopener">
+              استعراض الشيفرة المفتوحة (MIT)
+            </a>
+          </div>
+          <div class="stats-grid">
+            <div class="stat"><strong>١١٤</strong><span>سورة بالرسم العثماني</span></div>
+            <div class="stat"><strong>٩٧</strong><span>كتاباً بصحيح البخاري</span></div>
+            <div class="stat"><strong>٥٧</strong><span>قسماً بصحيح مسلم</span></div>
+            <div class="stat"><strong>١٠</strong><span>مصادر HTTPS معتمدة</span></div>
+          </div>
+        </div>
+
+        <div class="phone-preview">
+          <div class="preview-tabs">
+            <button class="preview-tab active" data-tab="proof">بطاقة التوثيق</button>
+            <button class="preview-tab" data-tab="quran">المصحف الشريف</button>
+            <button class="preview-tab" data-tab="offline">دون إنترنت</button>
+            <button class="preview-tab" data-tab="audio">تلاوات Media3</button>
+          </div>
+          <div class="preview-box" id="preview-box"></div>
+        </div>
+      </div>
+
+      <div class="banner-wrap">
+        <img src="assets/sakinah-v2-hero-banner.png" alt="لافتة سَكينة الإصدار الثاني الأصيل" />
+      </div>
+    </section>
+
+    <section class="section" id="pillars">
+      <h2 class="section-title">ماذا تقدّم سَكينة v2.0؟</h2>
+      <p class="section-sub">كل ميزة مبنية لخدمة القراءة الهادئة والموثوقية العلمية المطلقة دون أي ضجيج أو تتبع.</p>
+      <div class="cards-grid">
+        <article class="card">
+          <h3>قاعدة «لا سند، لا نص» البرمجية</h3>
+          <p>محرك <code>SakinahSecurityPolicy</code> يتحقق برمجياً من اكتمال بطاقة المصدر وروابط <code>HTTPS</code> المدرجة في القائمة البيضاء قبل عرض أي نص شرعي.</p>
+        </article>
+        <article class="card">
+          <h3>المصحف والصحيحان وحصن المسلم</h3>
+          <p>قراءة ١١٤ سورة بالرسم العثماني مع حفظ آخر سورة والورد اليومي، و٩٧ كتاباً في البخاري و٥٧ قسماً في مسلم، وأبواب حصن المسلم مع عدّاد تسبيح.</p>
+        </article>
+        <article class="card">
+          <h3>العمل دون إنترنت (Offline Packs)</h3>
+          <p>تنزيل حزم القرآن والبخاري ومسلم مع تحقق صارم من رمز HTTP ونوع MIME وسلامة JSON، وإمكانية الإلغاء والحذف وتنظيف الملفات الجزئية.</p>
+        </article>
+        <article class="card">
+          <h3>مشغّل تلاوات أصيل (Media3)</h3>
+          <p>تشغيل التلاوات المرخّصة (CC0 / Wikimedia Commons) عبر <code>ExoPlayer</code> مع شريط مصغّر عائم وتشغيل محلي تلقائي للتلاوات المنزّلة.</p>
+        </article>
+        <article class="card">
+          <h3>تذكيرات محلية عبر WorkManager</h3>
+          <p>إشعارات محلية لأذكار الصباح والمساء والصلاة على النبي ﷺ والورد اليومي تعمل على الجهاز مباشرة دون أي خادم دفع أو تتبع.</p>
+        </article>
+        <article class="card">
+          <h3>٣ مظاهر بتباين WCAG AA</h3>
+          <p>النهاري العاجي الهادئ (<code>#FAF7F0</code>)، والليلي الزمردي عالي التباين (<code>#071511</code>)، ووضع <code>AMOLED</code> الأسود الخالص، مع تحكم حي بالخط.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="architecture">
+      <h2 class="section-title">القفزة المعمارية: من Expo v1 إلى Kotlin Native v2</h2>
+      <p class="section-sub">تم حفظ نسخة الجيل الأول بالكامل على فرع <code>archive/expo-v1</code> وبناء الجيل الثاني من الصفر بهندسة أصلية.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>المحور</th>
+              <th>الجيل الأول (v1.0.15 — Expo / RN)</th>
+              <th>الجيل الثاني (v2.0.0 — Kotlin Native)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>البيئة البرمجية</td><td>Expo SDK 54 + React Native + JS Bridge</td><td><strong>Kotlin 2.1.20 + Jetpack Compose Material 3</strong></td></tr>
+            <tr><td>التقسيم المعماري</td><td>مشروع أحادي متعدد الأطر</td><td><strong>6 وحدات Gradle معزولة</strong> (<code>model</code>, <code>security</code>, <code>database</code>, <code>data</code>, <code>ui</code>, <code>app</code>)</td></tr>
+            <tr><td>قاعدة البيانات والإعدادات</td><td>AsyncStorage</td><td><strong>Room SQLite + Proto/Preferences DataStore</strong></td></tr>
+            <tr><td>مشغّل الصوت</td><td>expo-audio</td><td><strong>AndroidX Media3 ExoPlayer الأصيل</strong></td></tr>
+            <tr><td>التذكيرات المحلية</td><td>expo-notifications</td><td><strong>AndroidX WorkManager + NotificationChannel</strong></td></tr>
+            <tr><td>الموثوقية والاختبارات</td><td>اختبارات سكربت متفرقة</td><td><strong>اختبارات JUnit متعددة الوحدات + بوابة CI لـ APK &amp; Play AAB</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="sources">
+      <h2 class="section-title">المصادر العلمية العشرة المعتمدة</h2>
+      <p class="section-sub">جميع الروابط الخارجية والتنزيلات محصورة برمجياً في النطاقات الموثّقة التالية فقط:</p>
+      <div class="cards-grid">
+        <div class="card"><h3>مجمع الملك فهد &amp; AlQuran Cloud</h3><p>مصحف المدينة النبوية بالرسم العثماني ومشروع المصحف الإلكتروني بجامعة الملك سعود.</p></div>
+        <div class="card"><h3>الدرر السنية &amp; Sunnah.com</h3><p>الموسوعة الحديثية لتخريج الأحاديث ودرجاتها وأسانيد الصحيحين والسنن.</p></div>
+        <div class="card"><h3>حصن المسلم &amp; المكتبة الشاملة</h3><p>الأذكار المأثورة، كتب الفقه والسيرة والتزكية، وموقع الشيخ ابن باز والويكيميديا المرخّصة.</p></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <strong>سَكينة — المكتبة الإسلامية الرقمية (v2.0.0)</strong> · مفتوحة المصدر برخصة MIT · بلا إعلانات · بلا تتبع · لا سند، لا نص.
+    </div>
+  </footer>
+
+  <script>
+    const themeBtns = document.querySelectorAll("[data-set-theme]");
+    themeBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.documentElement.setAttribute("data-theme", btn.dataset.setTheme);
+        themeBtns.forEach((b) => b.classList.toggle("active", b === btn));
+      });
+    });
+
+    const previewData = {
+      proof: {
+        title: "بطاقة التوثيق والمصدر · لا سند، لا نص",
+        body: "عن عمر بن الخطاب رضي الله عنه: «إنما الأعمال بالنيات وإنما لكل امرئ ما نوى...» — يظهر معه الراوي والإسناد والكتاب والباب والرقم ودرجة الصحة ورابطا الدرر السنية و Sunnah.com.",
+        strip: "✓ تم التحقق من المصدر: sunnah.com & dorar.net (HTTPS Allowlisted)"
+      },
+      quran: {
+        title: "المصحف الشريف — ١١٤ سورة بالرسم العثماني",
+        body: "قراءة هادئة مع تحكم فوري بحجم الخط وتباعد الأسطر، حفظ تلقائي لآخر سورة مقروءة، عدّاد الورد اليومي، ورابط مباشر للتفسير المعتمد بجامعة الملك سعود.",
+        strip: "✓ المصحف متاح للقراءة المباشرة أو دون إنترنت بالكامل"
+      },
+      offline: {
+        title: "مدير التنزيلات والعمل دون إنترنت",
+        body: "نزّل حزمة القرآن الكريم (١١٤ سورة) أو صحيح البخاري (٩٧ كتاباً) أو صحيح مسلم (٥٧ قسماً) مع تحقق من سلامة JSON وحجم الملف وتنظيف آمن للملفات الجزئية.",
+        strip: "✓ تخزين محلي مؤمّن في Room SQLite دون أي صلاحيات زائدة"
+      },
+      audio: {
+        title: "مشغّل التلاوات المرخّصة — Media3 ExoPlayer",
+        body: "استماع مباشر أو تنزيل محلي للتلاوات الموثّقة بترخيص CC0 من Wikimedia Commons مع شريط تحكم عائم يدعم التركيز الصوتي للنظام وأسماء ملفات آمنة.",
+        strip: "✓ 0 إعلانات · 0 صلاحيات ميكروفون (RECORD_AUDIO)"
+      }
+    };
+
+    const box = document.getElementById("preview-box");
+    const tabs = document.querySelectorAll("[data-tab]");
+    function renderTab(key) {
+      const d = previewData[key];
+      box.innerHTML = `<h3>${d.title}</h3><p style="margin:0;color:var(--muted);">${d.body}</p><div class="proof-strip">${d.strip}</div>`;
+      tabs.forEach((t) => t.classList.toggle("active", t.dataset.tab === key));
+    }
+    tabs.forEach((t) => t.addEventListener("click", () => renderTab(t.dataset.tab)));
+    renderTab("proof");
+  </script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+name: Sakinah Native Kotlin CI & Release Build
+
+on:
+  push:
+    branches: [main, "feat/**"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    name: Kotlin Unit Tests & Android APK/AAB Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: "17"
+          distribution: temurin
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Grant gradlew execute permission
+        run: chmod +x ./gradlew
+
+      - name: Verify Zero-Ads & Zero-RECORD_AUDIO Manifest Policy
+        run: |
+          if grep -E "RECORD_AUDIO|AD_ID|com\.google\.android\.gms\.ads" app/src/main/AndroidManifest.xml; then
+            echo "ERROR: Prohibited permission or ad SDK found in AndroidManifest.xml!"
+            exit 1
+          fi
+          echo "Manifest privacy policy verified."
+
+      - name: Run Multi-Module Unit Tests (Security, Data Integrity, App Logic)
+        run: |
+          ./gradlew :core:model:test :core:security:test :core:database:testDebugUnitTest :core:data:testDebugUnitTest :app:testDebugUnitTest --stacktrace
+
+      - name: Build Release APK and Google Play AAB
+        run: |
+          ./gradlew :app:assembleRelease :app:bundleRelease --stacktrace
+
+      - name: Upload Sakinah v2 Release APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: sakinah-v2-kotlin-apk
+          path: app/build/outputs/apk/release/*.apk
+          retention-days: 30
+
+      - name: Upload Sakinah v2 Google Play AAB
+        uses: actions/upload-artifact@v4
+        with:
+          name: sakinah-v2-release-bundle
+          path: app/build/outputs/bundle/release/*.aab
+          retention-days: 30

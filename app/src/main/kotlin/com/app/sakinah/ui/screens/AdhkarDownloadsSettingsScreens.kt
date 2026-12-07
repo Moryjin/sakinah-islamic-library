@@ -1,0 +1,673 @@
+package com.app.sakinah.ui.screens
+
+import android.Manifest
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Bookmark
+import androidx.compose.material.icons.rounded.CloudDone
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.NotificationsActive
+import androidx.compose.material.icons.rounded.OpenInNew
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.VerifiedUser
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRow
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.app.sakinah.SakinahViewModel
+import com.app.sakinah.core.model.AdhkarCategory
+import com.app.sakinah.core.model.DownloadPackId
+import com.app.sakinah.core.model.DownloadStatus
+import com.app.sakinah.core.model.OnlineDhikr
+import com.app.sakinah.core.model.SakinahThemeMode
+import com.app.sakinah.core.model.formatByteSize
+import com.app.sakinah.core.ui.components.SakinahCard
+import com.app.sakinah.core.ui.components.SakinahEmptyState
+import com.app.sakinah.core.ui.components.SakinahSearchField
+import com.app.sakinah.core.ui.components.SakinahStatusChip
+import com.app.sakinah.core.ui.components.SakinahTopBar
+import com.app.sakinah.core.ui.components.openTrustedExternalUrl
+import com.app.sakinah.core.ui.theme.SakinahTheme
+
+@Composable
+fun AdhkarScreen(
+    vm: SakinahViewModel,
+    onOpenItem: (String) -> Unit,
+) {
+    val c = SakinahTheme.colors
+    var tabIndex by remember { mutableIntStateOf(0) }
+    val localAdhkar = remember(vm.bundle.items) {
+        vm.bundle.items.filter { it.kind == "adhkar" || it.kind == "dua" || it.reminder != null }
+    }
+    var categories by remember { mutableStateOf<List<AdhkarCategory>>(emptyList()) }
+    var selectedCatId by remember { mutableStateOf<Int?>(null) }
+    var selectedCatTitle by remember { mutableStateOf("") }
+    var catDhikrs by remember { mutableStateOf<List<OnlineDhikr>>(emptyList()) }
+    var loadingOnline by remember { mutableStateOf(false) }
+    var errorOnline by remember { mutableStateOf<String?>(null) }
+    val tapCounts = remember { mutableStateMapOf<Int, Int>() }
+
+    LaunchedEffect(tabIndex) {
+        if (tabIndex == 1 && categories.isEmpty()) {
+            loadingOnline = true
+            errorOnline = null
+            vm.onlineRepo.getAdhkarCategories()
+                .onSuccess { categories = it; loadingOnline = false }
+                .onFailure { errorOnline = it.message ?: "تعذر تحميل أبواب حصن المسلم"; loadingOnline = false }
+        }
+    }
+
+    LaunchedEffect(selectedCatId) {
+        val id = selectedCatId ?: return@LaunchedEffect
+        loadingOnline = true
+        errorOnline = null
+        vm.onlineRepo.getAdhkarCategory(id)
+            .onSuccess { (title, list) ->
+                selectedCatTitle = title
+                catDhikrs = list
+                loadingOnline = false
+            }
+            .onFailure {
+                errorOnline = it.message ?: "تعذر تحميل أذكار الباب"
+                loadingOnline = false
+            }
+    }
+
+    Column(modifier = Modifier.fillMaxSize()) {
+        SakinahTopBar(
+            title = if (selectedCatId != null) selectedCatTitle else "الأذكار وحصن المسلم",
+            subtitle = "أذكار مأثورة موثّقة · عدّاد تسبيح هادئ",
+            onBack = if (selectedCatId != null) { { selectedCatId = null; catDhikrs = emptyList() } } else null,
+        )
+        if (selectedCatId == null) {
+            TabRow(selectedTabIndex = tabIndex, containerColor = c.background, contentColor = c.primary) {
+                Tab(selected = tabIndex == 0, onClick = { tabIndex = 0 }, text = { Text("الأذكار المحلية (${localAdhkar.size})") })
+                Tab(selected = tabIndex == 1, onClick = { tabIndex = 1 }, text = { Text("حصن المسلم الكامل") })
+            }
+        }
+
+        if (selectedCatId != null) {
+            when {
+                loadingOnline -> Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator(color = c.primary)
+                }
+                errorOnline != null -> Box(modifier = Modifier.padding(16.dp)) {
+                    SakinahEmptyState(title = "تعذر التحميل", subtitle = errorOnline.orEmpty())
+                }
+                else -> LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    items(catDhikrs, key = { it.id }) { d ->
+                        val count = tapCounts[d.id] ?: 0
+                        SakinahCard(
+                            onClick = { tapCounts[d.id] = count + 1 },
+                        ) {
+                            Text(d.text, style = MaterialTheme.typography.bodyLarge, color = c.foreground)
+                            Spacer(modifier = Modifier.height(10.dp))
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                SakinahStatusChip(label = "المطلوب: ${d.repeat} · عدّك: $count")
+                                if (count > 0) {
+                                    OutlinedButton(onClick = { tapCounts[d.id] = 0 }) {
+                                        Text("تصفير", color = c.primary)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    item { Spacer(modifier = Modifier.height(84.dp)) }
+                }
+            }
+        } else if (tabIndex == 0) {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                items(localAdhkar, key = { it.id }) { item ->
+                    LibraryItemRowCard(
+                        item = item,
+                        sectionTitle = item.reminder?.suggestedTime ?: "أذكار مأثورة",
+                        onClick = { onOpenItem(item.id) },
+                    )
+                }
+                item { Spacer(modifier = Modifier.height(84.dp)) }
+            }
+        } else {
+            when {
+                loadingOnline -> Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator(color = c.primary)
+                }
+                errorOnline != null -> Box(modifier = Modifier.padding(16.dp)) {
+                    SakinahEmptyState(title = "تعذر تحميل حصن المسلم", subtitle = errorOnline.orEmpty())
+                }
+                else -> LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    items(categories, key = { it.id }) { cat ->
+                        SakinahCard(
+                            contentPadding = PaddingValues(14.dp),
+                            onClick = { selectedCatId = cat.id },
+                        ) {
+                            Text(cat.title, style = MaterialTheme.typography.titleMedium, color = c.foreground)
+                            Text("المصدر: حصن المسلم (hisnmuslim.com)", style = MaterialTheme.typography.labelSmall, color = c.muted)
+                        }
+                    }
+                    item { Spacer(modifier = Modifier.height(84.dp)) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun MoreHubScreen(
+    vm: SakinahViewModel,
+    onOpenSearch: () -> Unit,
+    onOpenSaved: () -> Unit,
+    onOpenDownloads: () -> Unit,
+    onOpenSettings: () -> Unit,
+    onOpenMethodology: () -> Unit,
+) {
+    val c = SakinahTheme.colors
+    val bookmarks by vm.bookmarks.collectAsState()
+    val savedDownloads by vm.savedDownloads.collectAsState()
+
+    Column(modifier = Modifier.fillMaxSize()) {
+        SakinahTopBar(title = "المزيد والإعدادات", subtitle = "سَكينة v2.0.0 · نسخة Kotlin أصلية")
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            item {
+                MoreRowItem("البحث الشامل في المكتبة", "ابحث في جميع المواد الموثّقة بالسند والمصدر", Icons.Rounded.Search, onOpenSearch)
+            }
+            item {
+                MoreRowItem("المحفوظات والمفضلة", "${bookmarks.size} عنصر محفوظ محلياً في Room", Icons.Rounded.Bookmark, onOpenSaved)
+            }
+            item {
+                MoreRowItem("مدير التنزيلات والعمل دون إنترنت", "${savedDownloads.size} حزمة/تلاوة محملة", Icons.Rounded.CloudDone, onOpenDownloads)
+            }
+            item {
+                MoreRowItem("إعدادات القراءة والمظهر والتذكيرات", "الوضع الفاتح / الداكن / AMOLED وحجم الخط والإشعارات", Icons.Rounded.Settings, onOpenSettings)
+            }
+            item {
+                MoreRowItem("منهج التوثيق والمصادر المعتمدة", "قاعدة «لا سند، لا نص» وجميع المنصات الموثّقة العشر", Icons.Rounded.VerifiedUser, onOpenMethodology)
+            }
+            item {
+                SakinahCard(containerColor = c.surfaceTint.copy(alpha = 0.5f)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Icon(Icons.Rounded.Info, contentDescription = null, tint = c.primary)
+                        Text("عهد الخصوصية في سَكينة", style = MaterialTheme.typography.titleSmall, color = c.primary)
+                    }
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        text = "خالية تماماً من الإعلانات وأدوات التتبع والحسابات الإجبارية. جميع المحفوظات والتنزيلات والورد اليومي تبقى محلياً على جهازك فقط.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = c.foreground,
+                    )
+                }
+            }
+            item { Spacer(modifier = Modifier.height(84.dp)) }
+        }
+    }
+}
+
+@Composable
+private fun MoreRowItem(
+    title: String,
+    subtitle: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    onClick: () -> Unit,
+) {
+    val c = SakinahTheme.colors
+    SakinahCard(onClick = onClick) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Icon(icon, contentDescription = null, tint = c.primary, modifier = Modifier.size(26.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(title, style = MaterialTheme.typography.titleMedium, color = c.foreground)
+                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = c.muted)
+            }
+        }
+    }
+}
+
+@Composable
+fun SearchScreen(
+    vm: SakinahViewModel,
+    onBack: () -> Unit,
+    onOpenItem: (String) -> Unit,
+) {
+    var query by remember { mutableStateOf("") }
+    val results = remember(query, vm.bundle.items) { vm.searchLibrary(query) }
+
+    Column(modifier = Modifier.fillMaxSize()) {
+        SakinahTopBar(title = "البحث في المكتبة", subtitle = "${results.size} نتيجة موثّقة", onBack = onBack)
+        Box(modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
+            SakinahSearchField(value = query, onValueChange = { query = it }, placeholder = "ابحث عن حديث، آية، دعاء، كتاب، أو مصدر...")
+        }
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            if (results.isEmpty()) {
+                item {
+                    SakinahEmptyState(
+                        title = "لا توجد نتائج مطابقة",
+                        subtitle = "جرّب كلمة مفتاحية أقصر أو تصفح المصحف والصحيحين من الصفحة الرئيسية.",
+                    )
+                }
+            } else {
+                items(results, key = { it.id }) { item ->
+                    LibraryItemRowCard(
+                        item = item,
+                        sectionTitle = vm.bundle.sectionMeta[item.kind]?.shortTitle ?: item.kind,
+                        onClick = { onOpenItem(item.id) },
+                    )
+                }
+            }
+            item { Spacer(modifier = Modifier.height(84.dp)) }
+        }
+    }
+}
+
+@Composable
+fun DownloadsScreen(
+    vm: SakinahViewModel,
+    onBack: () -> Unit,
+) {
+    val c = SakinahTheme.colors
+    val tasks by vm.downloadTasks.collectAsState()
+    val saved by vm.savedDownloads.collectAsState()
+    val totalBytes = remember(saved) { saved.sumOf { it.sizeBytes } }
+
+    Column(modifier = Modifier.fillMaxSize()) {
+        SakinahTopBar(
+            title = "مدير التنزيلات",
+            subtitle = "المساحة المستخدمة محلياً: ${formatByteSize(totalBytes)}",
+            onBack = onBack,
+        )
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            item {
+                Text("حزم الكتب الكاملة دون إنترنت", style = MaterialTheme.typography.titleMedium, color = c.foreground)
+            }
+            items(DownloadPackId.entries, key = { it.key }) { pack ->
+                val task = tasks[pack.key]
+                val rec = saved.firstOrNull { it.key == pack.key }
+                val isDownloading = task?.status == DownloadStatus.DOWNLOADING
+
+                SakinahCard(borderColor = if (rec != null) c.success.copy(alpha = 0.45f) else c.border) {
+                    Text(pack.title, style = MaterialTheme.typography.titleMedium, color = c.foreground)
+                    Text(pack.subtitle, style = MaterialTheme.typography.bodySmall, color = c.muted)
+                    val taskError = task?.error
+                    if (isDownloading && task != null) {
+                        Spacer(modifier = Modifier.height(10.dp))
+                        LinearProgressIndicator(
+                            progress = { task.progress },
+                            modifier = Modifier.fillMaxWidth(),
+                            color = c.primary,
+                            trackColor = c.border,
+                        )
+                        Text(
+                            text = "جارٍ التنزيل... ${(task.progress * 100).toInt()}% (${formatByteSize(task.sizeBytes)})",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = c.primary,
+                        )
+                    } else if (taskError != null && rec == null) {
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text(taskError, style = MaterialTheme.typography.labelSmall, color = c.error)
+                    }
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        if (isDownloading) {
+                            OutlinedButton(onClick = { vm.cancelDownload(pack.key) }, modifier = Modifier.weight(1f)) {
+                                Text("إلغاء التنزيل", color = c.error)
+                            }
+                        } else if (rec != null) {
+                            SakinahStatusChip(
+                                label = "جاهز دون إنترنت · ${formatByteSize(rec.sizeBytes)}",
+                                containerColor = c.surfaceTint,
+                                contentColor = c.success,
+                                modifier = Modifier.weight(1f),
+                            )
+                            IconButton(onClick = { vm.deleteDownload(pack.key) }) {
+                                Icon(Icons.Rounded.Delete, contentDescription = "حذف الحزمة", tint = c.error)
+                            }
+                        } else {
+                            Button(
+                                onClick = { vm.startPackDownload(pack) },
+                                colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = c.onPrimary),
+                                modifier = Modifier.weight(1f),
+                            ) {
+                                Icon(Icons.Rounded.Download, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text("تنزيل للعمل دون اتصال")
+                            }
+                        }
+                    }
+                }
+            }
+
+            val audioFiles = saved.filter { it.key.startsWith("audio:") }
+            if (audioFiles.isNotEmpty()) {
+                item {
+                    Text("التلاوات الصوتية المحفوظة (${audioFiles.size})", style = MaterialTheme.typography.titleMedium, color = c.foreground)
+                }
+                items(audioFiles, key = { it.key }) { rec ->
+                    SakinahCard(contentPadding = PaddingValues(14.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(rec.title, style = MaterialTheme.typography.titleSmall, color = c.foreground)
+                                Text(formatByteSize(rec.sizeBytes), style = MaterialTheme.typography.labelSmall, color = c.muted)
+                            }
+                            IconButton(onClick = { vm.deleteDownload(rec.key) }) {
+                                Icon(Icons.Rounded.Delete, contentDescription = "حذف التلاوة", tint = c.error)
+                            }
+                        }
+                    }
+                }
+            }
+            item { Spacer(modifier = Modifier.height(84.dp)) }
+        }
+    }
+}
+
+@Composable
+fun SavedScreen(
+    vm: SakinahViewModel,
+    onBack: () -> Unit,
+    onOpenRoute: (String) -> Unit,
+) {
+    val bookmarks by vm.bookmarks.collectAsState()
+    val c = SakinahTheme.colors
+
+    Column(modifier = Modifier.fillMaxSize()) {
+        SakinahTopBar(title = "المحفوظات والمفضلة", subtitle = "${bookmarks.size} عنصر محفوظ", onBack = onBack)
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            if (bookmarks.isEmpty()) {
+                item {
+                    SakinahEmptyState(
+                        title = "لا توجد محفوظات بعد",
+                        subtitle = "يمكنك حفظ أي سورة أو حديث أو مادة علمية من شريط القارئ للوصول إليها فوراً.",
+                    )
+                }
+            } else {
+                items(bookmarks, key = { it.id }) { bm ->
+                    SakinahCard(onClick = { onOpenRoute(bm.route) }) {
+                        Text(bm.title, style = MaterialTheme.typography.titleMedium, color = c.foreground)
+                        if (bm.subtitle.isNotBlank()) {
+                            Text(bm.subtitle, style = MaterialTheme.typography.bodySmall, color = c.muted)
+                        }
+                        Spacer(modifier = Modifier.height(6.dp))
+                        SakinahStatusChip(label = bm.sourceLabel)
+                    }
+                }
+            }
+            item { Spacer(modifier = Modifier.height(84.dp)) }
+        }
+    }
+}
+
+@Composable
+fun ReadingSettingsScreen(
+    vm: SakinahViewModel,
+    onBack: () -> Unit,
+) {
+    val c = SakinahTheme.colors
+    val settings by vm.settings.collectAsState()
+    val notifPermLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+
+    fun ensureNotifPermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            notifPermLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+
+    Column(modifier = Modifier.fillMaxSize()) {
+        SakinahTopBar(title = "إعدادات القراءة والتذكيرات", onBack = onBack)
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            // Theme Mode Switcher
+            item {
+                SakinahCard {
+                    Text("مظهر القراءة (تباين WCAG AA)", style = MaterialTheme.typography.titleMedium, color = c.foreground)
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf(
+                            SakinahThemeMode.LIGHT to "نهاري عاجي",
+                            SakinahThemeMode.DARK to "ليلي زمردي",
+                            SakinahThemeMode.AMOLED to "AMOLED أسود",
+                        ).forEach { (mode, label) ->
+                            val selected = settings.themeMode == mode
+                            if (selected) {
+                                Button(
+                                    onClick = { vm.setThemeMode(mode) },
+                                    colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = c.onPrimary),
+                                    modifier = Modifier.weight(1f),
+                                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp),
+                                ) {
+                                    Text(label, style = MaterialTheme.typography.labelMedium)
+                                }
+                            } else {
+                                OutlinedButton(
+                                    onClick = { vm.setThemeMode(mode) },
+                                    border = BorderStroke(1.dp, c.border),
+                                    modifier = Modifier.weight(1f),
+                                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp),
+                                ) {
+                                    Text(label, style = MaterialTheme.typography.labelMedium, color = c.foreground)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Font Size & Line Height Live Preview
+            item {
+                SakinahCard {
+                    Text("حجم الخط: ${settings.fontSizeSp.toInt()} sp", style = MaterialTheme.typography.titleSmall, color = c.foreground)
+                    Slider(
+                        value = settings.fontSizeSp,
+                        onValueChange = { vm.setFontSize(it) },
+                        valueRange = 15f..30f,
+                        colors = SliderDefaults.colors(thumbColor = c.primary, activeTrackColor = c.primary),
+                    )
+                    Text(
+                        text = "تباعد الأسطر: ${String.format(java.util.Locale.US, "%.2f", settings.lineHeightMultiplier)}x",
+                        style = MaterialTheme.typography.titleSmall,
+                        color = c.foreground,
+                    )
+                    Slider(
+                        value = settings.lineHeightMultiplier,
+                        onValueChange = { vm.setLineHeight(it) },
+                        valueRange = 1.4f..2.2f,
+                        colors = SliderDefaults.colors(thumbColor = c.primary, activeTrackColor = c.primary),
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    SakinahCard(containerColor = c.surfaceTint.copy(alpha = 0.45f), contentPadding = PaddingValues(14.dp)) {
+                        Text(
+                            text = "﴿أَلَا بِذِكْرِ ٱللَّهِ تَطْمَئِنُّ ٱلْقُلُوبُ﴾ — معاينة حية لراحة القراءة.",
+                            style = MaterialTheme.typography.bodyLarge.copy(
+                                fontSize = settings.fontSizeSp.sp,
+                                lineHeight = (settings.fontSizeSp * settings.lineHeightMultiplier).sp,
+                            ),
+                            color = c.foreground,
+                        )
+                    }
+                }
+            }
+
+            // Local WorkManager Reminders
+            item {
+                SakinahCard {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Icon(Icons.Rounded.NotificationsActive, contentDescription = null, tint = c.primary)
+                        Text("التذكيرات المحلية (دون إنترنت)", style = MaterialTheme.typography.titleMedium, color = c.foreground)
+                    }
+                    Spacer(modifier = Modifier.height(10.dp))
+                    ReminderToggleRow("تذكير أذكار الصباح (٧:٠٠ ص)", settings.morningReminderEnabled) { enabled ->
+                        if (enabled) ensureNotifPermission()
+                        vm.updateReminders(morning = enabled)
+                    }
+                    ReminderToggleRow("تذكير أذكار المساء (٥:٠٠ م)", settings.eveningReminderEnabled) { enabled ->
+                        if (enabled) ensureNotifPermission()
+                        vm.updateReminders(evening = enabled)
+                    }
+                    ReminderToggleRow("تذكير الصلاة على النبي ﷺ (كل ٦ ساعات)", settings.salawatReminderEnabled) { enabled ->
+                        if (enabled) ensureNotifPermission()
+                        vm.updateReminders(salawat = enabled)
+                    }
+                    ReminderToggleRow("تذكير الورد اليومي (٩:٠٠ م)", settings.wardReminderEnabled) { enabled ->
+                        if (enabled) ensureNotifPermission()
+                        vm.updateReminders(ward = enabled)
+                    }
+                }
+            }
+            item { Spacer(modifier = Modifier.height(84.dp)) }
+        }
+    }
+}
+
+@Composable
+private fun ReminderToggleRow(
+    label: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+) {
+    val c = SakinahTheme.colors
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(label, style = MaterialTheme.typography.bodyMedium, color = c.foreground, modifier = Modifier.weight(1f))
+        Switch(
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+            colors = SwitchDefaults.colors(checkedThumbColor = c.onPrimary, checkedTrackColor = c.primary),
+        )
+    }
+}
+
+@Composable
+fun MethodologyAndSourcesScreen(
+    vm: SakinahViewModel,
+    onBack: () -> Unit,
+) {
+    val c = SakinahTheme.colors
+    val context = LocalContext.current
+
+    Column(modifier = Modifier.fillMaxSize()) {
+        SakinahTopBar(title = "منهج التوثيق والمصادر", subtitle = "قاعدة «لا سند، لا نص»", onBack = onBack)
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            item {
+                SakinahCard(containerColor = c.surfaceTint.copy(alpha = 0.5f)) {
+                    Text("ميثاق سَكينة العلمي", style = MaterialTheme.typography.titleMedium, color = c.primary)
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        text = "١) لا يُعرض أي نص شرعي دون بطاقة مصدر مكتملة ورابط HTTPS من قائمة النطاقات الموثّقة.\n٢) لا يُختلق أي حديث أو سند أو فتوى أو نسبة قارئ.\n٣) جميع التلاوات الصوتية تحمل ترخيصاً صريحاً ورابط صفحة المصدر.\n٤) التطبيق مجاني ومفتوح المصدر بالكامل دون إعلانات أو تتبع.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = c.foreground,
+                    )
+                }
+            }
+            item {
+                Text("المصادر العشرة المعتمدة (${vm.bundle.sourceDirectory.size})", style = MaterialTheme.typography.titleMedium, color = c.foreground)
+            }
+            items(vm.bundle.sourceDirectory, key = { it.id }) { src ->
+                SakinahCard(onClick = { openTrustedExternalUrl(context, src.url) }) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(src.name, style = MaterialTheme.typography.titleSmall, color = c.foreground, modifier = Modifier.weight(1f))
+                        Icon(Icons.Rounded.OpenInNew, contentDescription = null, tint = c.primary, modifier = Modifier.size(18.dp))
+                    }
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(src.scope, style = MaterialTheme.typography.bodySmall, color = c.muted)
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(src.url, style = MaterialTheme.typography.labelSmall, color = c.primary)
+                }
+            }
+            item { Spacer(modifier = Modifier.height(84.dp)) }
+        }
+    }
+}

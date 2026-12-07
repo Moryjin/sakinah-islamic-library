@@ -1,0 +1,298 @@
+package com.app.sakinah
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import com.app.sakinah.core.model.SakinahThemeMode
+import com.app.sakinah.core.ui.components.SakinahAudioMiniBar
+import com.app.sakinah.core.ui.components.SakinahFloatingBottomBar
+import com.app.sakinah.core.ui.components.SakinahMainTab
+import com.app.sakinah.core.ui.theme.SakinahAppTheme
+import com.app.sakinah.core.ui.theme.SakinahTheme
+import com.app.sakinah.ui.screens.AdhkarScreen
+import com.app.sakinah.ui.screens.DownloadsScreen
+import com.app.sakinah.ui.screens.HadithHubScreen
+import com.app.sakinah.ui.screens.HadithSectionScreen
+import com.app.sakinah.ui.screens.HomeScreen
+import com.app.sakinah.ui.screens.LibraryScreen
+import com.app.sakinah.ui.screens.MethodologyAndSourcesScreen
+import com.app.sakinah.ui.screens.MoreHubScreen
+import com.app.sakinah.ui.screens.QuranIndexScreen
+import com.app.sakinah.ui.screens.QuranSurahScreen
+import com.app.sakinah.ui.screens.ReaderScreen
+import com.app.sakinah.ui.screens.ReadingSettingsScreen
+import com.app.sakinah.ui.screens.SavedScreen
+import com.app.sakinah.ui.screens.SearchScreen
+import com.app.sakinah.ui.screens.SectionDetailScreen
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        setContent {
+            val vm: SakinahViewModel = viewModel()
+            val settings by vm.settings.collectAsState()
+
+            LaunchedEffect(settings.themeMode) {
+                val isDark = settings.themeMode != SakinahThemeMode.LIGHT
+                enableEdgeToEdge(
+                    statusBarStyle = if (isDark) {
+                        SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+                    } else {
+                        SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT)
+                    },
+                    navigationBarStyle = if (isDark) {
+                        SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+                    } else {
+                        SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT)
+                    },
+                )
+            }
+
+            SakinahAppTheme(themeMode = settings.themeMode) {
+                SakinahRootShell(vm = vm)
+            }
+        }
+    }
+}
+
+@Composable
+private fun SakinahRootShell(vm: SakinahViewModel) {
+    val c = SakinahTheme.colors
+    val navController = rememberNavController()
+    val backStack by navController.currentBackStackEntryAsState()
+    val currentRoute = backStack?.destination?.route ?: SakinahMainTab.HOME.route
+    val audioState by vm.audioState.collectAsState()
+    val topLevelRoutes = SakinahMainTab.entries.map { it.route }.toSet()
+    val showBottomBar = currentRoute in topLevelRoutes
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(c.background)
+            .statusBarsPadding(),
+        contentAlignment = Alignment.TopCenter,
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .widthIn(max = 760.dp),
+        ) {
+            NavHost(
+                navController = navController,
+                startDestination = SakinahMainTab.HOME.route,
+                modifier = Modifier.fillMaxSize(),
+            ) {
+                composable(SakinahMainTab.HOME.route) {
+                    HomeScreen(
+                        vm = vm,
+                        onOpenSearch = { navController.navigate("search") },
+                        onOpenQuran = {
+                            navController.navigate(SakinahMainTab.QURAN.route) {
+                                popUpTo(SakinahMainTab.HOME.route) { saveState = true }
+                                launchSingleTop = true
+                                restoreState = true
+                            }
+                        },
+                        onOpenSurah = { num -> navController.navigate("quran/$num") },
+                        onOpenHadith = { col -> navController.navigate("hadith/$col") },
+                        onOpenAdhkar = {
+                            navController.navigate(SakinahMainTab.ADHKAR.route) {
+                                popUpTo(SakinahMainTab.HOME.route) { saveState = true }
+                                launchSingleTop = true
+                                restoreState = true
+                            }
+                        },
+                        onOpenDownloads = { navController.navigate("downloads") },
+                        onOpenMethodology = { navController.navigate("methodology") },
+                        onOpenItem = { id -> navController.navigate("reader/$id") },
+                    )
+                }
+
+                composable(SakinahMainTab.LIBRARY.route) {
+                    LibraryScreen(
+                        vm = vm,
+                        onOpenSection = { kind -> navController.navigate("section/$kind") },
+                        onOpenSearch = { navController.navigate("search") },
+                    )
+                }
+
+                composable(SakinahMainTab.QURAN.route) {
+                    QuranIndexScreen(
+                        vm = vm,
+                        onOpenSurah = { num -> navController.navigate("quran/$num") },
+                        onOpenDownloads = { navController.navigate("downloads") },
+                    )
+                }
+
+                composable(SakinahMainTab.ADHKAR.route) {
+                    AdhkarScreen(
+                        vm = vm,
+                        onOpenItem = { id -> navController.navigate("reader/$id") },
+                    )
+                }
+
+                composable(SakinahMainTab.MORE.route) {
+                    MoreHubScreen(
+                        vm = vm,
+                        onOpenSearch = { navController.navigate("search") },
+                        onOpenSaved = { navController.navigate("saved") },
+                        onOpenDownloads = { navController.navigate("downloads") },
+                        onOpenSettings = { navController.navigate("settings") },
+                        onOpenMethodology = { navController.navigate("methodology") },
+                    )
+                }
+
+                composable(
+                    route = "section/{kind}",
+                    arguments = listOf(navArgument("kind") { type = NavType.StringType }),
+                ) { entry ->
+                    val kind = entry.arguments?.getString("kind").orEmpty()
+                    SectionDetailScreen(
+                        kind = kind,
+                        vm = vm,
+                        onBack = { navController.popBackStack() },
+                        onOpenItem = { id -> navController.navigate("reader/$id") },
+                    )
+                }
+
+                composable(
+                    route = "reader/{itemId}",
+                    arguments = listOf(navArgument("itemId") { type = NavType.StringType }),
+                ) { entry ->
+                    val itemId = entry.arguments?.getString("itemId").orEmpty()
+                    ReaderScreen(
+                        itemId = itemId,
+                        vm = vm,
+                        onBack = { navController.popBackStack() },
+                    )
+                }
+
+                composable(
+                    route = "quran/{surahNumber}",
+                    arguments = listOf(navArgument("surahNumber") { type = NavType.IntType }),
+                ) { entry ->
+                    val surahNumber = entry.arguments?.getInt("surahNumber") ?: 1
+                    QuranSurahScreen(
+                        surahNumber = surahNumber,
+                        vm = vm,
+                        onBack = { navController.popBackStack() },
+                    )
+                }
+
+                composable(
+                    route = "hadith/{collection}",
+                    arguments = listOf(navArgument("collection") { type = NavType.StringType }),
+                ) { entry ->
+                    val col = entry.arguments?.getString("collection") ?: "bukhari"
+                    HadithHubScreen(
+                        collection = col,
+                        vm = vm,
+                        onBack = { navController.popBackStack() },
+                        onOpenBook = { cName, bId -> navController.navigate("hadith/$cName/$bId") },
+                    )
+                }
+
+                composable(
+                    route = "hadith/{collection}/{bookId}",
+                    arguments = listOf(
+                        navArgument("collection") { type = NavType.StringType },
+                        navArgument("bookId") { type = NavType.IntType },
+                    ),
+                ) { entry ->
+                    val col = entry.arguments?.getString("collection") ?: "bukhari"
+                    val bId = entry.arguments?.getInt("bookId") ?: 1
+                    HadithSectionScreen(
+                        collection = col,
+                        bookId = bId,
+                        vm = vm,
+                        onBack = { navController.popBackStack() },
+                    )
+                }
+
+                composable("search") {
+                    SearchScreen(
+                        vm = vm,
+                        onBack = { navController.popBackStack() },
+                        onOpenItem = { id -> navController.navigate("reader/$id") },
+                    )
+                }
+
+                composable("downloads") {
+                    DownloadsScreen(vm = vm, onBack = { navController.popBackStack() })
+                }
+
+                composable("saved") {
+                    SavedScreen(
+                        vm = vm,
+                        onBack = { navController.popBackStack() },
+                        onOpenRoute = { route -> navController.navigate(route) },
+                    )
+                }
+
+                composable("settings") {
+                    ReadingSettingsScreen(vm = vm, onBack = { navController.popBackStack() })
+                }
+
+                composable("methodology") {
+                    MethodologyAndSourcesScreen(vm = vm, onBack = { navController.popBackStack() })
+                }
+            }
+
+            // Bottom Overlay: Audio Mini Player + Floating Navigation Bar
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .align(Alignment.BottomCenter),
+            ) {
+                if (audioState.activeUrl != null) {
+                    SakinahAudioMiniBar(
+                        title = audioState.title,
+                        reciter = if (audioState.isLocalOffline) "${audioState.reciter} · دون إنترنت" else audioState.reciter,
+                        isPlaying = audioState.isPlaying,
+                        isBuffering = audioState.isBuffering,
+                        progress = audioState.progress,
+                        onTogglePlayPause = { vm.audioPlayer.togglePlayPause() },
+                        onStop = { vm.audioPlayer.stop() },
+                    )
+                }
+                if (showBottomBar) {
+                    SakinahFloatingBottomBar(
+                        currentRoute = currentRoute,
+                        onSelect = { tab ->
+                            navController.navigate(tab.route) {
+                                popUpTo(SakinahMainTab.HOME.route) { saveState = true }
+                                launchSingleTop = true
+                                restoreState = true
+                            }
+                        },
+                    )
+                }
+            }
+        }
+    }
+}
