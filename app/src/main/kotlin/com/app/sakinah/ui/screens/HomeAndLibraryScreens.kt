@@ -233,7 +233,7 @@ fun HomeScreen(
 
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             SakinahStatusChip(
-                                label = "سَكينة v2.2 · لا سند، لا نص",
+                                label = "سَكينة · لا سند، لا نص",
                                 containerColor = Color(0xFFE7BD72).copy(alpha = 0.28f),
                                 contentColor = Color(0xFFFFF2D1),
                             )

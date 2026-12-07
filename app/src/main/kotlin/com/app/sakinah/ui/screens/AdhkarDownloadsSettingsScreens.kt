@@ -235,14 +235,14 @@ fun MoreHubScreen(
     val savedDownloads by vm.savedDownloads.collectAsState()
 
     Column(modifier = Modifier.fillMaxSize()) {
-        SakinahTopBar(title = "المزيد والإعدادات", subtitle = "سَكينة v2.2.0 · رقّ الأندلس · قارئ الشاملة والقبلة")
+        SakinahTopBar(title = "المزيد والإعدادات", subtitle = "مكتبتك الإسلامية الموثّقة وقارئ هادئ")
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             item {
-                MoreRowItem("مواقيت الصلاة وبوصلة القبلة", "حساب فلكي دون إنترنت لـ ٢٧ مدينة + GPS + بوصلة حية للكعبة", Icons.Rounded.Explore, onOpenPrayerQibla)
+                MoreRowItem("مواقيت الصلاة وبوصلة القبلة", "مواقيت دقيقة دون إنترنت لـ ٢٧ مدينة مع تحديد الموقع وبوصلة القبلة", Icons.Rounded.Explore, onOpenPrayerQibla)
             }
             item {
                 MoreRowItem("المذاهب الأربعة والعقيدة الأثرية", "٤٨ كتاباً من الشاملة داخل التطبيق + مرجع ابن باز", Icons.Rounded.VerifiedUser, onOpenMadhabs)
@@ -257,7 +257,7 @@ fun MoreHubScreen(
                 MoreRowItem("البحث الشامل في المكتبة", "ابحث في جميع المواد الموثّقة بالسند والمصدر", Icons.Rounded.Search, onOpenSearch)
             }
             item {
-                MoreRowItem("المحفوظات والمفضلة", "${bookmarks.size} عنصر محفوظ محلياً في Room", Icons.Rounded.Bookmark, onOpenSaved)
+                MoreRowItem("المحفوظات والمفضلة", "${bookmarks.size} عنصر محفوظ على جهازك", Icons.Rounded.Bookmark, onOpenSaved)
             }
             item {
                 MoreRowItem("مدير التنزيلات والعمل دون إنترنت", "${savedDownloads.size} حزمة/تلاوة محملة", Icons.Rounded.CloudDone, onOpenDownloads)
@@ -519,7 +519,7 @@ fun ReadingSettingsScreen(
             // Theme Mode Switcher
             item {
                 SakinahCard {
-                    Text("مظهر القراءة (تباين WCAG AA)", style = MaterialTheme.typography.titleMedium, color = c.foreground)
+                    Text("مظهر القراءة", style = MaterialTheme.typography.titleMedium, color = c.foreground)
                     Spacer(modifier = Modifier.height(10.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         listOf(

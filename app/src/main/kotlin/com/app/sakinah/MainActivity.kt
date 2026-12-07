@@ -5,7 +5,15 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -32,8 +40,13 @@ import androidx.navigation.navArgument
 import com.app.sakinah.core.model.SakinahThemeMode
 import com.app.sakinah.core.ui.components.SakinahAudioMiniBar
 import com.app.sakinah.core.ui.components.SakinahAudioPlayerSheet
+import com.app.sakinah.SakinahNavTransitions.enterTransition
+import com.app.sakinah.SakinahNavTransitions.exitTransition
+import com.app.sakinah.SakinahNavTransitions.popEnterTransition
+import com.app.sakinah.SakinahNavTransitions.popExitTransition
 import com.app.sakinah.core.ui.components.SakinahFloatingBottomBar
 import com.app.sakinah.core.ui.components.SakinahMainTab
+import com.app.sakinah.core.ui.components.SakinahMotion
 import com.app.sakinah.core.ui.theme.SakinahAppTheme
 import com.app.sakinah.core.ui.theme.SakinahTheme
 import com.app.sakinah.ui.screens.AdhkarScreen
@@ -96,6 +109,8 @@ private fun SakinahRootShell(vm: SakinahViewModel) {
     val currentRoute = backStack?.destination?.route ?: SakinahMainTab.HOME.route
     val audioState by vm.audioState.collectAsState()
     val topLevelRoutes = SakinahMainTab.entries.map { it.route }.toSet()
+    val modalRoutes = setOf("search")
+    val isRtlLayout = LocalLayoutDirection.current == LayoutDirection.Rtl
     val showBottomBar = currentRoute in topLevelRoutes
     var showAudioSheet by remember { mutableStateOf(false) }
 
@@ -114,6 +129,10 @@ private fun SakinahRootShell(vm: SakinahViewModel) {
             NavHost(
                 navController = navController,
                 startDestination = SakinahMainTab.HOME.route,
+                enterTransition = { enterTransition(topLevelRoutes, modalRoutes, isRtlLayout) },
+                exitTransition = { exitTransition(topLevelRoutes, modalRoutes, isRtlLayout) },
+                popEnterTransition = { popEnterTransition(topLevelRoutes, modalRoutes, isRtlLayout) },
+                popExitTransition = { popExitTransition(topLevelRoutes, modalRoutes, isRtlLayout) },
                 modifier = Modifier.fillMaxSize(),
             ) {
                 composable(SakinahMainTab.HOME.route) {
@@ -341,7 +360,11 @@ private fun SakinahRootShell(vm: SakinahViewModel) {
                     .fillMaxWidth()
                     .align(Alignment.BottomCenter),
             ) {
-                if (audioState.activeUrl != null) {
+                AnimatedVisibility(
+                    visible = audioState.activeUrl != null,
+                    enter = slideInVertically(tween(220, easing = SakinahMotion.EaseOut)) { it / 2 } + fadeIn(tween(180)),
+                    exit = slideOutVertically(tween(160, easing = SakinahMotion.EaseOut)) { it / 2 } + fadeOut(tween(140)),
+                ) {
                     SakinahAudioMiniBar(
                         title = audioState.title,
                         reciter = if (audioState.isLocalOffline) "${audioState.reciter} · دون إنترنت" else audioState.reciter,
@@ -357,7 +380,11 @@ private fun SakinahRootShell(vm: SakinahViewModel) {
                         },
                     )
                 }
-                if (showBottomBar) {
+                AnimatedVisibility(
+                    visible = showBottomBar,
+                    enter = slideInVertically(tween(220, easing = SakinahMotion.EaseOut)) { it / 2 } + fadeIn(tween(180)),
+                    exit = slideOutVertically(tween(160, easing = SakinahMotion.EaseOut)) { it / 2 } + fadeOut(tween(140)),
+                ) {
                     SakinahFloatingBottomBar(
                         currentRoute = currentRoute,
                         onSelect = { tab ->

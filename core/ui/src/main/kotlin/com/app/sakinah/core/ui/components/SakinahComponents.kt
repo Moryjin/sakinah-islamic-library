@@ -4,7 +4,17 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -500,12 +510,47 @@ fun SakinahFloatingBottomBar(
             ) {
                 SakinahMainTab.entries.forEach { tab ->
                     val selected = currentRoute == tab.route
+                    val interactionSource = remember { MutableInteractionSource() }
+                    val pressed by interactionSource.collectIsPressedAsState()
+                    val pillBg by animateColorAsState(
+                        targetValue = if (selected) c.primary.copy(alpha = 0.15f) else Color.Transparent,
+                        animationSpec = tween(180, easing = SakinahMotion.EaseOut),
+                        label = "sakinahTabBg",
+                    )
+                    val fg by animateColorAsState(
+                        targetValue = if (selected) c.primary else c.muted,
+                        animationSpec = tween(180, easing = SakinahMotion.EaseOut),
+                        label = "sakinahTabFg",
+                    )
+                    val pressScale by animateFloatAsState(
+                        targetValue = if (pressed) 0.94f else 1f,
+                        animationSpec = spring(
+                            dampingRatio = Spring.DampingRatioNoBouncy,
+                            stiffness = Spring.StiffnessMediumLow,
+                        ),
+                        label = "sakinahTabPress",
+                    )
+                    val iconScale by animateFloatAsState(
+                        targetValue = if (selected) 1.08f else 1f,
+                        animationSpec = spring(
+                            dampingRatio = Spring.DampingRatioNoBouncy,
+                            stiffness = Spring.StiffnessMedium,
+                        ),
+                        label = "sakinahTabIcon",
+                    )
                     Column(
                         modifier = Modifier
                             .weight(1f)
+                            .graphicsLayer {
+                                scaleX = pressScale
+                                scaleY = pressScale
+                            }
                             .clip(RoundedCornerShape(20.dp))
-                            .background(if (selected) c.primary.copy(alpha = 0.14f) else Color.Transparent)
-                            .clickable { onSelect(tab) }
+                            .background(pillBg)
+                            .clickable(
+                                interactionSource = interactionSource,
+                                indication = null,
+                            ) { onSelect(tab) }
                             .padding(vertical = 7.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(3.dp),
@@ -513,15 +558,20 @@ fun SakinahFloatingBottomBar(
                         Icon(
                             imageVector = tab.icon,
                             contentDescription = tab.label,
-                            tint = if (selected) c.primary else c.muted,
-                            modifier = Modifier.size(22.dp),
+                            tint = fg,
+                            modifier = Modifier
+                                .graphicsLayer {
+                                    scaleX = iconScale
+                                    scaleY = iconScale
+                                }
+                                .size(22.dp),
                         )
                         Text(
                             text = tab.label,
                             style = MaterialTheme.typography.labelSmall.copy(
                                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                             ),
-                            color = if (selected) c.primary else c.muted,
+                            color = fg,
                             maxLines = 1,
                         )
                     }
@@ -673,7 +723,7 @@ fun SakinahAudioPlayerSheet(
                     Text(title, style = MaterialTheme.typography.titleLarge, color = c.foreground, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(reciter, style = MaterialTheme.typography.bodySmall, color = c.primary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     SakinahStatusChip(
-                        label = if (isLocalOffline) "تشغيل محلي بالخلفية · دون إنترنت" else "تشغيل بالخلفية + شاشة القفل (Media3)",
+                        label = if (isLocalOffline) "تشغيل محلي بالخلفية · دون إنترنت" else "تشغيل بالخلفية والتحكم من شاشة القفل",
                         containerColor = c.goldSoft,
                         contentColor = c.gold,
                     )

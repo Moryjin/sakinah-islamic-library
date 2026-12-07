@@ -293,7 +293,7 @@ fun RecitationsHubScreen(
     Column(modifier = Modifier.fillMaxSize()) {
         SakinahTopBar(
             title = "تلاوات الخلفية",
-            subtitle = "تعمل مع إغلاق الشاشة وشاشة القفل · Media3",
+            subtitle = "استمع مع إغلاق الشاشة والتحكم من شاشة القفل",
             onBack = onBack,
         )
 
@@ -310,7 +310,7 @@ fun RecitationsHubScreen(
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Icon(Icons.Rounded.GraphicEq, contentDescription = null, tint = c.primary)
-                        Text("اختر القارئ المفضّل (١١٤ سورة · cdn.islamic.network)", style = MaterialTheme.typography.titleSmall, color = c.primary)
+                        Text("اختر القارئ المفضّل (١١٤ سورة كاملة)", style = MaterialTheme.typography.titleSmall, color = c.primary)
                     }
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
