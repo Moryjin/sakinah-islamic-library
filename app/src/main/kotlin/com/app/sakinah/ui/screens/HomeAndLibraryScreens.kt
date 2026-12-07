@@ -361,11 +361,11 @@ fun HomeScreen(
                     contentPadding = PaddingValues(15.dp),
                     onClick = onOpenMadhabs,
                 ) {
-                    SakinahStatusChip(label = "${VERIFIED_MADHAB_BOOKS.size} كتاباً · قراءة الشاملة داخلياً")
+                    SakinahStatusChip(label = "٤٨ كتاباً بالشاملة + ١ ابن باز")
                     Spacer(modifier = Modifier.height(8.dp))
-                    Text("المذاهب الأربعة وأهل السنة", style = MaterialTheme.typography.titleMedium, color = c.foreground)
+                    Text("المذاهب الأربعة والعقيدة الأثرية", style = MaterialTheme.typography.titleMedium, color = c.foreground)
                     Text(
-                        text = "الحنفية · المالكية · الشافعية · الحنبلية · أصول السلف",
+                        text = "الحنفية · المالكية · الشافعية · الحنبلية · الأثرية والسلف",
                         style = MaterialTheme.typography.bodySmall,
                         color = c.muted,
                     )
@@ -657,11 +657,11 @@ fun LibraryScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Text("كتب المذاهب الأربعة وأهل السنة والسلفية", style = MaterialTheme.typography.titleMedium, color = c.foreground, modifier = Modifier.weight(1f))
+                            Text("المذاهب الأربعة والعقيدة الأثرية ومنهج السلف", style = MaterialTheme.typography.titleMedium, color = c.foreground, modifier = Modifier.weight(1f))
                             SakinahStatusChip(label = "${VERIFIED_MADHAB_BOOKS.size} مرجعاً", containerColor = c.primary, contentColor = c.onPrimary)
                         }
                         Spacer(modifier = Modifier.height(4.dp))
-                        Text("الحنفية · المالكية · الشافعية · الحنبلية · أمهات كتب العقيدة والمنهج السلفي (الشاملة وموقع ابن باز)", style = MaterialTheme.typography.bodySmall, color = c.muted)
+                        Text("٤٨ كتاباً من shamela.ws تُقرأ داخل التطبيق + مرجع واحد من binbaz.org.sa", style = MaterialTheme.typography.bodySmall, color = c.muted)
                     }
                 }
                 items(sections, key = { it.key }) { (kind, meta) ->

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>سَكينة v2.2 — رقّ الأندلس · المكتبة الإسلامية الرقمية الموثّقة</title>
-  <meta name="description" content="سَكينة v2.2: هوية رقّ الأندلس وسكون المحراب — قارئ داخلي لصفحات المكتبة الشاملة (49 كتاباً للمذاهب الأربعة وأهل السنة)، مواقيت الصلاة وبوصلة القبلة دون إنترنت، وصوت بالخلفية Media3." />
+  <meta name="description" content="سَكينة v2.2: هوية رقّ الأندلس وسكون المحراب — قارئ داخلي لـ 48 كتاباً من المكتبة الشاملة + مرجع ابن باز (المذاهب الأربعة والعقيدة الأثرية)، مواقيت الصلاة وبوصلة القبلة دون إنترنت، وصوت بالخلفية Media3." />
   <link rel="icon" type="image/png" href="assets/icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -25,9 +25,10 @@
       </a>
       <nav class="nav-links">
         <a href="#gallery">المعرض البصري</a>
-        <a href="#bento">المزايا الهندسية</a>
-        <a href="#madhabs">المذاهب الأربعة (٤٩)</a>
+        <a href="#bento">المزايا والشفافية</a>
+        <a href="#madhabs">الفهرس (٤٨+١)</a>
         <a href="#download">التحميل والتحقق</a>
+        <a href="https://github.com/Moryjin/sakinah-islamic-library/blob/main/SECURITY.md" target="_blank" rel="noopener">الخصوصية</a>
         <a href="https://github.com/Moryjin/sakinah-islamic-library" target="_blank" rel="noopener">GitHub</a>
       </nav>
       <div class="theme-switcher" role="group" aria-label="اختيار مظهر القراءة">
@@ -51,7 +52,7 @@
             </div>
             <h1>مكتبة إسلامية أصيلة بهوية رقّ الأندلس وسكون المحراب</h1>
             <p class="lead">
-              اقرأ صفحات <strong>كتب المكتبة الشاملة داخل التطبيق مباشرة</strong> عبر <strong>٤٩ مرجعاً موثّقاً</strong> للمذاهب الفقهية الأربعة وأهل السنة والسلف الصالح، وتابع <strong>مواقيت الصلاة وبوصلة القبلة الحية دون إنترنت</strong>، واستمع للقرآن الكريم (١١٤ سورة) في الخلفية عبر <code>Media3</code> مع مؤقت النوم.
+              اقرأ صفحات <strong>٤٨ كتاباً من المكتبة الشاملة داخل التطبيق مباشرة</strong> (+ مرجع فتاوى الشيخ ابن باز خارجياً = <strong>٤٩ مرجعاً</strong>) للمذاهب الفقهية الأربعة والعقيدة الأثرية ومنهج السلف، وتابع <strong>مواقيت الصلاة وبوصلة القبلة الحية دون إنترنت</strong>، واستمع للقرآن الكريم (١١٤ سورة) في الخلفية عبر <code>Media3</code> مع مؤقت النوم.
             </p>
             <div class="cta-row">
               <a class="btn btn-primary" href="https://github.com/Moryjin/sakinah-islamic-library/releases/download/v2.2.0/sakinah-v2.2.0-kotlin.apk">
@@ -65,10 +66,10 @@
           </div>
 
           <div class="metrics-bar">
-            <div class="metric"><strong>٤٩</strong><span>مرجعاً للمذاهب وأهل السنة</span></div>
+            <div class="metric"><strong>٤٨ + ١</strong><span>شاملة داخلياً + مرجع ابن باز</span></div>
             <div class="metric"><strong>١١٤</strong><span>سورة قراءة وصوت بالخلفية</span></div>
             <div class="metric"><strong>٢٧+</strong><span>مدينة للصلاة وبوصلة القبلة</span></div>
-            <div class="metric"><strong>4.17 MB</strong><span>حجم APK الأصيل</span></div>
+            <div class="metric"><strong>4.17 MB</strong><span>حجم APK (مع تنزيل اختياري)</span></div>
           </div>
         </div>
 
@@ -109,45 +110,45 @@
     <section class="section" id="bento">
       <div class="section-head">
         <div>
-          <h2>هندسة أندرويد أصلية بلا تنازلات</h2>
-          <p>6 وحدات <code>Gradle</code> معزولة، اختبارات <code>JUnit</code> آلية، وصفر إعلانات أو صلاحيات زائدة.</p>
+          <h2>هندسة أندرويد أصلية وشفافية كاملة</h2>
+          <p>6 وحدات <code>Gradle</code> معزولة، اختبارات <code>JUnit</code> حتمية دون اتصال، وصفر إعلانات أو تحليلات داخل التطبيق.</p>
         </div>
       </div>
       <div class="bento-grid">
         <article class="bento-card tinted span-7">
-          <span class="pill">قراءة تراثية أصلية</span>
-          <h3>القارئ الداخلي لصفحات كتب المكتبة الشاملة</h3>
-          <p>افتح أي كتاب من أمهات كتب المذاهب الأربعة وأهل السنة مباشرة داخل سَكينة: جلب فوري لفهرس الأبواب (<code>TOC</code>) القابل للبحث، فصل الحاشية والهوامش في بطاقة مخصصة، القفز لأي صفحة، حفظ الصفحة الدقيقة في <code>Room</code>، ومشاركة الصفحة مع رابطها الموثّق.</p>
+          <span class="pill">قراءة تراثية مباشرة عبر HTTPS</span>
+          <h3>القارئ الداخلي لـ ٤٨ كتاباً من المكتبة الشاملة</h3>
+          <p>افتح أي كتاب من أمهات كتب المذاهب الأربعة والعقيدة الأثرية داخل سَكينة: جلب فوري لفهرس الأبواب (<code>TOC</code>) وفصل الحاشية وحفظ الصفحة في <code>Room</code> + زر الفتح في المتصفح الخارجي. <strong>ملاحظة خصوصية:</strong> جلب الصفحات يتصل مباشرة بخادم <code>shamela.ws</code> فيرى الموقع عنوان <code>IP</code> ورقم الكتاب والصفحة.</p>
         </article>
         <article class="bento-card gold-tinted span-5">
-          <span class="pill gold">حساب فلكي دون إنترنت</span>
+          <span class="pill gold">حساب فلكي دون إنترنت 100%</span>
           <h3>مواقيت الصلاة وبوصلة القبلة الحية</h3>
-          <p>محرّك فلكي محلي (<code>Jean Meeus</code>) لـ 6 طرق حساب (أم القرى، الرابطة، المصرية، تونس والمغرب العربي، كراتشي، ISNA) وتبديل العصر الشافعي/الحنفي + بوصلة حية 60fps بالاهتزاز.</p>
+          <p>محرّك فلكي محلي (<code>Jean Meeus</code>) يعمل بالكامل دون اتصال لـ 6 طرق حساب و27 مدينة (+ <code>GPS</code> اختياري محلياً) وتبديل العصر الشافعي/الحنفي + بوصلة حية 60fps بالاهتزاز.</p>
         </article>
         <article class="bento-card span-5">
-          <span class="pill">Media3 MediaSessionService</span>
+          <span class="pill">Media3 · تراخيص واضحة</span>
           <h3>تشغيل الصوت في الخلفية وشاشة القفل</h3>
-          <p>استماع متواصل لـ ١١٤ سورة (العفاسي وعبد الباسط وبصفر) وتلاوات <code>CC0</code> مع أزرار شاشة القفل وBluetooth، وتقديم ±10 ثوانٍ، وسرعة القراءة، والتكرار للحفظ، ومؤقت النوم التلقائي.</p>
+          <p>استماع متواصل لـ ١١٤ سورة (العفاسي وعبد الباسط وبصفر عبر <code>cdn.islamic.network</code> للاستماع الشخصي — <strong>ليست CC0</strong>) بالإضافة إلى ٥ مختارات من ويكيميديا كومنز برخصها الفردية (<code>CC0 1.0</code> و<code>CC BY 4.0</code> و<code>CC BY-SA 4.0</code>)، مع مؤقت النوم والتكرار للحفظ.</p>
         </article>
         <article class="bento-card span-7">
-          <span class="pill gold">قاعدة «لا سند، لا نص» البرمجية</span>
-          <h3>المصحف بوضعين + الصحيحان + حصن المسلم والمسبحة</h3>
-          <p>وضع المصحف المتصل (<code>Mushaf Flow</code>) أو البطاقات آية بآية، صحيح البخاري (٩٧ كتاباً)، صحيح مسلم (٥٧ قسماً)، المسبحة التفاعلية بـ ٧ أذكار نبوية مسندة، وحزم العمل دون إنترنت مع تحقق <code>HTTP/MIME/JSON</code>.</p>
+          <span class="pill gold">ما يعمل دون إنترنت مقابل ما يُنزّل</span>
+          <h3>المصحف والصحيحان وحصن المسلم والمسبحة</h3>
+          <p>المواقيت والقبلة والمسبحة والمكتبة الأساسية تعمل فوراً دون اتصال. أما المصحف الكامل (١١٤ سورة من <code>api.alquran.cloud</code>) وصحيحا البخاري ومسلم (من <code>fawazahmed0/hadith-api</code>) فتُجلب عند الفتح ويمكن تنزيلها مرة واحدة للعمل دون إنترنت. بطاقة «لا سند، لا نص» تثبت نسبة المصدر الرقمي ولا تغني عن مراجعة الطبعة الورقية.</p>
         </article>
       </div>
     </section>
 
-    <!-- Interactive 49-Book Madhabs & Ahl al-Sunnah Explorer -->
+    <!-- Interactive 49-Reference Explorer (48 Shamela + 1 BinBaz) -->
     <section class="section" id="madhabs">
       <div class="section-head">
         <div>
-          <h2>مكتبة المذاهب الأربعة وأهل السنة والسلفية (٤٩ مرجعاً)</h2>
-          <p>تصفّح الفهرس الموثّق مباشرة وابحث بالمذهب أو اسم الكتاب أو المؤلف — كل كتاب يفتح داخل قارئ الشاملة المدمج في التطبيق.</p>
+          <h2>مكتبة المذاهب الأربعة والعقيدة الأثرية (٤٨ شاملة + ١ ابن باز)</h2>
+          <p>تصفّح الفهرس مباشرة وابحث بالمذهب أو اسم الكتاب أو المؤلف — ٤٨ كتاباً من <code>shamela.ws</code> تُقرأ داخل القارئ المدمج + مرجع فتاوى الشيخ ابن باز (<code>binbaz.org.sa</code>) يُفتح خارجياً. سُمّي القسم الخامس بدقة «العقيدة الأثرية ومنهج السلف» مطابقاً لمحتواه الفعلي.</p>
         </div>
       </div>
 
       <div class="gallery-frame">
-        <img src="assets/sakinah-v22-madhabs-showcase.png" alt="خريطة المذاهب الأربعة وأهل السنة والجماعة — 49 كتاباً" />
+        <img src="assets/sakinah-v22-madhabs-showcase.png" alt="خريطة المذاهب الأربعة والعقيدة الأثرية — 48 كتاباً من الشاملة + مرجع ابن باز" />
       </div>
 
       <div class="filter-bar">
@@ -157,7 +158,7 @@
         <button class="mini-btn" data-school="maliki">المالكية (٩)</button>
         <button class="mini-btn" data-school="shafii">الشافعية (١٠)</button>
         <button class="mini-btn" data-school="hanbali">الحنبلية (١٠)</button>
-        <button class="mini-btn" data-school="salafi">أهل السنة والسلف (١١)</button>
+        <button class="mini-btn" data-school="salafi">الأثرية والسلف (١١)</button>
       </div>
 
       <div class="books-grid" id="books-grid"></div>
@@ -375,17 +376,17 @@
       ["hanbali", "الحنبلية", "الروض المربع بشرح زاد المستقنع", "منصور البهوتي", "https://shamela.ws/book/147658"],
       ["hanbali", "الحنبلية", "كشاف القناع عن متن الإقناع", "منصور البهوتي", "https://shamela.ws/book/21642"],
       ["hanbali", "الحنبلية", "الشرح الممتع على زاد المستقنع", "الشيخ ابن عثيمين", "https://shamela.ws/book/10649"],
-      ["salafi", "أهل السنة والسلف", "أصول السنة للإمام أحمد", "الإمام أحمد بن حنبل", "https://shamela.ws/book/6418"],
-      ["salafi", "أهل السنة والسلف", "شرح السنة للإمام المزني", "الإمام إسماعيل المزني", "https://shamela.ws/book/6484"],
-      ["salafi", "أهل السنة والسلف", "كتاب الإيمان لأبي عبيد", "أبو عبيد القاسم بن سلام", "https://shamela.ws/book/11316"],
-      ["salafi", "أهل السنة والسلف", "السنة لعبد الله بن الإمام أحمد", "عبد الله بن أحمد بن حنبل", "https://shamela.ws/book/323"],
-      ["salafi", "أهل السنة والسلف", "متن العقيدة الطحاوية (الألباني)", "الإمام الطحاوي", "https://shamela.ws/book/9568"],
-      ["salafi", "أهل السنة والسلف", "لمعة الاعتقاد الهادي إلى سبيل الرشاد", "ابن قدامة المقدسي", "https://shamela.ws/book/30855"],
-      ["salafi", "أهل السنة والسلف", "العقيدة الواسطية", "شيخ الإسلام ابن تيمية", "https://shamela.ws/book/22665"],
-      ["salafi", "أهل السنة والسلف", "الرسالة التدمرية", "شيخ الإسلام ابن تيمية", "https://shamela.ws/book/22666"],
-      ["salafi", "أهل السنة والسلف", "تيسير العزيز الحميد (شرح كتاب التوحيد)", "الشيخ سليمان بن عبد الله", "https://shamela.ws/book/2378"],
-      ["salafi", "أهل السنة والسلف", "شرح الأصول الثلاثة", "الشيخ عبد الرحمن البراك", "https://shamela.ws/book/17774"],
-      ["salafi", "أهل السنة والسلف", "موسوعة فتاوى الشيخ ابن باز", "سماحة الشيخ عبد العزيز بن باز", "https://binbaz.org.sa/categories/fiqhi"]
+      ["salafi", "الأثرية والسلف", "أصول السنة للإمام أحمد", "الإمام أحمد بن حنبل", "https://shamela.ws/book/6418"],
+      ["salafi", "الأثرية والسلف", "شرح السنة للإمام المزني", "الإمام إسماعيل المزني", "https://shamela.ws/book/6484"],
+      ["salafi", "الأثرية والسلف", "كتاب الإيمان لأبي عبيد", "أبو عبيد القاسم بن سلام", "https://shamela.ws/book/11316"],
+      ["salafi", "الأثرية والسلف", "السنة لعبد الله بن الإمام أحمد", "عبد الله بن أحمد بن حنبل", "https://shamela.ws/book/323"],
+      ["salafi", "الأثرية والسلف", "متن العقيدة الطحاوية (الألباني)", "الإمام الطحاوي", "https://shamela.ws/book/9568"],
+      ["salafi", "الأثرية والسلف", "لمعة الاعتقاد الهادي إلى سبيل الرشاد", "ابن قدامة المقدسي", "https://shamela.ws/book/30855"],
+      ["salafi", "الأثرية والسلف", "العقيدة الواسطية", "شيخ الإسلام ابن تيمية", "https://shamela.ws/book/22665"],
+      ["salafi", "الأثرية والسلف", "الرسالة التدمرية", "شيخ الإسلام ابن تيمية", "https://shamela.ws/book/22666"],
+      ["salafi", "الأثرية والسلف", "تيسير العزيز الحميد (شرح كتاب التوحيد)", "الشيخ سليمان بن عبد الله", "https://shamela.ws/book/2378"],
+      ["salafi", "الأثرية والسلف", "شرح الأصول الثلاثة", "الشيخ عبد الرحمن البراك", "https://shamela.ws/book/17774"],
+      ["salafi", "الأثرية والسلف · خارجي", "موسوعة فتاوى الشيخ ابن باز", "سماحة الشيخ عبد العزيز بن باز", "https://binbaz.org.sa/categories/fiqhi"]
     ];
 
     let activeSchool = "ALL";
