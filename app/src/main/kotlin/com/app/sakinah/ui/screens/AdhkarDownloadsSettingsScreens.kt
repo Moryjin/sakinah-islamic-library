@@ -245,7 +245,7 @@ fun MoreHubScreen(
                 MoreRowItem("مواقيت الصلاة وبوصلة القبلة", "حساب فلكي دون إنترنت لـ ٢٧ مدينة + GPS + بوصلة حية للكعبة", Icons.Rounded.Explore, onOpenPrayerQibla)
             }
             item {
-                MoreRowItem("كتب المذاهب الأربعة وأهل السنة والسلفية", "الحنفية · المالكية · الشافعية · الحنبلية · العقيدة (قراءة داخل التطبيق)", Icons.Rounded.VerifiedUser, onOpenMadhabs)
+                MoreRowItem("المذاهب الأربعة والعقيدة الأثرية", "٤٨ كتاباً من الشاملة داخل التطبيق + مرجع ابن باز", Icons.Rounded.VerifiedUser, onOpenMadhabs)
             }
             item {
                 MoreRowItem("تلاوات الخلفية ومؤقت النوم", "استمع لـ ١١٤ سورة والتلاوات المرخّصة مع إغلاق الشاشة", Icons.Rounded.GraphicEq, onOpenRecitations)
@@ -661,7 +661,7 @@ fun MethodologyAndSourcesScreen(
                     Text("ميثاق سَكينة العلمي", style = MaterialTheme.typography.titleMedium, color = c.primary)
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
-                        text = "١) لا يُعرض أي نص شرعي دون بطاقة مصدر مكتملة ورابط HTTPS من قائمة النطاقات الموثّقة.\n٢) لا يُختلق أي حديث أو سند أو فتوى أو نسبة قارئ.\n٣) جميع التلاوات الصوتية تحمل ترخيصاً صريحاً ورابط صفحة المصدر.\n٤) التطبيق مجاني ومفتوح المصدر بالكامل دون إعلانات أو تتبع.",
+                        text = "١) لا يُعرض أي نص شرعي دون بطاقة مصدر مكتملة ورابط HTTPS من قائمة النطاقات المعتمدة.\n٢) بطاقة التوثيق تثبت نسبة النص إلى مصدره الرقمي المعتمد، لكنها لا تغني عن التحقيق العلمي أو المطابقة مع الطبعات الورقية.\n٣) تلاوات الـ ١١٤ سورة تُبث من cdn.islamic.network (ليست CC0)، بينما مختارات Wikimedia تحمل رخصها الفعلية (CC0 1.0 أو CC BY 4.0 أو CC BY-SA 4.0).\n٤) لا يجمع التطبيق أي تحليلات أو إعلانات، غير أن جلب المحتوى الحي من shamela.ws أو واجهات النصوص/الصوت يكشف للخادم المستضيف عنوان IP والمسار المطلوب فقط.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = c.foreground,
                     )

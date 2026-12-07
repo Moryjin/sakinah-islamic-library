@@ -26,6 +26,7 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.BookmarkBorder
 import androidx.compose.material.icons.rounded.FormatListBulleted
+import androidx.compose.material.icons.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.AlertDialog
@@ -71,6 +72,7 @@ import com.app.sakinah.core.ui.components.SakinahEmptyState
 import com.app.sakinah.core.ui.components.SakinahSearchField
 import com.app.sakinah.core.ui.components.SakinahStatusChip
 import com.app.sakinah.core.ui.components.SakinahTopBar
+import com.app.sakinah.core.ui.components.openTrustedExternalUrl
 import com.app.sakinah.core.ui.theme.SakinahTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -194,19 +196,27 @@ fun ShamelaReaderScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 SakinahStatusChip(label = "صفحة $currentPage / $totalPages")
-                                IconButton(
-                                    onClick = {
-                                        val bodyPreview = loaded.paragraphs.joinToString("\n\n").take(1400)
-                                        val shareText = "$displayTitle — صفحة $currentPage\n\n$bodyPreview\n\n— المصدر (المكتبة الشاملة):\n${loaded.sourceUrl}"
-                                        val sendIntent = Intent(Intent.ACTION_SEND).apply {
-                                            type = "text/plain"
-                                            putExtra(Intent.EXTRA_TEXT, shareText)
-                                        }
-                                        context.startActivity(Intent.createChooser(sendIntent, "مشاركة الصفحة بالسند"))
-                                    },
-                                    modifier = Modifier.size(34.dp),
-                                ) {
-                                    Icon(Icons.Rounded.Share, contentDescription = "مشاركة الصفحة", tint = c.primary, modifier = Modifier.size(19.dp))
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    IconButton(
+                                        onClick = { openTrustedExternalUrl(context, loaded.sourceUrl) },
+                                        modifier = Modifier.size(34.dp),
+                                    ) {
+                                        Icon(Icons.Rounded.OpenInNew, contentDescription = "فتح الصفحة في المتصفح", tint = c.primary, modifier = Modifier.size(19.dp))
+                                    }
+                                    IconButton(
+                                        onClick = {
+                                            val bodyPreview = loaded.paragraphs.joinToString("\n\n").take(1400)
+                                            val shareText = "$displayTitle — صفحة $currentPage\n\n$bodyPreview\n\n— المصدر (المكتبة الشاملة):\n${loaded.sourceUrl}"
+                                            val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                                                type = "text/plain"
+                                                putExtra(Intent.EXTRA_TEXT, shareText)
+                                            }
+                                            context.startActivity(Intent.createChooser(sendIntent, "مشاركة الصفحة بالسند"))
+                                        },
+                                        modifier = Modifier.size(34.dp),
+                                    ) {
+                                        Icon(Icons.Rounded.Share, contentDescription = "مشاركة الصفحة", tint = c.primary, modifier = Modifier.size(19.dp))
+                                    }
                                 }
                             }
                             Spacer(modifier = Modifier.height(10.dp))
@@ -270,7 +280,7 @@ fun ShamelaReaderScreen(
                                 reference = knownBook?.author?.let { "$it · صفحة $currentPage من $totalPages" } ?: "صفحة $currentPage من $totalPages",
                                 url = loaded.sourceUrl,
                                 site = "المكتبة الشاملة (shamela.ws)",
-                                note = "منقول مباشرة من الصفحة الرسمية للكتاب في المكتبة الشاملة دون أي تعديل على النص.",
+                                note = "تُجلب الصفحة عبر اتصال HTTPS مباشر مع shamela.ws (يرى الموقع عنوان IP ورقم الكتاب والصفحة). بطاقة المصدر توثّق الإسناد إلى الرابط الأصلي ولا تغني عن مراجعة الطبعة الورقية.",
                             ),
                         )
                     }

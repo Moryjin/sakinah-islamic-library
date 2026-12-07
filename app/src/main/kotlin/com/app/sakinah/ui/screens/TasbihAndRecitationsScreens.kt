@@ -286,7 +286,7 @@ fun RecitationsHubScreen(
     val savedDownloads by vm.savedDownloads.collectAsState()
     val downloadTasks by vm.downloadTasks.collectAsState()
     val selectedReciter = QuranReciter.fromId(settings.preferredReciterId)
-    val cc0Recitations = remember(vm.bundle.items) {
+    val wikimediaRecitations = remember(vm.bundle.items) {
         vm.bundle.items.flatMap { it.recitations.orEmpty() }
     }
 
@@ -310,8 +310,14 @@ fun RecitationsHubScreen(
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Icon(Icons.Rounded.GraphicEq, contentDescription = null, tint = c.primary)
-                        Text("اختر القارئ المفضّل (١١٤ سورة · AlQuran Cloud)", style = MaterialTheme.typography.titleSmall, color = c.primary)
+                        Text("اختر القارئ المفضّل (١١٤ سورة · cdn.islamic.network)", style = MaterialTheme.typography.titleSmall, color = c.primary)
                     }
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = "تُبث تلاوات الـ ١١٤ سورة مباشرة من خادم Islamic Network للاستماع الشخصي (ليست برخصة CC0).",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = c.muted,
+                    )
                     Spacer(modifier = Modifier.height(10.dp))
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         items(QuranReciter.entries, key = { it.editionId }) { reciter ->
@@ -405,11 +411,11 @@ fun RecitationsHubScreen(
                 }
             }
 
-            if (cc0Recitations.isNotEmpty()) {
+            if (wikimediaRecitations.isNotEmpty()) {
                 item {
-                    Text("تلاوات مرخّصة بملكية عامة (CC0 · Wikimedia)", style = MaterialTheme.typography.titleMedium, color = c.foreground)
+                    Text("مختارات ويكيميديا كومنز (رخص CC0 / CC BY / CC BY-SA)", style = MaterialTheme.typography.titleMedium, color = c.foreground)
                 }
-                items(cc0Recitations, key = { it.audioUrl }) { rec ->
+                items(wikimediaRecitations, key = { it.audioUrl }) { rec ->
                     SakinahCard(borderColor = c.gold.copy(alpha = 0.4f), contentPadding = PaddingValues(14.dp)) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -418,7 +424,7 @@ fun RecitationsHubScreen(
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(rec.title, style = MaterialTheme.typography.titleSmall, color = c.foreground)
-                                Text("${rec.reciter} · ${rec.riwayah}", style = MaterialTheme.typography.bodySmall, color = c.primary)
+                                Text("${rec.reciter} · ${rec.publisher}", style = MaterialTheme.typography.bodySmall, color = c.primary)
                                 SakinahStatusChip(label = rec.license, containerColor = c.goldSoft, contentColor = c.gold)
                             }
                             Button(

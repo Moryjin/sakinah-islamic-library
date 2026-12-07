@@ -87,8 +87,8 @@ fun MadhabsLibraryScreen(
 
     Column(modifier = Modifier.fillMaxSize()) {
         SakinahTopBar(
-            title = "المذاهب الأربعة وأهل السنة",
-            subtitle = "${VERIFIED_MADHAB_BOOKS.size} مرجعاً أصيلاً موثّقاً من الشاملة وموقع ابن باز",
+            title = "المذاهب الأربعة والعقيدة الأثرية",
+            subtitle = "٤٩ مرجعاً (٤٨ كتاباً من shamela.ws داخل التطبيق + ١ من binbaz.org.sa)",
             onBack = onBack,
         )
 
@@ -184,7 +184,7 @@ fun MadhabsLibraryScreen(
                         }
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = "يشمل أمهات كتب المذاهب الأربعة (الحنفية، المالكية، الشافعية، الحنبلية) وأصول كتب أهل السنة والجماعة والسلف الصالح — جميع الروابط محقّقة ومرتبطة مباشرة بالمكتبة الشاملة وموقع الشيخ ابن باز دون أي نص مختلق.",
+                            text = "يشمل ٤٨ كتاباً من المكتبة الشاملة (shamela.ws) قابلة للقراءة داخل التطبيق (الحنفية ٩، المالكية ٩، الشافعية ١٠، الحنبلية ١٠، العقيدة الأثرية ومنهج السلف ١٠) + مرجع واحد خارجي لفتاوى الشيخ ابن باز (binbaz.org.sa). القراءة الداخلية تتصل مباشرة بـ shamela.ws.",
                             style = MaterialTheme.typography.bodySmall,
                             color = c.foreground,
                         )

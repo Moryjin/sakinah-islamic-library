@@ -103,10 +103,19 @@ class SakinahSecurityUnitTest {
         assertTrue(SakinahSecurityPolicy.contrastRatio(0xFF0A2627L, 0xFF6FE0C8L) >= 8.0)
     }
 
+    /**
+     * Offline structural & allowlist verification (no live network requests in CI):
+     * validates HTTPS syntax, allowlisted host membership, unique IDs, non-blank metadata,
+     * and the exact 48 shamela.ws + 1 binbaz.org.sa catalog breakdown (49 total).
+     */
     @Test
     fun allFourMadhabsBooksTasbihPresetsAndQuranRecitersAreVerifiedHttps() {
         assertEquals(49, VERIFIED_MADHAB_BOOKS.size)
         assertEquals(49, VERIFIED_MADHAB_BOOKS.map { it.id }.toSet().size)
+        val shamelaCount = VERIFIED_MADHAB_BOOKS.count { it.sourceUrl.startsWith("https://shamela.ws/book/") }
+        val binbazCount = VERIFIED_MADHAB_BOOKS.count { it.sourceUrl.startsWith("https://binbaz.org.sa/") }
+        assertEquals("Expected exactly 48 in-app shamela.ws books", 48, shamelaCount)
+        assertEquals("Expected exactly 1 external binbaz.org.sa reference", 1, binbazCount)
         MadhabSchool.entries.forEach { school ->
             assertTrue("Untrusted school URL: ${school.categoryUrl}", SakinahSecurityPolicy.isTrustedHttpsUrl(school.categoryUrl))
             assertTrue("School must have >= 9 verified books: ${school.id}", VERIFIED_MADHAB_BOOKS.count { it.school == school } >= 9)
