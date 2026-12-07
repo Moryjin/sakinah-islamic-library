@@ -618,6 +618,7 @@ fun ReadingSettingsScreen(
 
             // Bookmarks & Progress Backup + Offline Cache Status
             item {
+                val backupContext = LocalContext.current
                 val backupScope = rememberCoroutineScope()
                 var backupStatus by remember { mutableStateOf("") }
                 val cachedShamelaCount = remember { vm.shamelaRepo.cachedPagesCount() }
@@ -627,7 +628,7 @@ fun ReadingSettingsScreen(
                     if (uri == null) return@rememberLauncherForActivityResult
                     runCatching {
                         val payload = vm.exportBackupJson()
-                        context.contentResolver.openOutputStream(uri)?.use { out ->
+                        backupContext.contentResolver.openOutputStream(uri)?.use { out ->
                             out.write(payload.toByteArray(Charsets.UTF_8))
                         } ?: error("تعذر حفظ الملف")
                         backupStatus = "تم حفظ نسخة المحفوظات والتقدم بنجاح."
@@ -641,7 +642,7 @@ fun ReadingSettingsScreen(
                     if (uri == null) return@rememberLauncherForActivityResult
                     backupScope.launch {
                         runCatching {
-                            val raw = context.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
+                            val raw = backupContext.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
                                 ?: error("الملف فارغ")
                             vm.importBackupJson(raw).getOrThrow()
                         }.onSuccess { count ->
