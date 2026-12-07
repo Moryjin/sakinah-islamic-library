@@ -4,14 +4,14 @@
   <img src="core/ui/src/main/res/drawable/sakinah_brand_icon.png" alt="شعار سَكينة — رقّ الأندلس" width="112" height="112" />
 </p>
 
-<h1 align="center">سَكينة — المكتبة الإسلامية الرقمية (<code>Sakinah v2.2.1</code>)</h1>
+<h1 align="center">سَكينة — المكتبة الإسلامية الرقمية (<code>Sakinah v2.3.0</code>)</h1>
 
 <p align="center">
   <strong>إصدار «رقّ الأندلس وسكون المحراب» بواجهة صافية وانتقالات سلسة تدعم RTL · القارئ الداخلي للشاملة · المذاهب الأربعة والعقيدة الأثرية · مواقيت الصلاة والقبلة · تلاوات بالخلفية</strong>
 </p>
 
 <p align="center">
-  <a href="https://github.com/Moryjin/sakinah-islamic-library/releases/latest"><img src="https://img.shields.io/badge/Download_APK-v2.2.1-174E4F?style=for-the-badge&logo=android&logoColor=white" alt="Download APK v2.2.1" /></a>
+  <a href="https://github.com/Moryjin/sakinah-islamic-library/releases/latest"><img src="https://img.shields.io/badge/Download_APK-v2.3.0-174E4F?style=for-the-badge&logo=android&logoColor=white" alt="Download APK v2.3.0" /></a>
   <a href="https://moryjin.github.io/sakinah-islamic-library/"><img src="https://img.shields.io/badge/Website-Live_Showcase-9C661F?style=for-the-badge&logo=githubpages&logoColor=white" alt="Live Showcase" /></a>
   <a href="https://github.com/Moryjin/sakinah-islamic-library/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Moryjin/sakinah-islamic-library/ci.yml?branch=main&style=for-the-badge&label=Kotlin%20CI&color=1B6652" alt="CI Status" /></a>
   <img src="https://img.shields.io/badge/Kotlin-2.1.20-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white" alt="Kotlin 2.1.20" />
@@ -23,7 +23,7 @@
   <strong>العربية</strong> ·
   <a href="README_EN.md">English</a> ·
   <a href="https://moryjin.github.io/sakinah-islamic-library/">الموقع التفاعلي المباشر</a> ·
-  <a href="https://github.com/Moryjin/sakinah-islamic-library/releases/latest">تحميل APK &amp; Play AAB (v2.2.1)</a> ·
+  <a href="https://github.com/Moryjin/sakinah-islamic-library/releases/latest">تحميل APK &amp; Play AAB (v2.3.0)</a> ·
   <a href="#gallery">المعرض البصري</a> ·
   <a href="#offline-matrix">العمل دون إنترنت</a> ·
   <a href="#madhabs">الفهرس (48+1)</a> ·

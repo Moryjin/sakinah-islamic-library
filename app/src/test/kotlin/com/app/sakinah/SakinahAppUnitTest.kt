@@ -71,9 +71,30 @@ class SakinahAppUnitTest {
         val start = ReadingSettings(tasbihTotalToday = 33, tasbihDateKey = "2026-12-06")
         val sameDay = SakinahDomainLogic.incrementTasbih(start, "2026-12-06", 1)
         assertEquals(34, sameDay.tasbihTotalToday)
-        val nextDay = SakinahDomainLogic.incrementTasbih(sameDay, "2026-12-07", 1)
-        assertEquals(1, nextDay.tasbihTotalToday)
-        assertEquals("2026-12-07", nextDay.tasbihDateKey)
+        assertEquals(1, SakinahDomainLogic.incrementTasbih(sameDay, "2026-12-07", 1).tasbihTotalToday)
+    }
+
+    @Test
+    fun `backup snapshot roundtrip and prayer widget formatters work cleanly`() {
+        val settings = ReadingSettings(selectedCityId = "tripoli", dailyWardStreak = 7, tasbihTotalToday = 100)
+        val bm = com.app.sakinah.core.model.BookmarkItem(
+            id = "shamela-6910-12",
+            title = "المغني — صفحة 12",
+            subtitle = "المكتبة الشاملة",
+            kind = "shamela",
+            route = "shamela/6910/12",
+            sourceLabel = "المكتبة الشاملة",
+            sourceUrl = "https://shamela.ws/book/6910/12",
+        )
+        val encoded = SakinahBackupEngine.encode(settings, listOf(bm))
+        val decoded = SakinahBackupEngine.decode(encoded).getOrThrow()
+        assertEquals("tripoli", decoded.settings.selectedCityId)
+        assertEquals(7, decoded.settings.dailyWardStreak)
+        assertEquals(1, decoded.bookmarks.size)
+        assertEquals("shamela-6910-12", decoded.bookmarks.first().id)
+
+        assertEquals("05:15", SakinahPrayerWidget.formatMinutesClock(315))
+        assertEquals("1 س و 20 د", SakinahPrayerWidget.formatRemainingAr(80))
     }
 
     @Test

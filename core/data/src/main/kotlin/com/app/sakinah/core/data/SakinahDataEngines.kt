@@ -60,7 +60,9 @@ object SakinahLibraryLoader {
  */
 class SakinahOnlineRepository(
     private val storage: SakinahStorage,
+    cacheDir: File? = null,
 ) {
+    private val hisnCacheDir: File? = cacheDir?.let { File(it, "hisn_offline_cache").apply { mkdirs() } }
     private val json = SakinahLibraryLoader.json
     private val http = OkHttpClient.Builder()
         .connectTimeout(20, TimeUnit.SECONDS)
@@ -263,7 +265,11 @@ class SakinahOnlineRepository(
     suspend fun getAdhkarCategories(): Result<List<AdhkarCategory>> = withContext(Dispatchers.IO) {
         runCatching {
             cachedAdhkarCategories?.let { return@runCatching it }
-            val raw = fetchTrustedText("https://www.hisnmuslim.com/api/ar/husn_ar.json")
+            val cacheFile = hisnCacheDir?.let { File(it, "hisn_categories.json") }
+            val raw = cacheFile?.takeIf { it.isFile && it.length() > 32 }?.runCatching { readText(Charsets.UTF_8) }?.getOrNull()
+                ?: fetchTrustedText("https://www.hisnmuslim.com/api/ar/husn_ar.json").also { fetched ->
+                    if (fetched.length > 32) runCatching { cacheFile?.writeText(fetched, Charsets.UTF_8) }
+                }
             val root = json.parseToJsonElement(raw).jsonObject
             val arr = root["العربية"]?.jsonArray ?: root.values.firstOrNull()?.jsonArray.orEmpty()
             val cats = arr.mapNotNull { elem ->
@@ -283,7 +289,11 @@ class SakinahOnlineRepository(
 
     suspend fun getAdhkarCategory(categoryId: Int): Result<Pair<String, List<OnlineDhikr>>> = withContext(Dispatchers.IO) {
         runCatching {
-            val raw = fetchTrustedText("https://www.hisnmuslim.com/api/ar/$categoryId.json")
+            val cacheFile = hisnCacheDir?.let { File(it, "hisn_cat_$categoryId.json") }
+            val raw = cacheFile?.takeIf { it.isFile && it.length() > 16 }?.runCatching { readText(Charsets.UTF_8) }?.getOrNull()
+                ?: fetchTrustedText("https://www.hisnmuslim.com/api/ar/$categoryId.json").also { fetched ->
+                    if (fetched.length > 16) runCatching { cacheFile?.writeText(fetched, Charsets.UTF_8) }
+                }
             val root = json.parseToJsonElement(raw).jsonObject
             val firstEntry = root.entries.firstOrNull() ?: error("تعذر قراءة باب الأذكار")
             val items = firstEntry.value.jsonArray.mapNotNull { elem ->

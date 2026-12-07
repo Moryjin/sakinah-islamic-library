@@ -36,8 +36,8 @@ import java.util.Locale
 class SakinahViewModel(application: Application) : AndroidViewModel(application) {
     private val appContext = application.applicationContext
     val storage = SakinahStorage(appContext)
-    val onlineRepo = SakinahOnlineRepository(storage)
-    val shamelaRepo = ShamelaReaderRepository()
+    val onlineRepo = SakinahOnlineRepository(storage, appContext.filesDir)
+    val shamelaRepo = ShamelaReaderRepository(appContext.filesDir)
     val downloadManager = SakinahDownloadManager(appContext, storage)
     val audioPlayer = SakinahAudioPlayer(appContext)
 
@@ -215,6 +215,7 @@ class SakinahViewModel(application: Application) : AndroidViewModel(application)
                     prayerMethodId = city.defaultMethod.id,
                 )
             }
+            SakinahPrayerWidget.syncAndRefresh(appContext, city.id, city.defaultMethod.id, settings.value.asrHanafi)
         }
     }
 
@@ -229,13 +230,25 @@ class SakinahViewModel(application: Application) : AndroidViewModel(application)
     fun setPrayerMethod(method: PrayerCalculationMethod) {
         viewModelScope.launch {
             storage.updateSettings { it.copy(prayerMethodId = method.id) }
+            SakinahPrayerWidget.syncAndRefresh(appContext, settings.value.selectedCityId, method.id, settings.value.asrHanafi)
         }
     }
 
     fun setAsrHanafi(hanafi: Boolean) {
         viewModelScope.launch {
             storage.updateSettings { it.copy(asrHanafi = hanafi) }
+            SakinahPrayerWidget.syncAndRefresh(appContext, settings.value.selectedCityId, settings.value.prayerMethodId, hanafi)
         }
+    }
+
+    fun exportBackupJson(): String = SakinahBackupEngine.encode(settings.value, bookmarks.value)
+
+    suspend fun importBackupJson(rawJson: String): Result<Int> = runCatching {
+        val snap = SakinahBackupEngine.decode(rawJson).getOrThrow()
+        storage.updateSettings { snap.settings }
+        snap.bookmarks.forEach { bm -> storage.upsertBookmark(bm) }
+        SakinahPrayerWidget.syncAndRefresh(appContext, snap.settings.selectedCityId, snap.settings.prayerMethodId, snap.settings.asrHanafi)
+        snap.bookmarks.size
     }
 
     fun startPackDownload(pack: DownloadPackId) {

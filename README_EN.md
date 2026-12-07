@@ -2,14 +2,14 @@
   <img src="core/ui/src/main/res/drawable/sakinah_brand_icon.png" alt="Sakinah Brand Icon" width="112" height="112" />
 </p>
 
-<h1 align="center">Sakinah — Verified Digital Islamic Library (<code>v2.2.1</code>)</h1>
+<h1 align="center">Sakinah — Verified Digital Islamic Library (<code>v2.3.0</code>)</h1>
 
 <p align="center">
   <strong>Andalusian Sanctuary Edition · Fluid RTL Navigation &amp; Clean Reader UI · In-App Shamela Reader (48 Books + 1 BinBaz Ref) · Offline Prayer &amp; Live Qibla · Background Audio</strong>
 </p>
 
 <p align="center">
-  <a href="https://github.com/Moryjin/sakinah-islamic-library/releases/latest"><img src="https://img.shields.io/badge/Download_APK-v2.2.1-174E4F?style=for-the-badge&logo=android&logoColor=white" alt="Download APK v2.2.1" /></a>
+  <a href="https://github.com/Moryjin/sakinah-islamic-library/releases/latest"><img src="https://img.shields.io/badge/Download_APK-v2.3.0-174E4F?style=for-the-badge&logo=android&logoColor=white" alt="Download APK v2.3.0" /></a>
   <a href="https://moryjin.github.io/sakinah-islamic-library/"><img src="https://img.shields.io/badge/Website-Live_Showcase-9C661F?style=for-the-badge&logo=githubpages&logoColor=white" alt="Live Showcase" /></a>
   <a href="https://github.com/Moryjin/sakinah-islamic-library/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Moryjin/sakinah-islamic-library/ci.yml?branch=main&style=for-the-badge&label=Kotlin%20CI&color=1B6652" alt="CI Status" /></a>
   <img src="https://img.shields.io/badge/Kotlin-2.1.20-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white" alt="Kotlin 2.1.20" />
@@ -21,7 +21,7 @@
   <a href="README.md">العربية</a> ·
   <strong>English</strong> ·
   <a href="https://moryjin.github.io/sakinah-islamic-library/">Live Interactive Showcase</a> ·
-  <a href="https://github.com/Moryjin/sakinah-islamic-library/releases/latest">Download APK &amp; Play AAB (v2.2.1)</a> ·
+  <a href="https://github.com/Moryjin/sakinah-islamic-library/releases/latest">Download APK &amp; Play AAB (v2.3.0)</a> ·
   <a href="#offline-matrix">Offline Matrix</a> ·
   <a href="#audio-licenses">Audio Licenses</a> ·
   <a href="#privacy-and-provenance">Privacy &amp; Provenance</a>

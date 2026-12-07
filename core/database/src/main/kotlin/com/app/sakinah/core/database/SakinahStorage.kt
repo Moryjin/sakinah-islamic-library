@@ -161,6 +161,21 @@ class SakinahStorage(context: Context) {
         }
     }
 
+    suspend fun upsertBookmark(item: BookmarkItem) {
+        db.bookmarkDao().upsert(
+            BookmarkEntity(
+                id = item.id,
+                title = item.title,
+                subtitle = item.subtitle,
+                kind = item.kind,
+                route = item.route,
+                sourceLabel = item.sourceLabel,
+                sourceUrl = item.sourceUrl,
+                savedAtMs = item.savedAtMs,
+            ),
+        )
+    }
+
     suspend fun getValidLocalDownloadFile(key: String): File? {
         val rec = db.downloadDao().getByKey(key) ?: return null
         val file = File(rec.localPath)

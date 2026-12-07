@@ -58,7 +58,9 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -610,6 +612,81 @@ fun ReadingSettingsScreen(
                     ReminderToggleRow("تذكير الورد اليومي (٩:٠٠ م)", settings.wardReminderEnabled) { enabled ->
                         if (enabled) ensureNotifPermission()
                         vm.updateReminders(ward = enabled)
+                    }
+                }
+            }
+
+            // Bookmarks & Progress Backup + Offline Cache Status
+            item {
+                val backupScope = rememberCoroutineScope()
+                var backupStatus by remember { mutableStateOf("") }
+                val cachedShamelaCount = remember { vm.shamelaRepo.cachedPagesCount() }
+                val exportBackupLauncher = rememberLauncherForActivityResult(
+                    contract = ActivityResultContracts.CreateDocument("application/json"),
+                ) { uri ->
+                    if (uri == null) return@rememberLauncherForActivityResult
+                    runCatching {
+                        val payload = vm.exportBackupJson()
+                        context.contentResolver.openOutputStream(uri)?.use { out ->
+                            out.write(payload.toByteArray(Charsets.UTF_8))
+                        } ?: error("تعذر حفظ الملف")
+                        backupStatus = "تم حفظ نسخة المحفوظات والتقدم بنجاح."
+                    }.onFailure {
+                        backupStatus = "تعذر حفظ النسخة الاحتياطية."
+                    }
+                }
+                val importBackupLauncher = rememberLauncherForActivityResult(
+                    contract = ActivityResultContracts.OpenDocument(),
+                ) { uri ->
+                    if (uri == null) return@rememberLauncherForActivityResult
+                    backupScope.launch {
+                        runCatching {
+                            val raw = context.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
+                                ?: error("الملف فارغ")
+                            vm.importBackupJson(raw).getOrThrow()
+                        }.onSuccess { count ->
+                            backupStatus = "تمت استعادة المحفوظات والإعدادات بنجاح ($count عنصر)."
+                        }.onFailure {
+                            backupStatus = "تعذرت قراءة ملف النسخة الاحتياطية."
+                        }
+                    }
+                }
+
+                SakinahCard {
+                    Text("النسخ الاحتياطي والحفظ دون إنترنت", style = MaterialTheme.typography.titleMedium, color = c.foreground)
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        text = if (cachedShamelaCount > 0) {
+                            "تم حفظ $cachedShamelaCount صفحة من كتب التراث تلقائياً للقراءة دون إنترنت، بالإضافة لحفظ أبواب حصن المسلم المفتوحة."
+                        } else {
+                            "كل صفحة تفتحها في كتب التراث أو حصن المسلم تُحفظ تلقائياً على جهازك للعودة إليها دون إنترنت."
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = c.muted,
+                    )
+                    if (backupStatus.isNotBlank()) {
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text(backupStatus, style = MaterialTheme.typography.bodySmall, color = c.primary)
+                    }
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(
+                            onClick = {
+                                val stamp = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
+                                exportBackupLauncher.launch("sakinah-backup-$stamp.json")
+                            },
+                            colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = c.onPrimary),
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            Text("حفظ المحفوظات", style = MaterialTheme.typography.labelMedium)
+                        }
+                        OutlinedButton(
+                            onClick = { importBackupLauncher.launch(arrayOf("application/json", "text/*", "*/*")) },
+                            border = BorderStroke(1.dp, c.primary),
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            Text("استعادة نسخة", style = MaterialTheme.typography.labelMedium, color = c.primary)
+                        }
                     }
                 }
             }
