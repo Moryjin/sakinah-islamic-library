@@ -1,5 +1,7 @@
 package com.app.sakinah.core.ui.theme
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
@@ -7,6 +9,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -48,11 +51,69 @@ data class SakinahExtendedColors(
     val warning: Color,
     val error: Color,
     val isDark: Boolean,
+    val isLiquidGlass: Boolean = false,
+    val glassRimTop: Color = border,
+    val glassRimBottom: Color = border,
+    val orbPrimary: Color = primary.copy(alpha = 0.14f),
+    val orbGold: Color = gold.copy(alpha = 0.12f),
 )
 
 /**
- * Sakinah v2.2 Visual Identity — "رقّ الأندلس" (Andalusian Parchment & Peacock-Teal Ink).
- * Every text/surface pair exceeds WCAG AA (>= 4.5:1) contrast ratio.
+ * Sakinah v4.0 Liquid Glass Dark — Apple iOS 26 / VisionOS inspired frosted emerald-obsidian glass
+ * with luminous top specular refraction rim and WCAG AAA legibility.
+ */
+private val LiquidGlassDarkExtended = SakinahExtendedColors(
+    background = Color(0xFF070F12),
+    surface = Color(0xB812232A),
+    surfaceElevated = Color(0xCC193039),
+    surfaceTint = Color(0xC215363B),
+    primary = Color(0xFF6FE4CC),
+    onPrimary = Color(0xFF072324),
+    gold = Color(0xFFEAC278),
+    goldSoft = Color(0xB02B2415),
+    foreground = Color(0xFFF6F9F8),
+    muted = Color(0xFFB5C7C4),
+    border = Color(0x4777E8D0),
+    success = Color(0xFF7BE8C4),
+    warning = Color(0xFFEAC278),
+    error = Color(0xFFFF9E9E),
+    isDark = true,
+    isLiquidGlass = true,
+    glassRimTop = Color(0x66FFFFFF),
+    glassRimBottom = Color(0x246FE4CC),
+    orbPrimary = Color(0x384FD1B8),
+    orbGold = Color(0x30E8B861),
+)
+
+/**
+ * Sakinah v4.0 Liquid Glass Light — Crystal pearl frosted glass with bright specular rim,
+ * soft turquoise-gold ambient depth, and high-contrast Andalusian ink typography.
+ */
+private val LiquidGlassLightExtended = SakinahExtendedColors(
+    background = Color(0xFFECF2F0),
+    surface = Color(0xCCFFFFFF),
+    surfaceElevated = Color(0xE0F6FAF9),
+    surfaceTint = Color(0xC8DDF0EC),
+    primary = Color(0xFF105455),
+    onPrimary = Color(0xFFFFFFFF),
+    gold = Color(0xFF9C6418),
+    goldSoft = Color(0xCCF6E8CD),
+    foreground = Color(0xFF101C1B),
+    muted = Color(0xFF475B58),
+    border = Color(0x70FFFFFF),
+    success = Color(0xFF156B54),
+    warning = Color(0xFF9C6418),
+    error = Color(0xFFB53434),
+    isDark = false,
+    isLiquidGlass = true,
+    glassRimTop = Color(0xF5FFFFFF),
+    glassRimBottom = Color(0x55174E4F),
+    orbPrimary = Color(0x3326A69A),
+    orbGold = Color(0x2ED49B38),
+)
+
+/**
+ * Sakinah Classic Light Identity — "رقّ الأندلس" (Andalusian Parchment & Peacock-Teal Ink).
  */
 private val LightExtended = SakinahExtendedColors(
     background = Color(0xFFF5EFE4),
@@ -73,7 +134,7 @@ private val LightExtended = SakinahExtendedColors(
 )
 
 /**
- * Sakinah v2.2 Dark Identity — "سكون المحراب" (Midnight Sanctuary & Moonlit Turquoise).
+ * Sakinah Classic Dark Identity — "سكون المحراب" (Midnight Sanctuary & Moonlit Turquoise).
  */
 private val DarkExtended = SakinahExtendedColors(
     background = Color(0xFF0B1114),
@@ -94,7 +155,7 @@ private val DarkExtended = SakinahExtendedColors(
 )
 
 /**
- * Sakinah v2.2 Obsidian Night (AMOLED) — Deep Off-Black Sanctuary.
+ * Sakinah Obsidian Night (AMOLED) — Deep Off-Black Sanctuary.
  */
 private val AmoledExtended = DarkExtended.copy(
     background = Color(0xFF050708),
@@ -104,7 +165,7 @@ private val AmoledExtended = DarkExtended.copy(
     border = Color(0xFF22363C),
 )
 
-val LocalSakinahColors = staticCompositionLocalOf { LightExtended }
+val LocalSakinahColors = staticCompositionLocalOf { LiquidGlassDarkExtended }
 
 object SakinahTheme {
     val colors: SakinahExtendedColors
@@ -188,14 +249,27 @@ private val SakinahTypography = Typography(
 
 @Composable
 fun SakinahAppTheme(
-    themeMode: SakinahThemeMode = SakinahThemeMode.LIGHT,
+    themeMode: SakinahThemeMode = SakinahThemeMode.LIQUID_GLASS_DARK,
     content: @Composable () -> Unit,
 ) {
-    val extended = when (themeMode) {
+    val target = when (themeMode) {
+        SakinahThemeMode.LIQUID_GLASS_DARK -> LiquidGlassDarkExtended
+        SakinahThemeMode.LIQUID_GLASS_LIGHT -> LiquidGlassLightExtended
         SakinahThemeMode.LIGHT -> LightExtended
         SakinahThemeMode.DARK -> DarkExtended
         SakinahThemeMode.AMOLED -> AmoledExtended
     }
+
+    val animBg by animateColorAsState(target.background, tween(260), label = "skBg")
+    val animSurface by animateColorAsState(target.surface, tween(260), label = "skSurf")
+    val animPrimary by animateColorAsState(target.primary, tween(260), label = "skPri")
+    val animFg by animateColorAsState(target.foreground, tween(260), label = "skFg")
+    val extended = target.copy(
+        background = animBg,
+        surface = animSurface,
+        primary = animPrimary,
+        foreground = animFg,
+    )
 
     val colorScheme = if (extended.isDark) {
         darkColorScheme(

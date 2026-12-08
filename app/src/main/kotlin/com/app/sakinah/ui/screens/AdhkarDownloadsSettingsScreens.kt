@@ -656,11 +656,41 @@ fun ReadingSettingsScreen(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            // Theme Mode Switcher
+            // Theme Mode Switcher (Liquid Glass Dark & Light + Classic Modes)
             item {
                 SakinahCard {
-                    Text("مظهر القراءة", style = MaterialTheme.typography.titleMedium, color = c.foreground)
-                    Spacer(modifier = Modifier.height(10.dp))
+                    Text("مظهر الزجاج السائل (Liquid Glass)", style = MaterialTheme.typography.titleMedium, color = c.foreground)
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf(
+                            SakinahThemeMode.LIQUID_GLASS_DARK to "زجاج سائل مظلم",
+                            SakinahThemeMode.LIQUID_GLASS_LIGHT to "زجاج سائل نهاري",
+                        ).forEach { (mode, label) ->
+                            val selected = settings.themeMode == mode
+                            if (selected) {
+                                Button(
+                                    onClick = { vm.setThemeMode(mode) },
+                                    colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = c.onPrimary),
+                                    modifier = Modifier.weight(1f),
+                                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp),
+                                ) {
+                                    Text(label, style = MaterialTheme.typography.labelMedium)
+                                }
+                            } else {
+                                OutlinedButton(
+                                    onClick = { vm.setThemeMode(mode) },
+                                    border = BorderStroke(1.dp, c.border),
+                                    modifier = Modifier.weight(1f),
+                                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp),
+                                ) {
+                                    Text(label, style = MaterialTheme.typography.labelMedium, color = c.foreground)
+                                }
+                            }
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Text("المظاهر الكلاسيكية", style = MaterialTheme.typography.labelLarge, color = c.muted)
+                    Spacer(modifier = Modifier.height(6.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         listOf(
                             SakinahThemeMode.LIGHT to "رقّ الأندلس",

@@ -15,11 +15,13 @@ import androidx.compose.foundation.background
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -45,8 +47,10 @@ import com.app.sakinah.SakinahNavTransitions.exitTransition
 import com.app.sakinah.SakinahNavTransitions.popEnterTransition
 import com.app.sakinah.SakinahNavTransitions.popExitTransition
 import com.app.sakinah.core.ui.components.SakinahFloatingBottomBar
+import com.app.sakinah.core.ui.components.SakinahLiquidBackdrop
 import com.app.sakinah.core.ui.components.SakinahMainTab
 import com.app.sakinah.core.ui.components.SakinahMotion
+import com.app.sakinah.core.ui.components.SakinahTabletNavigationRail
 import com.app.sakinah.core.ui.theme.SakinahAppTheme
 import com.app.sakinah.core.ui.theme.SakinahTheme
 import com.app.sakinah.ui.screens.AdhkarScreen
@@ -79,7 +83,8 @@ class MainActivity : ComponentActivity() {
             val settings by vm.settings.collectAsState()
 
             LaunchedEffect(settings.themeMode) {
-                val isDark = settings.themeMode != SakinahThemeMode.LIGHT
+                val isDark = settings.themeMode != SakinahThemeMode.LIGHT &&
+                    settings.themeMode != SakinahThemeMode.LIQUID_GLASS_LIGHT
                 enableEdgeToEdge(
                     statusBarStyle = if (isDark) {
                         SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
@@ -114,18 +119,29 @@ private fun SakinahRootShell(vm: SakinahViewModel) {
     val showBottomBar = currentRoute in topLevelRoutes
     var showAudioSheet by remember { mutableStateOf(false) }
 
-    Box(
+    BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
             .background(c.background)
             .statusBarsPadding(),
-        contentAlignment = Alignment.TopCenter,
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .widthIn(max = 760.dp),
-        ) {
+        val isTablet = maxWidth >= 600.dp
+        SakinahLiquidBackdrop()
+
+        Row(modifier = Modifier.fillMaxSize()) {
+            if (isTablet) {
+                SakinahTabletNavigationRail(
+                    currentRoute = currentRoute,
+                    onSelect = { tab ->
+                        navController.navigate(tab.route) {
+                            popUpTo(SakinahMainTab.HOME.route) { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    },
+                )
+            }
+            Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
             NavHost(
                 navController = navController,
                 startDestination = SakinahMainTab.HOME.route,
@@ -381,7 +397,7 @@ private fun SakinahRootShell(vm: SakinahViewModel) {
                     )
                 }
                 AnimatedVisibility(
-                    visible = showBottomBar,
+                    visible = !isTablet && showBottomBar,
                     enter = slideInVertically(tween(220, easing = SakinahMotion.EaseOut)) { it / 2 } + fadeIn(tween(180)),
                     exit = slideOutVertically(tween(160, easing = SakinahMotion.EaseOut)) { it / 2 } + fadeOut(tween(140)),
                 ) {
@@ -396,6 +412,7 @@ private fun SakinahRootShell(vm: SakinahViewModel) {
                         },
                     )
                 }
+            }
             }
         }
     }

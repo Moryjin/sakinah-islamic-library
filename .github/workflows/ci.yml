@@ -33,21 +33,45 @@ jobs:
       - name: Grant gradlew execute permission
         run: chmod +x ./gradlew
 
-      - name: Verify Zero-Ads & Zero-RECORD_AUDIO Manifest Policy
+      - name: Verify Zero-Ads, Zero-AI & Zero-RECORD_AUDIO Privacy Policy
         run: |
           if grep -E "RECORD_AUDIO|AD_ID|com\.google\.android\.gms\.ads" app/src/main/AndroidManifest.xml; then
             echo "ERROR: Prohibited permission or ad SDK found in AndroidManifest.xml!"
             exit 1
           fi
-          echo "Manifest privacy policy verified."
+          if grep -rnEi "generativelanguage\.googleapis|api\.openai\.com|api\.anthropic\.com|api\.deepseek\.com|SirajAiEngine|AiAssistantScreen" app/ core/ 2>/dev/null; then
+            echo "ERROR: Prohibited AI/LLM dependency or endpoint detected!"
+            exit 1
+          fi
+          echo "Manifest privacy & 0% AI policy verified."
 
       - name: Run Multi-Module Unit Tests (Security, Data Integrity, App Logic)
         run: |
           ./gradlew :core:model:test :core:security:test :core:database:testDebugUnitTest :core:data:testDebugUnitTest :app:testDebugUnitTest --stacktrace
 
+      - name: Decode Permanent Release Signing Keystore
+        env:
+          SAKINAH_KEYSTORE_BASE64: ${{ secrets.SAKINAH_KEYSTORE_BASE64 }}
+          SAKINAH_KEYSTORE_PASSWORD: ${{ secrets.SAKINAH_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -n "$SAKINAH_KEYSTORE_BASE64" ]; then
+            printf '%s' "$SAKINAH_KEYSTORE_BASE64" | tr -d '\r\n\t ' | base64 --decode > "$RUNNER_TEMP/sakinah-release.p12"
+            echo "SAKINAH_KEYSTORE_PATH=$RUNNER_TEMP/sakinah-release.p12" >> "$GITHUB_ENV"
+            keytool -list -keystore "$RUNNER_TEMP/sakinah-release.p12" -storetype PKCS12 -storepass "$SAKINAH_KEYSTORE_PASSWORD" | grep -E "Keystore type:|PrivateKeyEntry|Certificate fingerprint" || true
+            echo "Permanent Sakinah release keystore decoded and verified."
+          fi
+
       - name: Build Release APK and Google Play AAB
+        env:
+          SAKINAH_KEYSTORE_PASSWORD: ${{ secrets.SAKINAH_KEYSTORE_PASSWORD }}
+          SAKINAH_KEY_ALIAS: ${{ secrets.SAKINAH_KEY_ALIAS }}
+          SAKINAH_KEY_PASSWORD: ${{ secrets.SAKINAH_KEY_PASSWORD }}
         run: |
           ./gradlew :app:assembleRelease :app:bundleRelease --stacktrace
+
+      - name: Clean Up Temporary Signing Keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/sakinah-release.p12"
 
       - name: Upload Sakinah v2 Release APK
         uses: actions/upload-artifact@v4

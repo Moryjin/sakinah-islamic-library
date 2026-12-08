@@ -27,8 +27,8 @@ class SakinahStorage(context: Context) {
     val readingSettings: Flow<ReadingSettings> = dataStore.data.map { p ->
         ReadingSettings(
             themeMode = runCatching {
-                SakinahThemeMode.valueOf(p[KEY_THEME] ?: SakinahThemeMode.LIGHT.name)
-            }.getOrDefault(SakinahThemeMode.LIGHT),
+                SakinahThemeMode.valueOf(p[KEY_THEME] ?: SakinahThemeMode.LIQUID_GLASS_DARK.name)
+            }.getOrDefault(SakinahThemeMode.LIQUID_GLASS_DARK),
             fontSizeSp = (p[KEY_FONT_SIZE] ?: 20f).coerceIn(15f, 30f),
             lineHeightMultiplier = (p[KEY_LINE_HEIGHT] ?: 1.75f).coerceIn(1.4f, 2.2f),
             mushafFlowMode = p[KEY_MUSHAF_FLOW] ?: true,
@@ -79,8 +79,8 @@ class SakinahStorage(context: Context) {
     suspend fun updateSettings(transform: (ReadingSettings) -> ReadingSettings) {
         dataStore.edit { p ->
             val current = ReadingSettings(
-                themeMode = runCatching { SakinahThemeMode.valueOf(p[KEY_THEME] ?: SakinahThemeMode.LIGHT.name) }
-                    .getOrDefault(SakinahThemeMode.LIGHT),
+                themeMode = runCatching { SakinahThemeMode.valueOf(p[KEY_THEME] ?: SakinahThemeMode.LIQUID_GLASS_DARK.name) }
+                    .getOrDefault(SakinahThemeMode.LIQUID_GLASS_DARK),
                 fontSizeSp = p[KEY_FONT_SIZE] ?: 20f,
                 lineHeightMultiplier = p[KEY_LINE_HEIGHT] ?: 1.75f,
                 mushafFlowMode = p[KEY_MUSHAF_FLOW] ?: true,

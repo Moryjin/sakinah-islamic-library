@@ -5,6 +5,8 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 enum class SakinahThemeMode {
+    LIQUID_GLASS_DARK,
+    LIQUID_GLASS_LIGHT,
     LIGHT,
     DARK,
     AMOLED,
@@ -251,7 +253,7 @@ data class DownloadProgressItem(
 
 @Serializable
 data class ReadingSettings(
-    val themeMode: SakinahThemeMode = SakinahThemeMode.LIGHT,
+    val themeMode: SakinahThemeMode = SakinahThemeMode.LIQUID_GLASS_DARK,
     val fontSizeSp: Float = 20f,
     val lineHeightMultiplier: Float = 1.75f,
     val mushafFlowMode: Boolean = true,

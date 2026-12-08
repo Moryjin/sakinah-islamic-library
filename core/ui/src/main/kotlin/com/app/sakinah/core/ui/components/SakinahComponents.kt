@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -77,11 +78,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -162,6 +166,45 @@ fun IslamicGeometricBackdrop(
     }
 }
 
+/**
+ * Ambient multi-layered Liquid Glass studio orbs (subtle 60fps static vector gradient — zero GPU drain)
+ * providing visible optical refraction depth behind translucent Liquid Glass Dark & Light cards.
+ */
+@Composable
+fun SakinahLiquidBackdrop(modifier: Modifier = Modifier) {
+    val c = SakinahTheme.colors
+    if (!c.isLiquidGlass) return
+    Canvas(modifier = modifier.fillMaxSize()) {
+        drawCircle(
+            brush = Brush.radialGradient(
+                colors = listOf(c.orbPrimary, Color.Transparent),
+                center = Offset(size.width * 0.85f, size.height * 0.10f),
+                radius = size.width * 0.72f,
+            ),
+            radius = size.width * 0.72f,
+            center = Offset(size.width * 0.85f, size.height * 0.10f),
+        )
+        drawCircle(
+            brush = Brush.radialGradient(
+                colors = listOf(c.orbGold, Color.Transparent),
+                center = Offset(size.width * 0.15f, size.height * 0.42f),
+                radius = size.width * 0.65f,
+            ),
+            radius = size.width * 0.65f,
+            center = Offset(size.width * 0.15f, size.height * 0.42f),
+        )
+        drawCircle(
+            brush = Brush.radialGradient(
+                colors = listOf(c.orbPrimary.copy(alpha = c.orbPrimary.alpha * 0.75f), Color.Transparent),
+                center = Offset(size.width * 0.75f, size.height * 0.86f),
+                radius = size.width * 0.62f,
+            ),
+            radius = size.width * 0.62f,
+            center = Offset(size.width * 0.75f, size.height * 0.86f),
+        )
+    }
+}
+
 @Composable
 fun SakinahCard(
     modifier: Modifier = Modifier,
@@ -171,13 +214,48 @@ fun SakinahCard(
     onClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val c = SakinahTheme.colors
+    val haptic = LocalHapticFeedback.current
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
+    val pressScale by animateFloatAsState(
+        targetValue = if (pressed && onClick != null) 0.978f else 1f,
+        animationSpec = spring(dampingRatio = 0.80f, stiffness = 460f),
+        label = "sakinahCardPress",
+    )
+    val strokeBorder = if (c.isLiquidGlass) {
+        BorderStroke(
+            width = 1.1.dp,
+            brush = Brush.verticalGradient(
+                colors = listOf(c.glassRimTop, borderColor, c.glassRimBottom),
+            ),
+        )
+    } else {
+        BorderStroke(1.dp, borderColor)
+    }
     Surface(
         modifier = modifier
             .fillMaxWidth()
-            .then(if (onClick != null) Modifier.clip(RoundedCornerShape(22.dp)).clickable(onClick = onClick) else Modifier),
+            .graphicsLayer {
+                scaleX = pressScale
+                scaleY = pressScale
+            }
+            .then(
+                if (onClick != null) {
+                    Modifier
+                        .clip(RoundedCornerShape(22.dp))
+                        .clickable(interactionSource = interactionSource, indication = null) {
+                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            onClick()
+                        }
+                } else {
+                    Modifier
+                },
+            ),
         shape = RoundedCornerShape(22.dp),
         color = containerColor,
-        border = BorderStroke(1.dp, borderColor),
+        border = strokeBorder,
+        shadowElevation = if (c.isLiquidGlass) 6.dp else 0.dp,
         tonalElevation = 0.dp,
     ) {
         Column(modifier = Modifier.padding(contentPadding), content = content)
@@ -483,11 +561,91 @@ enum class SakinahMainTab(
 }
 
 @Composable
+fun SakinahTabletNavigationRail(
+    currentRoute: String,
+    onSelect: (SakinahMainTab) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val c = SakinahTheme.colors
+    val haptic = LocalHapticFeedback.current
+    Surface(
+        modifier = modifier
+            .fillMaxHeight()
+            .width(86.dp),
+        color = if (c.isLiquidGlass) c.surface.copy(alpha = 0.88f) else c.surface,
+        border = if (c.isLiquidGlass) {
+            BorderStroke(1.dp, Brush.verticalGradient(listOf(c.glassRimTop, c.glassRimBottom)))
+        } else {
+            BorderStroke(1.dp, c.border)
+        },
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .navigationBarsPadding()
+                .padding(vertical = 14.dp, horizontal = 8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            SakinahMainTab.entries.forEach { tab ->
+                val selected = currentRoute == tab.route
+                val interactionSource = remember { MutableInteractionSource() }
+                val pressed by interactionSource.collectIsPressedAsState()
+                val scale by animateFloatAsState(
+                    targetValue = if (pressed) 0.93f else if (selected) 1.06f else 1f,
+                    animationSpec = spring(dampingRatio = 0.80f, stiffness = 440f),
+                    label = "railTabScale",
+                )
+                val pillBg by animateColorAsState(
+                    targetValue = if (selected) c.primary.copy(alpha = 0.18f) else Color.Transparent,
+                    animationSpec = tween(190),
+                    label = "railTabBg",
+                )
+                val fg by animateColorAsState(
+                    targetValue = if (selected) c.primary else c.muted,
+                    animationSpec = tween(190),
+                    label = "railTabFg",
+                )
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .graphicsLayer {
+                            scaleX = scale
+                            scaleY = scale
+                        }
+                        .clip(RoundedCornerShape(18.dp))
+                        .background(pillBg)
+                        .clickable(interactionSource = interactionSource, indication = null) {
+                            if (!selected) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            onSelect(tab)
+                        }
+                        .padding(vertical = 10.dp, horizontal = 4.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Icon(tab.icon, contentDescription = tab.label, tint = fg, modifier = Modifier.size(22.dp))
+                    Text(
+                        text = tab.label,
+                        style = MaterialTheme.typography.labelSmall.copy(
+                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                        ),
+                        color = fg,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
 fun SakinahFloatingBottomBar(
     currentRoute: String,
     onSelect: (SakinahMainTab) -> Unit,
 ) {
     val c = SakinahTheme.colors
+    val haptic = LocalHapticFeedback.current
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -497,9 +655,13 @@ fun SakinahFloatingBottomBar(
         Surface(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(28.dp),
-            color = c.surface.copy(alpha = 0.96f),
-            border = BorderStroke(1.dp, c.primary.copy(alpha = 0.22f)),
-            shadowElevation = 10.dp,
+            color = if (c.isLiquidGlass) c.surface.copy(alpha = 0.90f) else c.surface.copy(alpha = 0.96f),
+            border = if (c.isLiquidGlass) {
+                BorderStroke(1.2.dp, Brush.verticalGradient(listOf(c.glassRimTop, c.glassRimBottom)))
+            } else {
+                BorderStroke(1.dp, c.primary.copy(alpha = 0.22f))
+            },
+            shadowElevation = if (c.isLiquidGlass) 16.dp else 10.dp,
         ) {
             Row(
                 modifier = Modifier
@@ -550,7 +712,10 @@ fun SakinahFloatingBottomBar(
                             .clickable(
                                 interactionSource = interactionSource,
                                 indication = null,
-                            ) { onSelect(tab) }
+                            ) {
+                                if (!selected) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                onSelect(tab)
+                            }
                             .padding(vertical = 7.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(3.dp),

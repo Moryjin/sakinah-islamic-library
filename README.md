@@ -4,17 +4,18 @@
   <img src="core/ui/src/main/res/drawable/sakinah_brand_icon.png" alt="شعار سَكينة — رقّ الأندلس" width="112" height="112" />
 </p>
 
-<h1 align="center">سَكينة — المكتبة الإسلامية الرقمية (<code>Sakinah v3.0.0</code>)</h1>
+<h1 align="center">سَكينة — المكتبة الإسلامية الرقمية (<code>Sakinah v4.0.0</code>)</h1>
 
 <p align="center">
-  <strong>إصدار «محراب الأندلس v3.0» · القبة السماوية الفلكية لمسار الشمس والهلال · مسبحة الخرز الحركية 60fps · مخطط الختمة ووضع الحفظ بالتغطية · بطاقات الآيات والأحاديث الفنية (PNG) · أذكار البطاقات التفاعلية · القارئ الداخلي للشاملة مع النسخ بالسند</strong>
+  <strong>إصدار «الزجاج السائل المزدوج v4.0» · زجاج سائل مظلم ونهاري (<code>Apple Liquid Glass</code>) · صفر ذكاء اصطناعي (<code>0% AI</code>) · توقيع رسمي دائم <code>RSA-2048</code> · دعم التابليت بشريط جانبي · أنيميشن نوابض فيزيائي · القبة الفلكية · مسبحة <code>60fps</code> · قارئ داخلي لـ 48 كتاباً من الشاملة</strong>
 </p>
 
 <p align="center">
-  <a href="https://github.com/Moryjin/sakinah-islamic-library/releases/latest"><img src="https://img.shields.io/badge/Download_APK-v3.0.0-174E4F?style=for-the-badge&logo=android&logoColor=white" alt="Download APK v3.0.0" /></a>
-  <a href="https://moryjin.github.io/sakinah-islamic-library/"><img src="https://img.shields.io/badge/Website-Live_Showcase-9C661F?style=for-the-badge&logo=githubpages&logoColor=white" alt="Live Showcase" /></a>
+  <a href="https://github.com/Moryjin/sakinah-islamic-library/releases/latest"><img src="https://img.shields.io/badge/Download_APK-v4.0.0-105455?style=for-the-badge&logo=android&logoColor=white" alt="Download APK v4.0.0" /></a>
+  <a href="https://moryjin.github.io/sakinah-islamic-library/"><img src="https://img.shields.io/badge/Website-Liquid_Glass_Live-9C6418?style=for-the-badge&logo=githubpages&logoColor=white" alt="Live Showcase" /></a>
   <a href="https://github.com/Moryjin/sakinah-islamic-library/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Moryjin/sakinah-islamic-library/ci.yml?branch=main&style=for-the-badge&label=Kotlin%20CI&color=1B6652" alt="CI Status" /></a>
-  <img src="https://img.shields.io/badge/Kotlin-2.1.20-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white" alt="Kotlin 2.1.20" />
+  <img src="https://img.shields.io/badge/Zero_AI-100%25_Authentic-22C55E?style=for-the-badge" alt="Zero AI" />
+  <img src="https://img.shields.io/badge/Signing-Official_RSA--2048-E8B04A?style=for-the-badge" alt="Official Permanent Signing" />
   <img src="https://img.shields.io/badge/Sources-48_Shamela_%2B_1_BinBaz-174E4F?style=for-the-badge" alt="48 Shamela + 1 BinBaz" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-0B1114?style=for-the-badge" alt="MIT License" /></a>
 </p>
@@ -23,7 +24,7 @@
   <strong>العربية</strong> ·
   <a href="README_EN.md">English</a> ·
   <a href="https://moryjin.github.io/sakinah-islamic-library/">الموقع التفاعلي المباشر</a> ·
-  <a href="https://github.com/Moryjin/sakinah-islamic-library/releases/latest">تحميل APK &amp; Play AAB (v3.0.0)</a> ·
+  <a href="https://github.com/Moryjin/sakinah-islamic-library/releases/latest">تحميل APK &amp; Play AAB (v4.0.0 موقّع رسمياً)</a> ·
   <a href="#gallery">المعرض البصري</a> ·
   <a href="#offline-matrix">العمل دون إنترنت</a> ·
   <a href="#madhabs">الفهرس (48+1)</a> ·
@@ -45,6 +46,15 @@
 > - **إيضاح الخصوصية**: لا يحتوي تطبيق سَكينة نفسه على أي إعلانات أو تحليلات أو تتبع؛ غير أن جلب الصفحات أو النصوص أو التلاوات عبر الإنترنت يكشف للموقع المستضيف (مثل `shamela.ws`) عنوان `IP` والمسار المطلوب فقط. التفاصيل في [قسم الخصوصية أدناه](#privacy-audit).
 
 ---
+
+## الجديد في `Sakinah v4.0.0` (الزجاج السائل المزدوج · صفر AI · التوقيع الدائم)
+
+| الميزة الجديدة في `v4.0.0` | التفاصيل العملية داخل التطبيق |
+| :--- | :--- |
+| **نظام الزجاج السائل المزدوج (`Liquid Glass Dark & Light`)** | مظهر **زجاج سائل مظلم** ومظهر **زجاج سائل نهاري** مستوحيان من `Apple iOS 26` بحدود انكسار علوية لامعة (`Specular Rim`)، وهالات محيطة خلف البطاقات الشفافة، وتبديل ناعم للألوان مع الإبقاء على المظاهر الكلاسيكية الثلاثة. |
+| **أنيميشن نوابض فيزيائي + تفاعل لمسي (`Haptics`)** | استجابة لمسية فورية (`tactilePressScale`) واهتزازات خفيفة على البطاقات وشريط التنقل الزجاجي السفلي والشريط الجانبي. |
+| **دعم الشاشات الكبيرة والتابليت (`>= 600dp`)** | شريط تنقل جانبي زجاجي ثابت (`SakinahTabletNavigationRail`) + تفعيل `resizeableActivity` لاستغلال كامل عرض التابليت. |
+| **أيقونة ستوديو جديدة `v4.0.0` + توقيع رسمي دائم `RSA-2048`** | أيقونة هلال ونجمة ثمانية زجاجية زمردية-ذهبية جديدة، وشهادة إصدار دائمة (`SHA-256: 09:98:54:CA:88:D1:4E:4B:BD:14:5C:3C:C6:17:33:24:C7:CF:A4:31:CD:89:6A:DD:CA:04:18:85:08:ED:C8:2F`) + حارس `CI` يمنع أي كود أو تبعية `AI` بنسبة `100%`. |
 
 ## الجديد في `Sakinah v3.0.0` (إصدار المحراب الفلكي)
 
