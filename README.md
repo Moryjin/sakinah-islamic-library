@@ -1,7 +1,7 @@
 <div dir="rtl" align="right">
 
 <p align="center">
-  <img src="core/ui/src/main/res/drawable/sakinah_brand_icon.png" alt="شعار سَكينة — رقّ الأندلس" width="112" height="112" />
+  <img src="website/assets/icon.png" alt="شعار سَكينة v4.0.0 — الزجاج السائل المزدوج" width="112" height="112" />
 </p>
 
 <h1 align="center">سَكينة — المكتبة الإسلامية الرقمية (<code>Sakinah v4.0.0</code>)</h1>
@@ -32,7 +32,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/sakinah-v2-hero-banner.png" alt="سَكينة الإصدار v2.2.0 — رقّ الأندلس وسكون المحراب" width="100%" />
+  <img src="docs/images/sakinah-v4-showcase.png" alt="سَكينة الإصدار v4.0.0 — لقطات حقيقية لوضعي الزجاج السائل المظلم والنهاري والتابلت" width="100%" />
 </p>
 
 <p align="center">
