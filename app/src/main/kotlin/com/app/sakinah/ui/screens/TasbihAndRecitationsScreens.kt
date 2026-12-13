@@ -65,6 +65,7 @@ import com.app.sakinah.core.ui.components.SakinahRollingNumber
 import com.app.sakinah.core.ui.components.SakinahStatusChip
 import com.app.sakinah.core.ui.components.SakinahTopBar
 import com.app.sakinah.core.ui.components.openTrustedExternalUrl
+import com.app.sakinah.core.ui.theme.LocalSakinahBottomInset
 import com.app.sakinah.core.ui.theme.SakinahTheme
 
 @Composable
@@ -98,9 +99,10 @@ fun TasbihScreen(
             },
         )
 
+        val bottomInset = LocalSakinahBottomInset.current
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(16.dp),
+            contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = bottomInset),
             verticalArrangement = Arrangement.spacedBy(14.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
@@ -115,7 +117,7 @@ fun TasbihScreen(
                         Surface(
                             shape = RoundedCornerShape(50),
                             color = if (active) c.primary else c.surface,
-                            border = BorderStroke(1.dp, if (active) c.primary else c.border),
+                            border = BorderStroke(1.dp, if (active) c.primary else c.borderInteractive),
                             modifier = Modifier
                                 .clip(RoundedCornerShape(50))
                                 .clickable {
@@ -271,8 +273,6 @@ fun TasbihScreen(
                     }
                 }
             }
-
-            item { Spacer(modifier = Modifier.height(84.dp)) }
         }
     }
 }
@@ -314,9 +314,10 @@ fun RecitationsHubScreen(
             onBack = onBack,
         )
 
+        val bottomInset = LocalSakinahBottomInset.current
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(16.dp),
+            contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = bottomInset),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             // Reciter Picker Card
@@ -342,7 +343,7 @@ fun RecitationsHubScreen(
                             Surface(
                                 shape = RoundedCornerShape(14.dp),
                                 color = if (active) c.primary else c.surface,
-                                border = BorderStroke(1.dp, if (active) c.primary else c.border),
+                                border = BorderStroke(1.dp, if (active) c.primary else c.borderInteractive),
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(14.dp))
                                     .clickable { vm.setPreferredReciter(reciter) },
@@ -457,8 +458,6 @@ fun RecitationsHubScreen(
                     }
                 }
             }
-
-            item { Spacer(modifier = Modifier.height(92.dp)) }
         }
     }
 }

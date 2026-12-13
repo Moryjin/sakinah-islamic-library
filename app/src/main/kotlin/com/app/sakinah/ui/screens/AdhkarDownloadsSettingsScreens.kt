@@ -82,6 +82,7 @@ import com.app.sakinah.core.ui.components.SakinahSearchField
 import com.app.sakinah.core.ui.components.SakinahStatusChip
 import com.app.sakinah.core.ui.components.SakinahTopBar
 import com.app.sakinah.core.ui.components.openTrustedExternalUrl
+import com.app.sakinah.core.ui.theme.LocalSakinahBottomInset
 import com.app.sakinah.core.ui.theme.SakinahTheme
 
 @Composable
@@ -162,14 +163,14 @@ fun AdhkarScreen(
                         ) {
                             OutlinedButton(
                                 onClick = { deckMode = true },
-                                border = BorderStroke(1.dp, if (deckMode) c.primary else c.border),
+                                border = BorderStroke(1.dp, if (deckMode) c.primary else c.borderInteractive),
                                 modifier = Modifier.weight(1f),
                             ) {
                                 Text("وضع البطاقة الهادئة", color = if (deckMode) c.primary else c.muted)
                             }
                             OutlinedButton(
                                 onClick = { deckMode = false },
-                                border = BorderStroke(1.dp, if (!deckMode) c.primary else c.border),
+                                border = BorderStroke(1.dp, if (!deckMode) c.primary else c.borderInteractive),
                                 modifier = Modifier.weight(1f),
                             ) {
                                 Text("قائمة الأذكار (${catDhikrs.size})", color = if (!deckMode) c.primary else c.muted)
@@ -184,9 +185,10 @@ fun AdhkarScreen(
                             val remaining = (targetCount - doneCount).coerceAtLeast(0)
                             val progress = (doneCount.toFloat() / targetCount.toFloat()).coerceIn(0f, 1f)
 
+                            val bottomInset = LocalSakinahBottomInset.current
                             LazyColumn(
                                 modifier = Modifier.fillMaxSize(),
-                                contentPadding = PaddingValues(16.dp),
+                                contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = bottomInset),
                                 verticalArrangement = Arrangement.spacedBy(12.dp),
                             ) {
                                 item {
@@ -260,7 +262,7 @@ fun AdhkarScreen(
                                         OutlinedButton(
                                             onClick = { if (safeIdx > 0) deckIndex = safeIdx - 1 },
                                             enabled = safeIdx > 0,
-                                            border = BorderStroke(1.dp, c.border),
+                                            border = BorderStroke(1.dp, c.borderInteractive),
                                             modifier = Modifier.weight(1f),
                                         ) {
                                             Text("الذكر السابق", color = c.foreground)
@@ -275,12 +277,12 @@ fun AdhkarScreen(
                                         }
                                     }
                                 }
-                                item { Spacer(modifier = Modifier.height(84.dp)) }
                             }
                         } else {
+                            val bottomInset = LocalSakinahBottomInset.current
                             LazyColumn(
                                 modifier = Modifier.fillMaxSize(),
-                                contentPadding = PaddingValues(16.dp),
+                                contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = bottomInset),
                                 verticalArrangement = Arrangement.spacedBy(10.dp),
                             ) {
                                 items(catDhikrs, key = { it.id }) { d ->
@@ -300,23 +302,26 @@ fun AdhkarScreen(
                                         ) {
                                             SakinahStatusChip(label = "المطلوب: ${d.repeat} · عدّك: $count")
                                             if (count > 0) {
-                                                OutlinedButton(onClick = { tapCounts[d.id] = 0 }) {
+                                                OutlinedButton(
+                                                    onClick = { tapCounts[d.id] = 0 },
+                                                    border = BorderStroke(1.dp, c.borderInteractive),
+                                                ) {
                                                     Text("تصفير", color = c.primary)
                                                 }
                                             }
                                         }
                                     }
                                 }
-                                item { Spacer(modifier = Modifier.height(84.dp)) }
                             }
                         }
                     }
                 }
             }
         } else if (tabIndex == 0) {
+            val bottomInset = LocalSakinahBottomInset.current
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(16.dp),
+                contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = bottomInset),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 items(localAdhkar, key = { it.id }) { item ->
@@ -326,7 +331,6 @@ fun AdhkarScreen(
                         onClick = { onOpenItem(item.id) },
                     )
                 }
-                item { Spacer(modifier = Modifier.height(84.dp)) }
             }
         } else {
             when {
@@ -336,21 +340,23 @@ fun AdhkarScreen(
                 errorOnline != null -> Box(modifier = Modifier.padding(16.dp)) {
                     SakinahEmptyState(title = "تعذر تحميل حصن المسلم", subtitle = errorOnline.orEmpty())
                 }
-                else -> LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    items(categories, key = { it.id }) { cat ->
-                        SakinahCard(
-                            contentPadding = PaddingValues(14.dp),
-                            onClick = { selectedCatId = cat.id },
-                        ) {
-                            Text(cat.title, style = MaterialTheme.typography.titleMedium, color = c.foreground)
-                            Text("المصدر: حصن المسلم (hisnmuslim.com)", style = MaterialTheme.typography.labelSmall, color = c.muted)
+                else -> {
+                    val bottomInset = LocalSakinahBottomInset.current
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = bottomInset),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        items(categories, key = { it.id }) { cat ->
+                            SakinahCard(
+                                contentPadding = PaddingValues(14.dp),
+                                onClick = { selectedCatId = cat.id },
+                            ) {
+                                Text(cat.title, style = MaterialTheme.typography.titleMedium, color = c.foreground)
+                                Text("المصدر: حصن المسلم (hisnmuslim.com)", style = MaterialTheme.typography.labelSmall, color = c.muted)
+                            }
                         }
                     }
-                    item { Spacer(modifier = Modifier.height(84.dp)) }
                 }
             }
         }
@@ -376,9 +382,10 @@ fun MoreHubScreen(
 
     Column(modifier = Modifier.fillMaxSize()) {
         SakinahTopBar(title = "المزيد والإعدادات", subtitle = "مكتبتك الإسلامية الموثّقة وقارئ هادئ")
+        val bottomInset = LocalSakinahBottomInset.current
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(16.dp),
+            contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = bottomInset),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             item {
@@ -422,7 +429,6 @@ fun MoreHubScreen(
                     )
                 }
             }
-            item { Spacer(modifier = Modifier.height(84.dp)) }
         }
     }
 }
@@ -463,9 +469,10 @@ fun SearchScreen(
         Box(modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
             SakinahSearchField(value = query, onValueChange = { query = it }, placeholder = "ابحث عن حديث، آية، دعاء، كتاب، أو مصدر...")
         }
+        val bottomInset = LocalSakinahBottomInset.current
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(16.dp),
+            contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = bottomInset),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             if (results.isEmpty()) {
@@ -484,7 +491,6 @@ fun SearchScreen(
                     )
                 }
             }
-            item { Spacer(modifier = Modifier.height(84.dp)) }
         }
     }
 }
@@ -505,9 +511,10 @@ fun DownloadsScreen(
             subtitle = "المساحة المستخدمة محلياً: ${formatByteSize(totalBytes)}",
             onBack = onBack,
         )
+        val bottomInset = LocalSakinahBottomInset.current
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(16.dp),
+            contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = bottomInset),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item {
@@ -589,7 +596,6 @@ fun DownloadsScreen(
                     }
                 }
             }
-            item { Spacer(modifier = Modifier.height(84.dp)) }
         }
     }
 }
@@ -605,9 +611,10 @@ fun SavedScreen(
 
     Column(modifier = Modifier.fillMaxSize()) {
         SakinahTopBar(title = "المحفوظات والمفضلة", subtitle = "${bookmarks.size} عنصر محفوظ", onBack = onBack)
+        val bottomInset = LocalSakinahBottomInset.current
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(16.dp),
+            contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = bottomInset),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             if (bookmarks.isEmpty()) {
@@ -629,7 +636,6 @@ fun SavedScreen(
                     }
                 }
             }
-            item { Spacer(modifier = Modifier.height(84.dp)) }
         }
     }
 }
@@ -651,9 +657,10 @@ fun ReadingSettingsScreen(
 
     Column(modifier = Modifier.fillMaxSize()) {
         SakinahTopBar(title = "إعدادات القراءة والتذكيرات", onBack = onBack)
+        val bottomInset = LocalSakinahBottomInset.current
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(16.dp),
+            contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = bottomInset),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             // Theme Mode Switcher (Liquid Glass Dark & Light + Classic Modes)
@@ -679,7 +686,7 @@ fun ReadingSettingsScreen(
                             } else {
                                 OutlinedButton(
                                     onClick = { vm.setThemeMode(mode) },
-                                    border = BorderStroke(1.dp, c.border),
+                                    border = BorderStroke(1.dp, c.borderInteractive),
                                     modifier = Modifier.weight(1f),
                                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp),
                                 ) {
@@ -710,7 +717,7 @@ fun ReadingSettingsScreen(
                             } else {
                                 OutlinedButton(
                                     onClick = { vm.setThemeMode(mode) },
-                                    border = BorderStroke(1.dp, c.border),
+                                    border = BorderStroke(1.dp, c.borderInteractive),
                                     modifier = Modifier.weight(1f),
                                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp),
                                 ) {
@@ -859,7 +866,6 @@ fun ReadingSettingsScreen(
                     }
                 }
             }
-            item { Spacer(modifier = Modifier.height(84.dp)) }
         }
     }
 }
@@ -897,9 +903,10 @@ fun MethodologyAndSourcesScreen(
 
     Column(modifier = Modifier.fillMaxSize()) {
         SakinahTopBar(title = "منهج التوثيق والمصادر", subtitle = "قاعدة «لا سند، لا نص»", onBack = onBack)
+        val bottomInset = LocalSakinahBottomInset.current
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(16.dp),
+            contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = bottomInset),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             item {
@@ -932,7 +939,6 @@ fun MethodologyAndSourcesScreen(
                     Text(src.url, style = MaterialTheme.typography.labelSmall, color = c.primary)
                 }
             }
-            item { Spacer(modifier = Modifier.height(84.dp)) }
         }
     }
 }

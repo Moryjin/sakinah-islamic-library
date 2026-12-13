@@ -88,15 +88,18 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.app.sakinah.core.model.BookMeta
 import com.app.sakinah.core.model.HadithMeta
 import com.app.sakinah.core.model.QiraatMeta
 import com.app.sakinah.core.model.ReminderMeta
+import com.app.sakinah.core.model.SakinahThemeMode
 import com.app.sakinah.core.model.SourceMeta
 import com.app.sakinah.core.model.TafsirMeta
 import com.app.sakinah.core.model.formatDurationMs
 import com.app.sakinah.core.security.SakinahSecurityPolicy
+import com.app.sakinah.core.ui.theme.SakinahAppTheme
 import com.app.sakinah.core.ui.theme.SakinahTheme
 import kotlin.math.PI
 import kotlin.math.cos
@@ -280,7 +283,7 @@ fun SakinahTopBar(
             Surface(
                 shape = CircleShape,
                 color = c.surface,
-                border = BorderStroke(1.dp, c.border),
+                border = BorderStroke(1.dp, c.borderInteractive),
                 modifier = Modifier.size(44.dp),
             ) {
                 IconButton(onClick = onBack) {
@@ -363,7 +366,7 @@ fun SakinahSearchField(
         },
         colors = OutlinedTextFieldDefaults.colors(
             focusedBorderColor = c.primary,
-            unfocusedBorderColor = c.border,
+            unfocusedBorderColor = c.borderInteractive,
             focusedContainerColor = c.surface,
             unfocusedContainerColor = c.surface,
             focusedTextColor = c.foreground,
@@ -1009,7 +1012,7 @@ fun SakinahAudioPlayerSheet(
                         val active = (mins == null && sleepRemainingSec == null)
                         OutlinedButton(
                             onClick = { onSelectSleepMinutes(mins) },
-                            border = BorderStroke(1.dp, if (active) c.primary else c.border),
+                            border = BorderStroke(1.dp, if (active) c.primary else c.borderInteractive),
                             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                             modifier = Modifier.weight(1f),
                         ) {
@@ -1030,4 +1033,66 @@ fun SakinahAudioPlayerSheet(
             Spacer(modifier = Modifier.height(6.dp))
         }
     }
+}
+
+@Composable
+private fun SakinahPhase0ComponentPreviewContent(themeMode: SakinahThemeMode) {
+    SakinahAppTheme(themeMode = themeMode) {
+        val c = SakinahTheme.colors
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(c.background)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            SakinahSearchField(
+                value = "إِنَّمَا الأَعْمَالُ بِالنِّيَّاتِ",
+                onValueChange = {},
+                placeholder = "ابحث في السور والأحاديث والكتب الموثّقة...",
+            )
+            SakinahStatusChip(
+                label = "توثيق المصدر · صحيح البخاري",
+                containerColor = c.goldSoft,
+                contentColor = c.gold,
+            )
+            CitationProofCard(
+                source = SourceMeta(
+                    label = "صحيح البخاري — كتاب بدء الوحي",
+                    reference = "باب كَيْفَ كَانَ بَدْءُ الْوَحْيِ إِلَى رَسُولِ اللَّهِ ﷺ · حديث ١",
+                    url = "https://sunnah.com/bukhari:1",
+                    site = "نصوص الأسانيد (Sunnah.com)",
+                    note = "بطاقة التوثيق تثبت نسبة النص إلى مصدره الرقمي المعتمد.",
+                ),
+            )
+            SakinahFloatingBottomBar(
+                currentRoute = SakinahMainTab.QURAN.route,
+                onSelect = {},
+            )
+        }
+    }
+}
+
+@Preview(name = "رقّ — نهاري", showBackground = true, locale = "ar")
+@Composable
+private fun PreviewSakinahCoreLight() {
+    SakinahPhase0ComponentPreviewContent(SakinahThemeMode.LIGHT)
+}
+
+@Preview(name = "محراب — داكن", showBackground = true, locale = "ar")
+@Composable
+private fun PreviewSakinahCoreDark() {
+    SakinahPhase0ComponentPreviewContent(SakinahThemeMode.DARK)
+}
+
+@Preview(name = "AMOLED", showBackground = true, locale = "ar")
+@Composable
+private fun PreviewSakinahCoreAmoled() {
+    SakinahPhase0ComponentPreviewContent(SakinahThemeMode.AMOLED)
+}
+
+@Preview(name = "رقّ — خط 200%", showBackground = true, locale = "ar", fontScale = 2.0f)
+@Composable
+private fun PreviewSakinahCoreLargeFont() {
+    SakinahPhase0ComponentPreviewContent(SakinahThemeMode.LIGHT)
 }

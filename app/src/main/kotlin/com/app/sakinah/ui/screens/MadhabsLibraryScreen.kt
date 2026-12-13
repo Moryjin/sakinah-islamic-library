@@ -55,6 +55,7 @@ import com.app.sakinah.core.ui.components.SakinahSearchField
 import com.app.sakinah.core.ui.components.SakinahStatusChip
 import com.app.sakinah.core.ui.components.SakinahTopBar
 import com.app.sakinah.core.ui.components.openTrustedExternalUrl
+import com.app.sakinah.core.ui.theme.LocalSakinahBottomInset
 import com.app.sakinah.core.ui.theme.SakinahTheme
 import com.app.sakinah.core.ui.theme.parseSectionColor
 
@@ -112,7 +113,7 @@ fun MadhabsLibraryScreen(
                 Surface(
                     shape = RoundedCornerShape(50),
                     color = if (allActive) c.primary else c.surface,
-                    border = BorderStroke(1.dp, if (allActive) c.primary else c.border),
+                    border = BorderStroke(1.dp, if (allActive) c.primary else c.borderInteractive),
                     modifier = Modifier
                         .clip(RoundedCornerShape(50))
                         .clickable { selectedSchool = null },
@@ -131,7 +132,7 @@ fun MadhabsLibraryScreen(
                 Surface(
                     shape = RoundedCornerShape(50),
                     color = if (active) c.primary else c.surface,
-                    border = BorderStroke(1.dp, if (active) c.primary else c.border),
+                    border = BorderStroke(1.dp, if (active) c.primary else c.borderInteractive),
                     modifier = Modifier
                         .clip(RoundedCornerShape(50))
                         .clickable { selectedSchool = school },
@@ -146,9 +147,10 @@ fun MadhabsLibraryScreen(
             }
         }
 
+        val bottomInset = LocalSakinahBottomInset.current
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(16.dp),
+            contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = bottomInset),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             // Selected School Profile Banner
@@ -224,8 +226,6 @@ fun MadhabsLibraryScreen(
                     )
                 }
             }
-
-            item { Spacer(modifier = Modifier.height(104.dp)) }
         }
     }
 }
@@ -296,7 +296,7 @@ private fun MadhabBookCard(
             if (canReadInApp) {
                 OutlinedButton(
                     onClick = onOpenExternal,
-                    border = BorderStroke(1.dp, c.border),
+                    border = BorderStroke(1.dp, c.borderInteractive),
                     shape = RoundedCornerShape(14.dp),
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
                 ) {

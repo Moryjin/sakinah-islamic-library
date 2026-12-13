@@ -24,8 +24,12 @@ import com.app.sakinah.core.model.RecitationMeta
 import com.app.sakinah.core.model.SakinahLibraryBundle
 import com.app.sakinah.core.model.SakinahThemeMode
 import com.app.sakinah.reminders.SakinahReminderWorker
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
@@ -43,11 +47,22 @@ class SakinahViewModel(application: Application) : AndroidViewModel(application)
 
     val bundle: SakinahLibraryBundle = SakinahLibraryLoader.loadFromAssets(appContext)
 
-    val settings: StateFlow<ReadingSettings> = storage.readingSettings.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5_000),
-        initialValue = ReadingSettings(),
-    )
+    private val _isSettingsHydrated = MutableStateFlow(false)
+    val isSettingsHydrated: StateFlow<Boolean> = _isSettingsHydrated.asStateFlow()
+
+    val settings: StateFlow<ReadingSettings> = storage.readingSettings
+        .onEach { loaded ->
+            SakinahLaunchThemeCache.writeThemeMode(appContext, loaded.themeMode)
+            _isSettingsHydrated.value = true
+        }
+        .catch {
+            _isSettingsHydrated.value = true
+        }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.Eagerly,
+            initialValue = ReadingSettings(themeMode = SakinahLaunchThemeCache.readThemeMode(appContext)),
+        )
 
     val bookmarks: StateFlow<List<BookmarkItem>> = storage.bookmarks.stateIn(
         scope = viewModelScope,
@@ -81,6 +96,7 @@ class SakinahViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun setThemeMode(mode: SakinahThemeMode) {
+        SakinahLaunchThemeCache.writeThemeMode(appContext, mode)
         viewModelScope.launch { storage.updateSettings { it.copy(themeMode = mode) } }
     }
 

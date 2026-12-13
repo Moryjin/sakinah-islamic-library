@@ -44,6 +44,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -78,6 +79,7 @@ import com.app.sakinah.core.ui.components.SakinahSearchField
 import com.app.sakinah.core.ui.components.SakinahStatusChip
 import com.app.sakinah.core.ui.components.SakinahTopBar
 import com.app.sakinah.core.ui.components.openTrustedExternalUrl
+import com.app.sakinah.core.ui.theme.LocalSakinahBottomInset
 import com.app.sakinah.core.ui.theme.SakinahTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -336,11 +338,12 @@ fun ShamelaReaderScreen(
                     }
                 }
 
-                // Bottom Page Navigation Bar
+                // Bottom Page Navigation Bar (clears system nav bar & optional Audio Mini-Bar)
+                val bottomBarClearance = (LocalSakinahBottomInset.current - 16.dp).coerceAtLeast(0.dp)
                 Surface(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .navigationBarsPadding(),
+                        .padding(bottom = bottomBarClearance),
                     color = c.surface,
                     border = BorderStroke(1.dp, c.border),
                     shadowElevation = 6.dp,
@@ -355,7 +358,7 @@ fun ShamelaReaderScreen(
                         OutlinedButton(
                             onClick = { if (currentPage > 1) currentPage -= 1 },
                             enabled = currentPage > 1,
-                            border = BorderStroke(1.dp, c.border),
+                            border = BorderStroke(1.dp, c.borderInteractive),
                             modifier = Modifier.weight(1f),
                         ) {
                             Text("السابقة", color = if (currentPage > 1) c.foreground else c.muted)
@@ -468,6 +471,14 @@ fun ShamelaReaderScreen(
                     label = { Text("رقم الصفحة (١ - $totalPages)") },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = c.primary,
+                        unfocusedBorderColor = c.borderInteractive,
+                        focusedLabelColor = c.primary,
+                        unfocusedLabelColor = c.muted,
+                        focusedTextColor = c.foreground,
+                        unfocusedTextColor = c.foreground,
+                    ),
                 )
             },
             confirmButton = {

@@ -9,6 +9,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
@@ -17,7 +18,9 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.app.sakinah.core.model.SakinahThemeMode
 import com.app.sakinah.core.ui.R
@@ -47,6 +50,8 @@ data class SakinahExtendedColors(
     val foreground: Color,
     val muted: Color,
     val border: Color,
+    val borderInteractive: Color = border,
+    val goldDecorative: Color = Color(0xFFC3944B),
     val success: Color,
     val warning: Color,
     val error: Color,
@@ -74,6 +79,8 @@ private val LiquidGlassDarkExtended = SakinahExtendedColors(
     foreground = Color(0xFFF6F9F8),
     muted = Color(0xFFB5C7C4),
     border = Color(0x4777E8D0),
+    borderInteractive = Color(0xFF5E8790),
+    goldDecorative = Color(0xFFC3944B),
     success = Color(0xFF7BE8C4),
     warning = Color(0xFFEAC278),
     error = Color(0xFFFF9E9E),
@@ -96,13 +103,15 @@ private val LiquidGlassLightExtended = SakinahExtendedColors(
     surfaceTint = Color(0xC8DDF0EC),
     primary = Color(0xFF105455),
     onPrimary = Color(0xFFFFFFFF),
-    gold = Color(0xFF9C6418),
+    gold = Color(0xFF8A5A14),
     goldSoft = Color(0xCCF6E8CD),
     foreground = Color(0xFF101C1B),
     muted = Color(0xFF475B58),
     border = Color(0x70FFFFFF),
+    borderInteractive = Color(0xFF728480),
+    goldDecorative = Color(0xFFC3944B),
     success = Color(0xFF156B54),
-    warning = Color(0xFF9C6418),
+    warning = Color(0xFF8A5A14),
     error = Color(0xFFB53434),
     isDark = false,
     isLiquidGlass = true,
@@ -122,13 +131,15 @@ private val LightExtended = SakinahExtendedColors(
     surfaceTint = Color(0xFFE3F0EE),
     primary = Color(0xFF174E4F),
     onPrimary = Color(0xFFFCF9F2),
-    gold = Color(0xFF9C661F),
+    gold = Color(0xFF8A5A14),
     goldSoft = Color(0xFFF4E8D1),
     foreground = Color(0xFF171F1E),
     muted = Color(0xFF515E5B),
     border = Color(0xFFDDD2BE),
+    borderInteractive = Color(0xFF847967),
+    goldDecorative = Color(0xFFC3944B),
     success = Color(0xFF1B6652),
-    warning = Color(0xFF9C661F),
+    warning = Color(0xFF8A5A14),
     error = Color(0xFFB33636),
     isDark = false,
 )
@@ -148,6 +159,8 @@ private val DarkExtended = SakinahExtendedColors(
     foreground = Color(0xFFF5F2EA),
     muted = Color(0xFFB8C5C2),
     border = Color(0xFF263B42),
+    borderInteractive = Color(0xFF5D7B85),
+    goldDecorative = Color(0xFFC3944B),
     success = Color(0xFF7BE3BF),
     warning = Color(0xFFE7BD72),
     error = Color(0xFFFF9E9E),
@@ -163,9 +176,23 @@ private val AmoledExtended = DarkExtended.copy(
     surfaceElevated = Color(0xFF152026),
     surfaceTint = Color(0xFF12292C),
     border = Color(0xFF22363C),
+    borderInteractive = Color(0xFF5B7983),
 )
 
+fun sakinahColorsFor(themeMode: SakinahThemeMode): SakinahExtendedColors = when (themeMode) {
+    SakinahThemeMode.LIQUID_GLASS_DARK -> LiquidGlassDarkExtended
+    SakinahThemeMode.LIQUID_GLASS_LIGHT -> LiquidGlassLightExtended
+    SakinahThemeMode.LIGHT -> LightExtended
+    SakinahThemeMode.DARK -> DarkExtended
+    SakinahThemeMode.AMOLED -> AmoledExtended
+}
+
 val LocalSakinahColors = staticCompositionLocalOf { LiquidGlassDarkExtended }
+
+/**
+ * Dynamic bottom content clearance (floating bottom bar + optional audio mini-bar + system navigation bar + breathing room).
+ */
+val LocalSakinahBottomInset = compositionLocalOf<Dp> { 16.dp }
 
 object SakinahTheme {
     val colors: SakinahExtendedColors
@@ -252,13 +279,7 @@ fun SakinahAppTheme(
     themeMode: SakinahThemeMode = SakinahThemeMode.LIQUID_GLASS_DARK,
     content: @Composable () -> Unit,
 ) {
-    val target = when (themeMode) {
-        SakinahThemeMode.LIQUID_GLASS_DARK -> LiquidGlassDarkExtended
-        SakinahThemeMode.LIQUID_GLASS_LIGHT -> LiquidGlassLightExtended
-        SakinahThemeMode.LIGHT -> LightExtended
-        SakinahThemeMode.DARK -> DarkExtended
-        SakinahThemeMode.AMOLED -> AmoledExtended
-    }
+    val target = sakinahColorsFor(themeMode)
 
     val animBg by animateColorAsState(target.background, tween(260), label = "skBg")
     val animSurface by animateColorAsState(target.surface, tween(260), label = "skSurf")
@@ -283,7 +304,8 @@ fun SakinahAppTheme(
             onSurface = extended.foreground,
             surfaceVariant = extended.surfaceElevated,
             onSurfaceVariant = extended.muted,
-            outline = extended.border,
+            outline = extended.borderInteractive,
+            outlineVariant = extended.border,
             error = extended.error,
         )
     } else {
@@ -298,7 +320,8 @@ fun SakinahAppTheme(
             onSurface = extended.foreground,
             surfaceVariant = extended.surfaceElevated,
             onSurfaceVariant = extended.muted,
-            outline = extended.border,
+            outline = extended.borderInteractive,
+            outlineVariant = extended.border,
             error = extended.error,
         )
     }

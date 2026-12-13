@@ -126,4 +126,19 @@ class SakinahAppUnitTest {
         assertEquals("05:10", formatDurationMs(310_000L))
         assertEquals("1:02:03", formatDurationMs(3_723_000L))
     }
+
+    @Test
+    fun `launch theme cache maps every theme mode to exact dark polarity and background color`() {
+        assertTrue(SakinahLaunchThemeCache.isDarkTheme(com.app.sakinah.core.model.SakinahThemeMode.LIQUID_GLASS_DARK))
+        assertTrue(SakinahLaunchThemeCache.isDarkTheme(com.app.sakinah.core.model.SakinahThemeMode.DARK))
+        assertTrue(SakinahLaunchThemeCache.isDarkTheme(com.app.sakinah.core.model.SakinahThemeMode.AMOLED))
+        assertFalse(SakinahLaunchThemeCache.isDarkTheme(com.app.sakinah.core.model.SakinahThemeMode.LIGHT))
+        assertFalse(SakinahLaunchThemeCache.isDarkTheme(com.app.sakinah.core.model.SakinahThemeMode.LIQUID_GLASS_LIGHT))
+
+        assertEquals(0xFF070F12.toInt(), SakinahLaunchThemeCache.windowBackgroundArgb(com.app.sakinah.core.model.SakinahThemeMode.LIQUID_GLASS_DARK))
+        assertEquals(0xFFF5EFE4.toInt(), SakinahLaunchThemeCache.windowBackgroundArgb(com.app.sakinah.core.model.SakinahThemeMode.LIGHT))
+        assertEquals(0xFF0B1114.toInt(), SakinahLaunchThemeCache.windowBackgroundArgb(com.app.sakinah.core.model.SakinahThemeMode.DARK))
+        assertEquals(0xFF050708.toInt(), SakinahLaunchThemeCache.windowBackgroundArgb(com.app.sakinah.core.model.SakinahThemeMode.AMOLED))
+        assertEquals(0xFFECF2F0.toInt(), SakinahLaunchThemeCache.windowBackgroundArgb(com.app.sakinah.core.model.SakinahThemeMode.LIQUID_GLASS_LIGHT))
+    }
 }

@@ -89,6 +89,7 @@ import com.app.sakinah.core.ui.components.SakinahSearchField
 import com.app.sakinah.core.ui.components.SakinahStatusChip
 import com.app.sakinah.core.ui.components.SakinahTopBar
 import com.app.sakinah.core.ui.components.openTrustedExternalUrl
+import com.app.sakinah.core.ui.theme.LocalSakinahBottomInset
 import com.app.sakinah.core.ui.theme.SakinahTheme
 
 @Composable
@@ -165,7 +166,7 @@ fun QuranIndexScreen(
                 Surface(
                     shape = RoundedCornerShape(50),
                     color = if (active) c.primary else c.surface,
-                    border = BorderStroke(1.dp, if (active) c.primary else c.border),
+                    border = BorderStroke(1.dp, if (active) c.primary else c.borderInteractive),
                     modifier = Modifier
                         .clip(RoundedCornerShape(50))
                         .clickable { revFilter = key },
@@ -192,12 +193,14 @@ fun QuranIndexScreen(
                     onAction = { reloadNonce++ },
                 )
             }
-            else -> LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                // Smart Khatmah Planner Card
+            else -> {
+                val bottomInset = LocalSakinahBottomInset.current
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = bottomInset),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    // Smart Khatmah Planner Card
                 if (query.isBlank() && revFilter == "ALL") {
                     item(key = "khatmah_planner") {
                         val khatmah = remember(settings.khatmahCurrentPage, settings.khatmahTargetDays) {
@@ -252,7 +255,7 @@ fun QuranIndexScreen(
                                         Surface(
                                             shape = RoundedCornerShape(50),
                                             color = if (active) c.primary else c.surface,
-                                            border = BorderStroke(1.dp, if (active) c.primary else c.border),
+                                            border = BorderStroke(1.dp, if (active) c.primary else c.borderInteractive),
                                             modifier = Modifier
                                                 .clip(RoundedCornerShape(50))
                                                 .clickable { vm.setKhatmahPlan(days, khatmah.currentPage) },
@@ -320,7 +323,7 @@ fun QuranIndexScreen(
                         }
                     }
                 }
-                item { Spacer(modifier = Modifier.height(104.dp)) }
+            }
             }
         }
     }
@@ -421,9 +424,10 @@ fun QuranSurahScreen(
             }
             else -> {
                 val loaded = surah ?: return
+                val bottomInset = LocalSakinahBottomInset.current
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(16.dp),
+                    contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = bottomInset),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     // Direct Background Audio & Reading Mode Card
@@ -477,7 +481,7 @@ fun QuranSurahScreen(
                                     Surface(
                                         shape = RoundedCornerShape(50),
                                         color = if (active) c.goldSoft else c.surface,
-                                        border = BorderStroke(1.dp, if (active) c.gold else c.border),
+                                        border = BorderStroke(1.dp, if (active) c.gold else c.borderInteractive),
                                         modifier = Modifier.clip(RoundedCornerShape(50)).clickable { vm.setPreferredReciter(r) },
                                     ) {
                                         Text(
@@ -507,7 +511,7 @@ fun QuranSurahScreen(
                                         if (isAudioOffline) vm.deleteDownload(surahAudioKey)
                                         else vm.downloadSurahRecitation(loaded.number, loaded.name, selectedReciter)
                                     },
-                                    border = BorderStroke(1.dp, c.border),
+                                    border = BorderStroke(1.dp, c.borderInteractive),
                                     shape = RoundedCornerShape(14.dp),
                                 ) {
                                     Icon(
@@ -664,7 +668,7 @@ fun QuranSurahScreen(
                             if (loaded.number > 1) {
                                 OutlinedButton(
                                     onClick = { onOpenSurah(loaded.number - 1) },
-                                    border = BorderStroke(1.dp, c.border),
+                                    border = BorderStroke(1.dp, c.borderInteractive),
                                     modifier = Modifier.weight(1f),
                                 ) {
                                     Text("السورة السابقة (${loaded.number - 1})", color = c.foreground)
@@ -705,8 +709,6 @@ fun QuranSurahScreen(
                             Text("فتح التفسير المعتمد (ابن كثير والطبري والسعدي)", color = c.primary)
                         }
                     }
-
-                    item { Spacer(modifier = Modifier.height(104.dp)) }
                 }
             }
         }
@@ -831,35 +833,37 @@ fun HadithHubScreen(
                     onAction = { reloadNonce++ },
                 )
             }
-            else -> LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                items(filtered, key = { it.id }) { book ->
-                    SakinahCard(
-                        contentPadding = PaddingValues(14.dp),
-                        onClick = { onOpenBook(collection, book.id) },
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            else -> {
+                val bottomInset = LocalSakinahBottomInset.current
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = bottomInset),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    items(filtered, key = { it.id }) { book ->
+                        SakinahCard(
+                            contentPadding = PaddingValues(14.dp),
+                            onClick = { onOpenBook(collection, book.id) },
                         ) {
-                            Surface(shape = CircleShape, color = c.surfaceTint, modifier = Modifier.size(38.dp)) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    Text("${book.id}", style = MaterialTheme.typography.titleSmall, color = c.primary)
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            ) {
+                                Surface(shape = CircleShape, color = c.surfaceTint, modifier = Modifier.size(38.dp)) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Text("${book.id}", style = MaterialTheme.typography.titleSmall, color = c.primary)
+                                    }
                                 }
+                                Text(
+                                    text = book.title,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = c.foreground,
+                                    modifier = Modifier.weight(1f),
+                                )
                             }
-                            Text(
-                                text = book.title,
-                                style = MaterialTheme.typography.titleMedium,
-                                color = c.foreground,
-                                modifier = Modifier.weight(1f),
-                            )
                         }
                     }
                 }
-                item { Spacer(modifier = Modifier.height(104.dp)) }
             }
         }
     }
@@ -908,9 +912,10 @@ fun HadithSectionScreen(
             }
             else -> {
                 val loaded = section ?: return
+                val bottomInset = LocalSakinahBottomInset.current
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(16.dp),
+                    contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = bottomInset),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     items(loaded.hadiths, key = { "${it.number}_${it.chapterNumber}" }) { h ->
@@ -963,7 +968,6 @@ fun HadithSectionScreen(
                             ),
                         )
                     }
-                    item { Spacer(modifier = Modifier.height(104.dp)) }
                 }
             }
         }

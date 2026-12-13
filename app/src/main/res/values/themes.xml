@@ -1,8 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.Sakinah" parent="android:Theme.Material.Light.NoActionBar">
+    <!-- Default cold-start theme matches Sakinah's default dark mode (#070F12) to prevent a bright launch flash -->
+    <style name="Theme.Sakinah.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#070F12</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/Theme.Sakinah</item>
+    </style>
+
+    <style name="Theme.Sakinah" parent="android:Theme.Material.NoActionBar">
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
-        <item name="android:windowBackground">#F5EFE4</item>
+        <item name="android:windowBackground">#070F12</item>
     </style>
 </resources>

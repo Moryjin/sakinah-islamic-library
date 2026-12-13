@@ -92,6 +92,7 @@ import com.app.sakinah.core.ui.components.SakinahRollingNumber
 import com.app.sakinah.core.ui.components.SakinahSearchField
 import com.app.sakinah.core.ui.components.SakinahStatusChip
 import com.app.sakinah.core.ui.components.SakinahTopBar
+import com.app.sakinah.core.ui.theme.LocalSakinahBottomInset
 import com.app.sakinah.core.ui.theme.SakinahTheme
 import kotlinx.coroutines.delay
 import java.util.Calendar
@@ -245,9 +246,10 @@ fun PrayerAndQiblaScreen(
         }
 
         if (tabIndex == 0) {
+            val bottomInset = LocalSakinahBottomInset.current
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(16.dp),
+                contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = bottomInset),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 // Hero Next Prayer Card
@@ -255,7 +257,7 @@ fun PrayerAndQiblaScreen(
                     Surface(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(24.dp),
-                        border = BorderStroke(1.dp, Color(0xFFC3944B).copy(alpha = 0.42f)),
+                        border = BorderStroke(1.dp, c.goldDecorative.copy(alpha = 0.42f)),
                     ) {
                         Box(
                             modifier = Modifier
@@ -299,7 +301,7 @@ fun PrayerAndQiblaScreen(
                                     val remM = remainingMin % 60
                                     Surface(
                                         shape = RoundedCornerShape(50),
-                                        color = Color(0xFFC3944B).copy(alpha = 0.36f),
+                                        color = c.goldDecorative.copy(alpha = 0.36f),
                                     ) {
                                         SakinahRollingNumber(
                                             value = "بعد ${remH}س ${remM}د",
@@ -377,7 +379,7 @@ fun PrayerAndQiblaScreen(
                                 Surface(
                                     shape = RoundedCornerShape(50),
                                     color = if (active) c.primary else c.background,
-                                    border = BorderStroke(1.dp, if (active) c.primary else c.border),
+                                    border = BorderStroke(1.dp, if (active) c.primary else c.borderInteractive),
                                     modifier = Modifier
                                         .clip(RoundedCornerShape(50))
                                         .clickable { vm.setPrayerMethod(m) },
@@ -413,8 +415,6 @@ fun PrayerAndQiblaScreen(
                         }
                     }
                 }
-
-                item { Spacer(modifier = Modifier.height(84.dp)) }
             }
         } else {
             QiblaCompassTab(
@@ -575,9 +575,10 @@ private fun QiblaCompassTab(
 
     val cardinalAr = remember(qiblaBearing) { PrayerAndQiblaEngine.cardinalDirectionAr(qiblaBearing) }
 
+    val bottomInset = LocalSakinahBottomInset.current
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
+        contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = bottomInset),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
@@ -724,7 +725,5 @@ private fun QiblaCompassTab(
                 )
             }
         }
-
-        item { Spacer(modifier = Modifier.height(84.dp)) }
     }
 }

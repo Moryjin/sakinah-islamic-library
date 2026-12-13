@@ -85,6 +85,7 @@ import com.app.sakinah.core.ui.components.SakinahEmptyState
 import com.app.sakinah.core.ui.components.SakinahStatusChip
 import com.app.sakinah.core.ui.components.SakinahTopBar
 import com.app.sakinah.core.ui.components.openTrustedExternalUrl
+import com.app.sakinah.core.ui.theme.LocalSakinahBottomInset
 import com.app.sakinah.core.ui.theme.SakinahTheme
 import com.app.sakinah.core.ui.theme.parseSectionColor
 import com.app.sakinah.core.ui.R as UiR
@@ -106,6 +107,7 @@ fun HomeScreen(
     onOpenItem: (String) -> Unit,
 ) {
     val c = SakinahTheme.colors
+    val bottomInset = LocalSakinahBottomInset.current
     val context = LocalContext.current
     val settings by vm.settings.collectAsState()
     val savedDownloads by vm.savedDownloads.collectAsState()
@@ -155,7 +157,7 @@ fun HomeScreen(
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+        contentPadding = PaddingValues(start = 16.dp, top = 14.dp, end = 16.dp, bottom = bottomInset),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         // Andalusian Sanctuary Architectural Hero
@@ -499,7 +501,7 @@ fun HomeScreen(
                 OutlinedButton(
                     onClick = onOpenMethodology,
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
-                    border = BorderStroke(1.dp, c.border),
+                    border = BorderStroke(1.dp, c.borderInteractive),
                 ) {
                     Text("المنهج والمصادر", style = MaterialTheme.typography.labelMedium, color = c.primary)
                 }
@@ -513,8 +515,6 @@ fun HomeScreen(
                 onClick = { onOpenItem(item.id) },
             )
         }
-
-        item { Spacer(modifier = Modifier.height(104.dp)) }
     }
 }
 
@@ -616,6 +616,7 @@ fun LibraryScreen(
     onOpenSearch: () -> Unit,
 ) {
     val c = SakinahTheme.colors
+    val bottomInset = LocalSakinahBottomInset.current
     val context = LocalContext.current
     var tabIndex by remember { mutableIntStateOf(0) }
     val sections = remember(vm.bundle.sectionMeta) { vm.bundle.sectionMeta.entries.toList() }
@@ -643,7 +644,7 @@ fun LibraryScreen(
         if (tabIndex == 0) {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(16.dp),
+                contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = bottomInset),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 item {
@@ -687,12 +688,11 @@ fun LibraryScreen(
                         Text(meta.description, style = MaterialTheme.typography.bodySmall, color = c.muted)
                     }
                 }
-                item { Spacer(modifier = Modifier.height(104.dp)) }
             }
         } else {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(16.dp),
+                contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = bottomInset),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 items(catalogEntries, key = { it.kind }) { entry ->
@@ -711,7 +711,6 @@ fun LibraryScreen(
                         SakinahStatusChip(label = entry.catalogLabel)
                     }
                 }
-                item { Spacer(modifier = Modifier.height(104.dp)) }
             }
         }
     }
@@ -725,6 +724,7 @@ fun SectionDetailScreen(
     onOpenItem: (String) -> Unit,
 ) {
     val c = SakinahTheme.colors
+    val bottomInset = LocalSakinahBottomInset.current
     val context = LocalContext.current
     val meta = vm.bundle.sectionMeta[kind]
     val catalog = vm.bundle.bookCatalog[kind]
@@ -738,7 +738,7 @@ fun SectionDetailScreen(
         )
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(16.dp),
+            contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = bottomInset),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             if (meta != null) {
@@ -777,7 +777,6 @@ fun SectionDetailScreen(
                     )
                 }
             }
-            item { Spacer(modifier = Modifier.height(104.dp)) }
         }
     }
 }
@@ -789,6 +788,7 @@ fun ReaderScreen(
     onBack: () -> Unit,
 ) {
     val c = SakinahTheme.colors
+    val bottomInset = LocalSakinahBottomInset.current
     val context = LocalContext.current
     val item = remember(itemId) { vm.findItemById(itemId) }
     val settings by vm.settings.collectAsState()
@@ -842,7 +842,7 @@ fun ReaderScreen(
         val recitations = item.recitations.orEmpty()
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(16.dp),
+            contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = bottomInset),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             item {
@@ -889,7 +889,7 @@ fun ReaderScreen(
                                 onClick = {
                                     if (isSavedOffline) vm.deleteDownload(audioKey) else vm.startRecitationDownload(rec)
                                 },
-                                border = BorderStroke(1.dp, c.border),
+                                border = BorderStroke(1.dp, c.borderInteractive),
                             ) {
                                 Icon(
                                     imageVector = if (isSavedOffline) Icons.Rounded.CloudDone else Icons.Rounded.Download,
@@ -922,8 +922,6 @@ fun ReaderScreen(
                     reminder = item.reminder,
                 )
             }
-
-            item { Spacer(modifier = Modifier.height(104.dp)) }
         }
     }
 }
