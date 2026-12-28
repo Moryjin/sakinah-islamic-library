@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Moryjin/sakinah-islamic-library/releases/latest"><img src="https://img.shields.io/badge/Download_APK-v4.0.0-105455?style=for-the-badge&logo=android&logoColor=white" alt="Download APK v4.0.0" /></a>
+  <a href="https://github.com/Moryjin/sakinah-islamic-library/releases/latest"><img src="https://img.shields.io/badge/Download_APK-v4.1.0-105455?style=for-the-badge&logo=android&logoColor=white" alt="Download APK v4.1.0" /></a>
   <a href="https://moryjin.github.io/sakinah-islamic-library/"><img src="https://img.shields.io/badge/Website-Live_Site-9C6418?style=for-the-badge&logo=githubpages&logoColor=white" alt="Live Site" /></a>
   <a href="https://github.com/Moryjin/sakinah-islamic-library/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Moryjin/sakinah-islamic-library/ci.yml?branch=main&style=for-the-badge&label=Kotlin%20CI&color=1B6652" alt="CI Status" /></a>
 </p>
@@ -60,7 +60,7 @@
 <a id="offline-matrix"></a>
 ## ما الذي يعمل دون إنترنت؟
 
-حافظنا على حجم المثبّت (`APK`) خفيفاً (`4.57 MB` في إصدار `v4.0.0`) لأن النصوص الكاملة والتلاوات تُجلب عند الطلب أو تُنزّل مرة واحدة لتبقى على جهازك:
+حافظنا على حجم المثبّت (`APK`) خفيفاً (`4.92 MB` في إصدار `v4.1.0` شاملاً خطوط `Amiri` المضمّنة) لأن النصوص الكاملة والتلاوات تُجلب عند الطلب أو تُنزّل مرة واحدة لتبقى على جهازك:
 
 | القسم أو الميزة | يعمل فور التثبيت بلا إنترنت؟ | حفظ محلي دائم على الجهاز؟ | متى يحتاج اتصالاً؟ |
 | :--- | :---: | :---: | :--- |
@@ -119,12 +119,12 @@
 
 قبل أي توزيع تجاري أو نشر على `Google Play`، ينبغي مراجعة شروط استخدام `shamela.ws` وحقوق التلاوات والحصول على الموافقات اللازمة (أو الاكتفاء بزر الفتح في المتصفح الخارجي الموجود داخل القارئ). تفاصيل الصلاحيات كلها، بما فيها صلاحية الموقع الاختيارية `ACCESS_COARSE_LOCATION` للقبلة والصلاة، وبصمة التوقيع الدائم `RSA-2048` (`SHA-256: 09:98:54:CA:88:D1:4E:4B:BD:14:5C:3C:C6:17:33:24:C7:CF:A4:31:CD:89:6A:DD:CA:04:18:85:08:ED:C8:2F`) موثّقة في [`SECURITY.md`](SECURITY.md).
 
-## التحميل والتحقق (آخر إصدار منشور `v4.0.0`)
+## التحميل والتحقق (آخر إصدار منشور `v4.1.0`)
 
 | الحزمة | الاستخدام | الحجم | البصمة (`SHA-256`) |
 | :--- | :--- | :--- | :--- |
-| [**`sakinah-v4.0.0-kotlin.apk`**](https://github.com/Moryjin/sakinah-islamic-library/releases/download/v4.0.0/sakinah-v4.0.0-kotlin.apk) | التثبيت المباشر على أندرويد `7.0+` | `4.57 MB` | `08e0771cc6e1c28554fbe9f2380c4ff1c5d98155e1fd9126bc7dd21e0417dee0` |
-| [**`sakinah-v4.0.0-play.aab`**](https://github.com/Moryjin/sakinah-islamic-library/releases/download/v4.0.0/sakinah-v4.0.0-play.aab) | حزمة `Google Play` *(راجع تنبيه الشاملة والتلاوات في `SECURITY.md` قبل النشر)* | `8.21 MB` | `74cf3879bf7c10abc8521fd07b9071ea191643283ef46fed9b9efb654a2ad9f4` |
+| [**`sakinah-v4.1.0-kotlin.apk`**](https://github.com/Moryjin/sakinah-islamic-library/releases/download/v4.1.0/sakinah-v4.1.0-kotlin.apk) | التثبيت المباشر على أندرويد `7.0+` | `4.92 MB` | `a6816d62f25f592395cbed110a8e9f94a5eb6a847318c3070b05977e3e77d7e3` |
+| [**`sakinah-v4.1.0-play.aab`**](https://github.com/Moryjin/sakinah-islamic-library/releases/download/v4.1.0/sakinah-v4.1.0-play.aab) | حزمة `Google Play` *(راجع تنبيه الشاملة والتلاوات في `SECURITY.md` قبل النشر)* | `8.58 MB` | `9446698710f8abf76605efcb8bc5b8251cc10ac936aca58d7434ff6bab5bf33f` |
 
 *(كما يبني `GitHub Actions` حزم `APK` و`AAB` محدثة تلقائياً مع كل تحديث على فرع `main` داخل صفحة [Actions](https://github.com/Moryjin/sakinah-islamic-library/actions/workflows/ci.yml)).*
 

@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Moryjin/sakinah-islamic-library/releases/latest"><img src="https://img.shields.io/badge/Download_APK-v4.0.0-105455?style=for-the-badge&logo=android&logoColor=white" alt="Download APK v4.0.0" /></a>
+  <a href="https://github.com/Moryjin/sakinah-islamic-library/releases/latest"><img src="https://img.shields.io/badge/Download_APK-v4.1.0-105455?style=for-the-badge&logo=android&logoColor=white" alt="Download APK v4.1.0" /></a>
   <a href="https://moryjin.github.io/sakinah-islamic-library/"><img src="https://img.shields.io/badge/Website-Live_Site-9C6418?style=for-the-badge&logo=githubpages&logoColor=white" alt="Live Site" /></a>
   <a href="https://github.com/Moryjin/sakinah-islamic-library/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Moryjin/sakinah-islamic-library/ci.yml?branch=main&style=for-the-badge&label=Kotlin%20CI&color=1B6652" alt="CI Status" /></a>
 </p>
@@ -18,7 +18,7 @@
   <a href="README.md">العربية</a> ·
   <strong>English</strong> ·
   <a href="https://moryjin.github.io/sakinah-islamic-library/">Website</a> ·
-  <a href="https://github.com/Moryjin/sakinah-islamic-library/releases/latest">Download v4.0.0</a> ·
+  <a href="https://github.com/Moryjin/sakinah-islamic-library/releases/latest">Download v4.1.0</a> ·
   <a href="#offline-matrix">Offline support</a> ·
   <a href="#audio-licenses">Audio licenses</a> ·
   <a href="#privacy-and-provenance">Privacy</a>
@@ -58,7 +58,7 @@ Daily reading and worship tools include:
 <a id="offline-matrix"></a>
 ## What works offline
 
-The signed `v4.0.0` APK stays at `4.57 MB` because multi-megabyte corpora and audio files are fetched on demand or downloaded locally instead of packed into the installer:
+The signed `v4.1.0` APK stays at `4.92 MB` (including the bundled `Amiri` fonts) because multi-megabyte corpora and audio files are fetched on demand or downloaded locally instead of packed into the installer:
 
 | Feature or dataset | Works offline right away? | Saved locally on disk? | When is internet needed? |
 | :--- | :---: | :---: | :--- |
@@ -103,12 +103,12 @@ Sakinah has no analytics, ad SDKs (`AD_ID` is blocked in CI), `RECORD_AUDIO`, or
 
 Before commercial or Google Play distribution, review `shamela.ws` Terms of Use and recitation rights for `cdn.islamic.network` (the reader already provides a one-tap external browser button). Full permission details, including optional `ACCESS_COARSE_LOCATION` for local GPS prayer and Qibla, plus the permanent `RSA-2048` signing certificate (`SHA-256: 09:98:54:CA:88:D1:4E:4B:BD:14:5C:3C:C6:17:33:24:C7:CF:A4:31:CD:89:6A:DD:CA:04:18:85:08:ED:C8:2F`), are documented in [`SECURITY.md`](SECURITY.md).
 
-## Downloads (latest tagged release `v4.0.0`)
+## Downloads (latest tagged release `v4.1.0`)
 
 | Artifact | Size | SHA-256 |
 | :--- | :--- | :--- |
-| [**`sakinah-v4.0.0-kotlin.apk`**](https://github.com/Moryjin/sakinah-islamic-library/releases/download/v4.0.0/sakinah-v4.0.0-kotlin.apk) | `4.57 MB` | `08e0771cc6e1c28554fbe9f2380c4ff1c5d98155e1fd9126bc7dd21e0417dee0` |
-| [**`sakinah-v4.0.0-play.aab`**](https://github.com/Moryjin/sakinah-islamic-library/releases/download/v4.0.0/sakinah-v4.0.0-play.aab) | `8.21 MB` | `74cf3879bf7c10abc8521fd07b9071ea191643283ef46fed9b9efb654a2ad9f4` |
+| [**`sakinah-v4.1.0-kotlin.apk`**](https://github.com/Moryjin/sakinah-islamic-library/releases/download/v4.1.0/sakinah-v4.1.0-kotlin.apk) | `4.92 MB` | `a6816d62f25f592395cbed110a8e9f94a5eb6a847318c3070b05977e3e77d7e3` |
+| [**`sakinah-v4.1.0-play.aab`**](https://github.com/Moryjin/sakinah-islamic-library/releases/download/v4.1.0/sakinah-v4.1.0-play.aab) | `8.58 MB` | `9446698710f8abf76605efcb8bc5b8251cc10ac936aca58d7434ff6bab5bf33f` |
 
 *(Fresh signed CI artifacts from `main` are also built on every push in [GitHub Actions](https://github.com/Moryjin/sakinah-islamic-library/actions/workflows/ci.yml)).*
 
