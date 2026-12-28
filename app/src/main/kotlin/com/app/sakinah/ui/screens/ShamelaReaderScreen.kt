@@ -1,5 +1,8 @@
 package com.app.sakinah.ui.screens
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
@@ -22,12 +25,12 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.FormatListBulleted
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.BookmarkBorder
 import androidx.compose.material.icons.rounded.ContentCopy
-import androidx.compose.material.icons.rounded.FormatListBulleted
-import androidx.compose.material.icons.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Share
@@ -59,10 +62,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -80,7 +82,13 @@ import com.app.sakinah.core.ui.components.SakinahStatusChip
 import com.app.sakinah.core.ui.components.SakinahTopBar
 import com.app.sakinah.core.ui.components.openTrustedExternalUrl
 import com.app.sakinah.core.ui.theme.LocalSakinahBottomInset
+import com.app.sakinah.core.ui.theme.SakinahReadingSurface
 import com.app.sakinah.core.ui.theme.SakinahTheme
+import com.app.sakinah.core.ui.theme.defaultReadingSurfaceFor
+import com.app.sakinah.core.ui.theme.readingPaletteFor
+import com.app.sakinah.core.ui.theme.resolveSakinahTheme
+import com.app.sakinah.core.ui.theme.sakinahScriptureTextStyle
+import com.app.sakinah.core.ui.theme.toSakinahDigits
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -93,7 +101,11 @@ fun ShamelaReaderScreen(
     val c = SakinahTheme.colors
     val context = LocalContext.current
     val settings by vm.settings.collectAsState()
+    val uiExtras by vm.uiExtras.collectAsState()
     val bookmarks by vm.bookmarks.collectAsState()
+    val resolvedTheme = resolveSakinahTheme(settings.themeMode, uiExtras.amoledGlassEffects)
+    val activeReadingSurface = uiExtras.readingSurfaceOverride ?: defaultReadingSurfaceFor(resolvedTheme.baseTheme)
+    val readPalette = readingPaletteFor(activeReadingSurface)
 
     val knownBook = remember(bookId) {
         VERIFIED_MADHAB_BOOKS.firstOrNull { it.sourceUrl == "https://shamela.ws/book/$bookId" }
@@ -111,7 +123,6 @@ fun ShamelaReaderScreen(
     var jumpInput by remember { mutableStateOf("") }
     var showPageSearch by remember { mutableStateOf(false) }
     var pageSearchQuery by remember { mutableStateOf("") }
-    val clipboard = LocalClipboardManager.current
 
     val pageBookmarkId = "shamela-$bookId-$currentPage"
     val isBookmarked = bookmarks.any { it.id == pageBookmarkId }
@@ -151,7 +162,7 @@ fun ShamelaReaderScreen(
                     Icon(Icons.Rounded.Search, contentDescription = "بحث في الصفحة", tint = if (showPageSearch) c.gold else c.primary)
                 }
                 IconButton(onClick = { showTocSheet = true }) {
-                    Icon(Icons.Rounded.FormatListBulleted, contentDescription = "فهرس الكتاب", tint = c.primary)
+                    Icon(Icons.AutoMirrored.Rounded.FormatListBulleted, contentDescription = "فهرس الكتاب", tint = c.primary)
                 }
                 IconButton(onClick = { vm.setFontSize(settings.fontSizeSp - 2f) }) {
                     Icon(Icons.Rounded.Remove, contentDescription = "تصغير الخط", tint = c.primary)
@@ -213,11 +224,40 @@ fun ShamelaReaderScreen(
                     contentPadding = PaddingValues(16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
+                    // Reading Surface Quick Switcher
+                    item {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            SakinahReadingSurface.entries.forEach { surface ->
+                                val selected = activeReadingSurface == surface
+                                Surface(
+                                    shape = RoundedCornerShape(50),
+                                    color = if (selected) c.primary else c.surface,
+                                    border = BorderStroke(1.dp, if (selected) c.primary else c.borderInteractive),
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .clip(RoundedCornerShape(50))
+                                        .clickable { vm.setReadingSurface(surface) },
+                                ) {
+                                    Text(
+                                        text = surface.arabicLabel,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = if (selected) c.onPrimary else c.foreground,
+                                        textAlign = TextAlign.Center,
+                                        modifier = Modifier.padding(vertical = 7.dp),
+                                    )
+                                }
+                            }
+                        }
+                    }
+
                     // Main Book Page Surface
                     item {
                         SakinahCard(
-                            containerColor = if (c.isDark) c.surface else Color(0xFFFFFBF2),
-                            borderColor = c.gold.copy(alpha = 0.36f),
+                            containerColor = readPalette.pageSurface,
+                            borderColor = readPalette.border,
                             contentPadding = PaddingValues(20.dp),
                         ) {
                             Row(
@@ -225,24 +265,29 @@ fun ShamelaReaderScreen(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                SakinahStatusChip(label = "صفحة $currentPage / $totalPages")
+                                SakinahStatusChip(
+                                    label = "صفحة ${currentPage.toSakinahDigits()} / ${totalPages.toSakinahDigits()}",
+                                    containerColor = readPalette.goldSoft,
+                                    contentColor = readPalette.gold,
+                                )
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     IconButton(
                                         onClick = {
                                             val bodyPreview = loaded.paragraphs.joinToString("\n\n").take(1400)
                                             val cited = "«$bodyPreview»\n— [$displayTitle · صفحة $currentPage · المكتبة الشاملة]"
-                                            clipboard.setText(AnnotatedString(cited))
+                                            val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                                            cm?.setPrimaryClip(ClipData.newPlainText("صفحة من الشاملة", cited))
                                             Toast.makeText(context, "تم نسخ الصفحة موثّقة بالسند", Toast.LENGTH_SHORT).show()
                                         },
                                         modifier = Modifier.size(34.dp),
                                     ) {
-                                        Icon(Icons.Rounded.ContentCopy, contentDescription = "نسخ موثق بالسند", tint = c.gold, modifier = Modifier.size(19.dp))
+                                        Icon(Icons.Rounded.ContentCopy, contentDescription = "نسخ موثق بالسند", tint = readPalette.gold, modifier = Modifier.size(19.dp))
                                     }
                                     IconButton(
                                         onClick = { openTrustedExternalUrl(context, loaded.sourceUrl) },
                                         modifier = Modifier.size(34.dp),
                                     ) {
-                                        Icon(Icons.Rounded.OpenInNew, contentDescription = "فتح الصفحة في المتصفح", tint = c.primary, modifier = Modifier.size(19.dp))
+                                        Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = "فتح الصفحة في المتصفح", tint = readPalette.primary, modifier = Modifier.size(19.dp))
                                     }
                                     IconButton(
                                         onClick = {
@@ -256,7 +301,7 @@ fun ShamelaReaderScreen(
                                         },
                                         modifier = Modifier.size(34.dp),
                                     ) {
-                                        Icon(Icons.Rounded.Share, contentDescription = "مشاركة الصفحة", tint = c.primary, modifier = Modifier.size(19.dp))
+                                        Icon(Icons.Rounded.Share, contentDescription = "مشاركة الصفحة", tint = readPalette.primary, modifier = Modifier.size(19.dp))
                                     }
                                 }
                             }
@@ -265,7 +310,7 @@ fun ShamelaReaderScreen(
                                 Text(
                                     text = "هذه الصفحة فارغة أو غلاف تمهيدي في الطبعة الأصلية. يمكنك الانتقال للصفحة التالية أو فتح فهرس الكتاب من الأعلى.",
                                     style = MaterialTheme.typography.bodyMedium,
-                                    color = c.muted,
+                                    color = readPalette.muted,
                                 )
                             } else {
                                 val displayedParagraphs = remember(loaded.paragraphs, pageSearchQuery) {
@@ -276,17 +321,17 @@ fun ShamelaReaderScreen(
                                     Text(
                                         text = "لا توجد فقرات تطابق «$pageSearchQuery» في هذه الصفحة.",
                                         style = MaterialTheme.typography.bodyMedium,
-                                        color = c.muted,
+                                        color = readPalette.muted,
                                     )
                                 }
                                 displayedParagraphs.forEachIndexed { idx, para ->
                                     Text(
                                         text = para,
-                                        style = MaterialTheme.typography.bodyLarge.copy(
-                                            fontSize = settings.fontSizeSp.sp,
-                                            lineHeight = (settings.fontSizeSp * settings.lineHeightMultiplier).sp,
+                                        style = sakinahScriptureTextStyle(
+                                            fontSizeSp = settings.fontSizeSp,
+                                            lineHeightMultiplier = (settings.lineHeightMultiplier + 0.10f).coerceIn(1.65f, 2.25f),
                                         ),
-                                        color = c.foreground,
+                                        color = readPalette.ink,
                                         textAlign = TextAlign.Start,
                                     )
                                     if (idx < displayedParagraphs.lastIndex) {
@@ -301,20 +346,20 @@ fun ShamelaReaderScreen(
                     if (loaded.footnotes.isNotEmpty()) {
                         item {
                             SakinahCard(
-                                containerColor = c.surfaceElevated,
-                                borderColor = c.border,
+                                containerColor = readPalette.pageSurface,
+                                borderColor = readPalette.border,
                                 contentPadding = PaddingValues(16.dp),
                             ) {
-                                Text("الحاشية والهوامش", style = MaterialTheme.typography.titleSmall, color = c.gold)
-                                HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp), color = c.border)
+                                Text("الحاشية والهوامش", style = MaterialTheme.typography.titleSmall, color = readPalette.gold)
+                                HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp), color = readPalette.border)
                                 loaded.footnotes.forEachIndexed { idx, note ->
                                     Text(
                                         text = note,
-                                        style = MaterialTheme.typography.bodySmall.copy(
-                                            fontSize = (settings.fontSizeSp - 4f).coerceAtLeast(12f).sp,
-                                            lineHeight = ((settings.fontSizeSp - 4f).coerceAtLeast(12f) * 1.65f).sp,
+                                        style = sakinahScriptureTextStyle(
+                                            fontSizeSp = (settings.fontSizeSp - 3f).coerceAtLeast(13f),
+                                            lineHeightMultiplier = 1.75f,
                                         ),
-                                        color = c.muted,
+                                        color = readPalette.muted,
                                     )
                                     if (idx < loaded.footnotes.lastIndex) {
                                         Spacer(modifier = Modifier.height(6.dp))

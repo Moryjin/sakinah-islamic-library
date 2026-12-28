@@ -1,5 +1,6 @@
 package com.app.sakinah
 
+import android.content.ClipData
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
@@ -14,6 +15,10 @@ import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
 import androidx.core.content.FileProvider
+import androidx.core.content.res.ResourcesCompat
+import com.app.sakinah.core.ui.R as UiR
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileOutputStream
 
@@ -35,10 +40,13 @@ enum class VerseCardStyle(
  * Ayah-Inspired Shareable Islamic Verse & Hadith Art Card Generator (PNG 1080x1350).
  */
 object SakinahVerseCardGenerator {
+    private const val MAX_CACHED_CARDS = 4
+
     fun renderCardBitmap(
         verseText: String,
         referenceLabel: String,
         style: VerseCardStyle,
+        bodyTypeface: Typeface? = null,
     ): Bitmap {
         val width = 1080
         val height = 1350
@@ -80,7 +88,7 @@ object SakinahVerseCardGenerator {
         val textPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color = style.textColor
             textSize = dynamicSize
-            typeface = Typeface.create(Typeface.SERIF, Typeface.BOLD)
+            typeface = bodyTypeface ?: Typeface.create(Typeface.SERIF, Typeface.BOLD)
         }
         val textWidth = width - 210
         val layout = StaticLayout.Builder.obtain(cleanText, 0, cleanText.length, textPaint, textWidth)
@@ -112,15 +120,24 @@ object SakinahVerseCardGenerator {
         return bmp
     }
 
-    fun shareVerseCard(
+    private fun pruneOldCards(dir: File) {
+        val existing = dir.listFiles { f -> f.isFile && f.name.startsWith("sakinah_card_") && f.name.endsWith(".png") }
+            ?.sortedByDescending { it.lastModified() }
+            ?: return
+        existing.drop(MAX_CACHED_CARDS).forEach { runCatching { it.delete() } }
+    }
+
+    private fun writeCardFile(
         context: Context,
         verseText: String,
         referenceLabel: String,
         style: VerseCardStyle,
-    ): Result<Unit> = runCatching {
+    ): File {
         val dir = File(context.cacheDir, "verse_cards").apply { mkdirs() }
+        pruneOldCards(dir)
         val file = File(dir, "sakinah_card_${System.currentTimeMillis()}.png")
-        val bmp = renderCardBitmap(verseText, referenceLabel, style)
+        val amiriTypeface = runCatching { ResourcesCompat.getFont(context, UiR.font.amiri_bold) }.getOrNull()
+        val bmp = renderCardBitmap(verseText, referenceLabel, style, bodyTypeface = amiriTypeface)
         try {
             FileOutputStream(file).use { out ->
                 bmp.compress(Bitmap.CompressFormat.PNG, 95, out)
@@ -128,13 +145,45 @@ object SakinahVerseCardGenerator {
         } finally {
             bmp.recycle()
         }
+        return file
+    }
+
+    private fun launchShareIntent(context: Context, file: File, verseText: String, referenceLabel: String) {
         val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
         val intent = Intent(Intent.ACTION_SEND).apply {
             type = "image/png"
             putExtra(Intent.EXTRA_STREAM, uri)
             putExtra(Intent.EXTRA_TEXT, "$verseText\n— $referenceLabel")
+            clipData = ClipData.newRawUri("sakinah_verse_card", uri)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
-        context.startActivity(Intent.createChooser(intent, "مشاركة بطاقة الآية"))
+        val chooser = Intent.createChooser(intent, "مشاركة بطاقة الآية").apply {
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        context.startActivity(chooser)
+    }
+
+    suspend fun shareVerseCardAsync(
+        context: Context,
+        verseText: String,
+        referenceLabel: String,
+        style: VerseCardStyle,
+    ): Result<Unit> = runCatching {
+        val file = withContext(Dispatchers.IO) {
+            writeCardFile(context.applicationContext, verseText, referenceLabel, style)
+        }
+        withContext(Dispatchers.Main) {
+            launchShareIntent(context, file, verseText, referenceLabel)
+        }
+    }
+
+    fun shareVerseCard(
+        context: Context,
+        verseText: String,
+        referenceLabel: String,
+        style: VerseCardStyle,
+    ): Result<Unit> = runCatching {
+        val file = writeCardFile(context, verseText, referenceLabel, style)
+        launchShareIntent(context, file, verseText, referenceLabel)
     }
 }

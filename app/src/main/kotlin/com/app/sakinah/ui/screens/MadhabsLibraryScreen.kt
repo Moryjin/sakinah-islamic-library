@@ -20,9 +20,9 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.BookmarkBorder
-import androidx.compose.material.icons.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material3.Button
@@ -171,7 +171,7 @@ fun MadhabsLibraryScreen(
                             onClick = { openTrustedExternalUrl(context, activeSchool.categoryUrl) },
                             border = BorderStroke(1.dp, c.primary),
                         ) {
-                            Icon(Icons.Rounded.OpenInNew, contentDescription = null, tint = c.primary, modifier = Modifier.size(16.dp))
+                            Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null, tint = c.primary, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(6.dp))
                             Text("تصفّح كامل قسم ${activeSchool.title} في المكتبة الشاملة", color = c.primary)
                         }
@@ -300,7 +300,7 @@ private fun MadhabBookCard(
                     shape = RoundedCornerShape(14.dp),
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
                 ) {
-                    Icon(Icons.Rounded.OpenInNew, contentDescription = "فتح بالموقع", tint = c.primary, modifier = Modifier.size(18.dp))
+                    Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = "فتح بالموقع", tint = c.primary, modifier = Modifier.size(18.dp))
                 }
             }
         }

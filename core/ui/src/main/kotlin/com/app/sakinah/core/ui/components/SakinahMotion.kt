@@ -28,17 +28,25 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
+import com.app.sakinah.core.ui.theme.LocalReducedMotion
 import com.app.sakinah.core.ui.theme.SakinahTheme
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 
 object SakinahMotion {
+    const val DURATION_FAST = 150
+    const val DURATION_STANDARD = 180
+    const val DURATION_CALM = 220
+
     val EaseOut = CubicBezierEasing(0.23f, 1f, 0.32f, 1f)
     val NavCurve = CubicBezierEasing(0.32f, 0.72f, 0f, 1f)
 
-    fun <T> calmSpring() = spring<T>(dampingRatio = 0.88f, stiffness = 360f)
-    fun <T> beadSpring() = spring<T>(dampingRatio = 0.76f, stiffness = 440f)
+    fun <T> calmTween(durationMs: Int = DURATION_STANDARD, reducedMotion: Boolean = false) =
+        tween<T>(durationMillis = if (reducedMotion) 0 else durationMs, easing = EaseOut)
+
+    fun <T> calmSpring() = spring<T>(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMediumLow)
+    fun <T> beadSpring() = spring<T>(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMedium)
 }
 
 @Composable
@@ -49,11 +57,26 @@ fun SakinahRollingNumber(
     color: Color = SakinahTheme.colors.primary,
     modifier: Modifier = Modifier,
 ) {
+    val reduced = LocalReducedMotion.current
+    if (reduced) {
+        Text(
+            text = if (suffix.isBlank()) value else "$value $suffix",
+            style = style,
+            color = color,
+            maxLines = 1,
+            modifier = modifier,
+        )
+        return
+    }
     AnimatedContent(
         targetState = value,
         transitionSpec = {
-            (slideInVertically(tween(200, easing = SakinahMotion.EaseOut)) { it / 2 } + fadeIn(tween(200)))
-                .togetherWith(slideOutVertically(tween(160)) { -it / 2 } + fadeOut(tween(160)))
+            (slideInVertically(SakinahMotion.calmTween(SakinahMotion.DURATION_STANDARD)) { it / 3 } +
+                fadeIn(SakinahMotion.calmTween(SakinahMotion.DURATION_STANDARD)))
+                .togetherWith(
+                    slideOutVertically(SakinahMotion.calmTween(SakinahMotion.DURATION_FAST)) { -it / 3 } +
+                        fadeOut(SakinahMotion.calmTween(SakinahMotion.DURATION_FAST)),
+                )
         },
         modifier = modifier,
         label = "sakinahOdometer",
@@ -79,9 +102,10 @@ fun LiveSolarArcSkyDome(
     modifier: Modifier = Modifier,
 ) {
     val c = SakinahTheme.colors
+    val reduced = LocalReducedMotion.current
     val animProgress by animateFloatAsState(
         targetValue = progress.coerceIn(0f, 1f),
-        animationSpec = SakinahMotion.calmSpring(),
+        animationSpec = SakinahMotion.calmTween(SakinahMotion.DURATION_CALM, reduced),
         label = "solarArcProgress",
     )
 

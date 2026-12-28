@@ -33,8 +33,30 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.File
 import java.io.FileOutputStream
+import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
+
+/**
+ * Shared hardened OkHttp factory enforcing "لا سند، لا نص" across EVERY network hop,
+ * including HTTP 301/302/307/308 redirects, and blocking HTTPS -> HTTP downgrades.
+ */
+object SakinahTrustedHttp {
+    fun newClient(connectTimeoutSec: Long = 20L, readTimeoutSec: Long = 45L): OkHttpClient =
+        OkHttpClient.Builder()
+            .connectTimeout(connectTimeoutSec, TimeUnit.SECONDS)
+            .readTimeout(readTimeoutSec, TimeUnit.SECONDS)
+            .followRedirects(true)
+            .followSslRedirects(false)
+            .addNetworkInterceptor { chain ->
+                val targetUrl = chain.request().url.toString()
+                if (!SakinahSecurityPolicy.isTrustedHttpsUrl(targetUrl)) {
+                    throw IOException("تم حظر تحويل غير موثوق خارج قائمة مصادر سَكينة.")
+                }
+                chain.proceed(chain.request())
+            }
+            .build()
+}
 
 object SakinahLibraryLoader {
     val json = Json { ignoreUnknownKeys = true; isLenient = true }
@@ -64,16 +86,34 @@ class SakinahOnlineRepository(
 ) {
     private val hisnCacheDir: File? = cacheDir?.let { File(it, "hisn_offline_cache").apply { mkdirs() } }
     private val json = SakinahLibraryLoader.json
-    private val http = OkHttpClient.Builder()
-        .connectTimeout(20, TimeUnit.SECONDS)
-        .readTimeout(45, TimeUnit.SECONDS)
-        .build()
+    private val http = SakinahTrustedHttp.newClient(connectTimeoutSec = 20L, readTimeoutSec = 45L)
 
-    private var cachedSurahs: List<QuranSurahSummary>? = null
+    @Volatile private var cachedSurahs: List<QuranSurahSummary>? = null
     private val surahCache = ConcurrentHashMap<Int, QuranSurah>()
-    private var cachedBukhariBooks: List<HadithBookSummary>? = null
-    private var cachedMuslimBooks: List<HadithBookSummary>? = null
-    private var cachedAdhkarCategories: List<AdhkarCategory>? = null
+    @Volatile private var cachedBukhariBooks: List<HadithBookSummary>? = null
+    @Volatile private var cachedMuslimBooks: List<HadithBookSummary>? = null
+    private val hadithSectionCache = ConcurrentHashMap<String, HadithSection>()
+    private val offlineJsonCache = ConcurrentHashMap<String, Pair<String, JsonObject>>()
+    @Volatile private var cachedAdhkarCategories: List<AdhkarCategory>? = null
+
+    fun invalidateOfflineCaches() {
+        cachedSurahs = null
+        surahCache.clear()
+        cachedBukhariBooks = null
+        cachedMuslimBooks = null
+        hadithSectionCache.clear()
+        offlineJsonCache.clear()
+    }
+
+    private fun readCachedOfflineJson(packKey: String, file: File): JsonObject {
+        val stamp = "${file.absolutePath}:${file.lastModified()}:${file.length()}"
+        offlineJsonCache[packKey]?.let { (cachedStamp, cachedObj) ->
+            if (cachedStamp == stamp) return cachedObj
+        }
+        val parsed = json.parseToJsonElement(file.readText(Charsets.UTF_8)).jsonObject
+        offlineJsonCache[packKey] = stamp to parsed
+        return parsed
+    }
 
     private fun fetchTrustedText(url: String): String {
         val safeUrl = SakinahSecurityPolicy.trustedUrlOrNull(url)
@@ -93,7 +133,7 @@ class SakinahOnlineRepository(
             cachedSurahs?.let { return@runCatching it }
             val localFile = storage.getValidLocalDownloadFile(DownloadPackId.QURAN_UTHMANI.key)
             val list = if (localFile != null) {
-                val root = json.parseToJsonElement(localFile.readText(Charsets.UTF_8)).jsonObject
+                val root = readCachedOfflineJson(DownloadPackId.QURAN_UTHMANI.key, localFile)
                 val surahsArr = (root["data"]?.jsonObject?.get("surahs") ?: root["surahs"])?.jsonArray.orEmpty()
                 surahsArr.mapNotNull { elem ->
                     val o = elem.jsonObject
@@ -134,7 +174,7 @@ class SakinahOnlineRepository(
 
             val localFile = storage.getValidLocalDownloadFile(DownloadPackId.QURAN_UTHMANI.key)
             val surahObj: JsonObject = if (localFile != null) {
-                val root = json.parseToJsonElement(localFile.readText(Charsets.UTF_8)).jsonObject
+                val root = readCachedOfflineJson(DownloadPackId.QURAN_UTHMANI.key, localFile)
                 val surahsArr = (root["data"]?.jsonObject?.get("surahs") ?: root["surahs"])?.jsonArray.orEmpty()
                 surahsArr.firstOrNull { it.jsonObject["number"]?.jsonPrimitive?.intOrNull == surahNumber }?.jsonObject
                     ?: error("لم يُعثر على السورة في الحزمة المحلية")
@@ -174,17 +214,16 @@ class SakinahOnlineRepository(
 
             val packId = if (isBukhari) DownloadPackId.BUKHARI else DownloadPackId.MUSLIM
             val localFile = storage.getValidLocalDownloadFile(packId.key)
-            val rawText = if (localFile != null) {
-                localFile.readText(Charsets.UTF_8)
+            val root = if (localFile != null) {
+                readCachedOfflineJson(packId.key, localFile)
             } else {
                 val url = if (isBukhari) {
                     "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-bukhari.json"
                 } else {
                     "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-muslim.json"
                 }
-                fetchTrustedText(url)
+                json.parseToJsonElement(fetchTrustedText(url)).jsonObject
             }
-            val root = json.parseToJsonElement(rawText).jsonObject
             val sections = root["metadata"]?.jsonObject?.get("sections")?.jsonObject ?: JsonObject(emptyMap())
             val books = sections.entries.mapNotNull { (k, v) ->
                 val id = k.toIntOrNull() ?: return@mapNotNull null
@@ -202,10 +241,13 @@ class SakinahOnlineRepository(
 
     suspend fun getHadithSection(isBukhari: Boolean, bookId: Int): Result<HadithSection> = withContext(Dispatchers.IO) {
         runCatching {
+            val cacheKey = "${if (isBukhari) "b" else "m"}:$bookId"
+            hadithSectionCache[cacheKey]?.let { return@runCatching it }
+
             val packId = if (isBukhari) DownloadPackId.BUKHARI else DownloadPackId.MUSLIM
             val localFile = storage.getValidLocalDownloadFile(packId.key)
             if (localFile != null) {
-                val root = json.parseToJsonElement(localFile.readText(Charsets.UTF_8)).jsonObject
+                val root = readCachedOfflineJson(packId.key, localFile)
                 val title = root["metadata"]?.jsonObject?.get("sections")?.jsonObject
                     ?.get(bookId.toString())?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotBlank() }
                     ?: if (bookId == 0) "المقدمة" else "الكتاب $bookId"
@@ -229,7 +271,7 @@ class SakinahOnlineRepository(
                     firstHadith = hadiths.firstOrNull()?.number ?: 0,
                     lastHadith = hadiths.lastOrNull()?.number ?: 0,
                     hadiths = hadiths,
-                )
+                ).also { hadithSectionCache[cacheKey] = it }
             }
 
             val edition = if (isBukhari) "ara-bukhari" else "ara-muslim"
@@ -258,7 +300,7 @@ class SakinahOnlineRepository(
                 firstHadith = detail?.get("hadithnumber_first")?.jsonPrimitive?.intOrNull ?: (hadiths.firstOrNull()?.number ?: 0),
                 lastHadith = detail?.get("hadithnumber_last")?.jsonPrimitive?.intOrNull ?: (hadiths.lastOrNull()?.number ?: 0),
                 hadiths = hadiths,
-            )
+            ).also { hadithSectionCache[cacheKey] = it }
         }
     }
 
@@ -325,10 +367,7 @@ class SakinahDownloadManager(
     private val appContext = context.applicationContext
     private val packsDir = File(appContext.filesDir, "sakinah_packs").apply { mkdirs() }
     private val audioDir = File(appContext.filesDir, "sakinah_audio").apply { mkdirs() }
-    private val http = OkHttpClient.Builder()
-        .connectTimeout(25, TimeUnit.SECONDS)
-        .readTimeout(120, TimeUnit.SECONDS)
-        .build()
+    private val http = SakinahTrustedHttp.newClient(connectTimeoutSec = 25L, readTimeoutSec = 120L)
 
     private val activeCalls = ConcurrentHashMap<String, Call>()
     private val _tasks = MutableStateFlow<Map<String, DownloadProgressItem>>(emptyMap())

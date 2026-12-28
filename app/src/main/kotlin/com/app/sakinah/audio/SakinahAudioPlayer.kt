@@ -17,6 +17,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -62,6 +63,7 @@ class SakinahAudioPlayer(context: Context) {
     private var progressJob: Job? = null
     private var sleepJob: Job? = null
     private var pendingRequest: PendingPlayRequest? = null
+    @Volatile private var isReleased = false
 
     private val _state = MutableStateFlow(AudioPlaybackState())
     val state: StateFlow<AudioPlaybackState> = _state.asStateFlow()
@@ -114,6 +116,10 @@ class SakinahAudioPlayer(context: Context) {
             {
                 runCatching { controllerFuture.get() }
                     .onSuccess { mc ->
+                        if (isReleased) {
+                            MediaController.releaseFuture(controllerFuture)
+                            return@onSuccess
+                        }
                         controller = mc
                         mc.addListener(playerListener)
                         syncFromController(mc)
@@ -295,8 +301,11 @@ class SakinahAudioPlayer(context: Context) {
     }
 
     fun releaseControllerOnly() {
+        isReleased = true
         progressJob?.cancel()
         sleepJob?.cancel()
+        scope.cancel()
+        pendingRequest = null
         controller?.removeListener(playerListener)
         controller = null
         MediaController.releaseFuture(controllerFuture)

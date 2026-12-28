@@ -22,8 +22,12 @@ class SakinahSecurityUnitTest {
         assertTrue(SakinahSecurityPolicy.isTrustedHttpsUrl("https://upload.wikimedia.org/wikipedia/commons/6/6d/test.ogg"))
         assertTrue(SakinahSecurityPolicy.isTrustedHttpsUrl("https://creativecommons.org/publicdomain/zero/1.0/"))
 
+        assertTrue(SakinahSecurityPolicy.isTrustedHttpsUrl("https://shamela.ws:443/book/6910"))
+
         assertFalse(SakinahSecurityPolicy.isTrustedHttpsUrl("http://qurancomplex.gov.sa/"))
         assertFalse(SakinahSecurityPolicy.isTrustedHttpsUrl("https://ads.example.com/tracker"))
+        assertFalse(SakinahSecurityPolicy.isTrustedHttpsUrl("https://user@shamela.ws/book/6910"))
+        assertFalse(SakinahSecurityPolicy.isTrustedHttpsUrl("https://shamela.ws:8443/book/6910"))
         assertFalse(SakinahSecurityPolicy.isTrustedHttpsUrl("javascript:alert(1)"))
     }
 

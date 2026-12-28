@@ -45,6 +45,8 @@ object SakinahSecurityPolicy {
         return runCatching {
             val uri = URI(trimmed)
             val host = uri.host?.lowercase() ?: return false
+            if (uri.userInfo != null) return false
+            if (uri.port != -1 && uri.port != 443) return false
             val allHosts = if (extraAllowedHosts.isEmpty()) {
                 DEFAULT_ALLOWED_HOSTS
             } else {

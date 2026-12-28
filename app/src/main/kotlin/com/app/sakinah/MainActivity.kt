@@ -1,5 +1,6 @@
 package com.app.sakinah
 
+import android.content.Intent
 import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -84,11 +85,16 @@ import com.app.sakinah.ui.screens.SearchScreen
 import com.app.sakinah.ui.screens.SectionDetailScreen
 import com.app.sakinah.ui.screens.ShamelaReaderScreen
 import com.app.sakinah.ui.screens.TasbihScreen
+import kotlinx.coroutines.flow.MutableStateFlow
 
 class MainActivity : ComponentActivity() {
+    private val pendingDeepLinkRoute = MutableStateFlow<String?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
+
+        handleIncomingIntent(intent)
 
         val vm = ViewModelProvider(this)[SakinahViewModel::class.java]
         splashScreen.setKeepOnScreenCondition { !vm.isSettingsHydrated.value }
@@ -98,14 +104,37 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             val settings by vm.settings.collectAsState()
+            val uiExtras by vm.uiExtras.collectAsState()
+            val deepLinkRoute by pendingDeepLinkRoute.collectAsState()
 
             LaunchedEffect(settings.themeMode) {
                 applyWindowThemeChrome(settings.themeMode)
             }
 
-            SakinahAppTheme(themeMode = settings.themeMode) {
-                SakinahRootShell(vm = vm)
+            SakinahAppTheme(
+                themeMode = settings.themeMode,
+                amoledGlassOverride = uiExtras.amoledGlassEffects,
+                useArabicIndicNumerals = uiExtras.useArabicIndicNumerals,
+            ) {
+                SakinahRootShell(
+                    vm = vm,
+                    pendingDeepLinkRoute = deepLinkRoute,
+                    onConsumeDeepLink = { pendingDeepLinkRoute.value = null },
+                )
             }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleIncomingIntent(intent)
+    }
+
+    private fun handleIncomingIntent(intent: Intent?) {
+        val route = SakinahDomainLogic.parseDeepLinkRoute(intent?.dataString)
+        if (route != null) {
+            pendingDeepLinkRoute.value = route
         }
     }
 
@@ -128,11 +157,27 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun SakinahRootShell(vm: SakinahViewModel) {
+private fun SakinahRootShell(
+    vm: SakinahViewModel,
+    pendingDeepLinkRoute: String? = null,
+    onConsumeDeepLink: () -> Unit = {},
+) {
     val c = SakinahTheme.colors
     val navController = rememberNavController()
     val backStack by navController.currentBackStackEntryAsState()
     val currentRoute = backStack?.destination?.route ?: SakinahMainTab.HOME.route
+
+    LaunchedEffect(pendingDeepLinkRoute) {
+        val target = pendingDeepLinkRoute ?: return@LaunchedEffect
+        if (SakinahDomainLogic.isSafeInternalRoute(target)) {
+            runCatching {
+                navController.navigate(target) {
+                    launchSingleTop = true
+                }
+            }
+        }
+        onConsumeDeepLink()
+    }
     val audioState by vm.audioState.collectAsState()
     val topLevelRoutes = SakinahMainTab.entries.map { it.route }.toSet()
     val modalRoutes = setOf("search")
@@ -384,7 +429,11 @@ private fun SakinahRootShell(vm: SakinahViewModel) {
                     SavedScreen(
                         vm = vm,
                         onBack = { navController.popBackStack() },
-                        onOpenRoute = { route -> navController.navigate(route) },
+                        onOpenRoute = { route ->
+                            if (SakinahDomainLogic.isSafeInternalRoute(route)) {
+                                runCatching { navController.navigate(route) }
+                            }
+                        },
                     )
                 }
 

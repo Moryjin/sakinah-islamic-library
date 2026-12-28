@@ -146,4 +146,15 @@ class PrayerAndShamelaUnitTest {
         val hijri = SakinahKhatmahAndSolarEngine.approximateHijriDateAr(2026, 12, 8)
         assertTrue("Expected Arabic Hijri suffix هـ, got: $hijri", hijri.endsWith("هـ"))
     }
+
+    @Test
+    fun shamelaEntityDecoderHandlesSupplementaryUnicodeAndTrustedHttpDisablesSslDowngrade() {
+        assertEquals("📖", ShamelaHtmlParser.decodeHtmlEntities("&#128214;"))
+        assertEquals("📖", ShamelaHtmlParser.decodeHtmlEntities("&#x1F4D6;"))
+        assertEquals("&#99999999;", ShamelaHtmlParser.decodeHtmlEntities("&#99999999;"))
+
+        val client = SakinahTrustedHttp.newClient()
+        assertTrue(!client.followSslRedirects)
+        assertTrue(client.networkInterceptors.isNotEmpty())
+    }
 }

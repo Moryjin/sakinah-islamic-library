@@ -137,21 +137,27 @@ fun PrayerAndQiblaScreen(
     }
     val activeMethod = PrayerCalculationMethod.fromId(settings.prayerMethodId)
 
-    // Tick every 30s to keep next-prayer countdown fresh
+    // Tick every 30s to keep next-prayer countdown and midnight date rollover fresh
     var nowMinuteOfDay by remember {
         val cal = Calendar.getInstance()
         mutableIntStateOf(cal.get(Calendar.HOUR_OF_DAY) * 60 + cal.get(Calendar.MINUTE))
+    }
+    var currentDateKey by remember {
+        val cal = Calendar.getInstance()
+        mutableIntStateOf(cal.get(Calendar.YEAR) * 1000 + cal.get(Calendar.DAY_OF_YEAR))
     }
     LaunchedEffect(Unit) {
         while (true) {
             val cal = Calendar.getInstance()
             nowMinuteOfDay = cal.get(Calendar.HOUR_OF_DAY) * 60 + cal.get(Calendar.MINUTE)
+            val newDateKey = cal.get(Calendar.YEAR) * 1000 + cal.get(Calendar.DAY_OF_YEAR)
+            if (newDateKey != currentDateKey) currentDateKey = newDateKey
             delay(30_000L)
         }
     }
 
-    val calToday = remember { Calendar.getInstance() }
-    val prayerDay = remember(activeLat, activeLon, activeTzHours, activeMethod, settings.asrHanafi) {
+    val prayerDay = remember(currentDateKey, activeLat, activeLon, activeTzHours, activeMethod, settings.asrHanafi) {
+        val calToday = Calendar.getInstance()
         PrayerAndQiblaEngine.computePrayerTimes(
             year = calToday.get(Calendar.YEAR),
             month = calToday.get(Calendar.MONTH) + 1,
@@ -177,7 +183,8 @@ fun PrayerAndQiblaScreen(
             ishaMin = prayerDay.ishaMinutes,
         )
     }
-    val hijriDateLabel = remember {
+    val hijriDateLabel = remember(currentDateKey) {
+        val calToday = Calendar.getInstance()
         SakinahKhatmahAndSolarEngine.approximateHijriDateAr(
             calToday.get(Calendar.YEAR),
             calToday.get(Calendar.MONTH) + 1,

@@ -5,6 +5,8 @@ import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.toArgb
 import com.app.sakinah.core.model.SakinahThemeMode
 import com.app.sakinah.core.security.SakinahSecurityPolicy
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -17,6 +19,30 @@ class SakinahThemeContrastUnitTest {
             opaqueFg.toArgb().toLong() and 0xFFFFFFFFL,
             opaqueBg.toArgb().toLong() and 0xFFFFFFFFL,
         )
+    }
+
+    @Test
+    fun persistedThemeModesMapCleanlyToBaseThemesAndGlassToggle() {
+        assertEquals(SakinahResolvedTheme(SakinahBaseTheme.PARCHMENT, false), resolveSakinahTheme(SakinahThemeMode.LIGHT))
+        assertEquals(SakinahResolvedTheme(SakinahBaseTheme.PARCHMENT, true), resolveSakinahTheme(SakinahThemeMode.LIQUID_GLASS_LIGHT))
+        assertEquals(SakinahResolvedTheme(SakinahBaseTheme.MIHRAB, false), resolveSakinahTheme(SakinahThemeMode.DARK))
+        assertEquals(SakinahResolvedTheme(SakinahBaseTheme.MIHRAB, true), resolveSakinahTheme(SakinahThemeMode.LIQUID_GLASS_DARK))
+        assertEquals(SakinahResolvedTheme(SakinahBaseTheme.AMOLED, false), resolveSakinahTheme(SakinahThemeMode.AMOLED))
+        assertEquals(SakinahResolvedTheme(SakinahBaseTheme.AMOLED, true), resolveSakinahTheme(SakinahThemeMode.AMOLED, amoledGlassOverride = true))
+
+        assertEquals(SakinahThemeMode.LIGHT, toPersistedThemeMode(SakinahBaseTheme.PARCHMENT, false))
+        assertEquals(SakinahThemeMode.LIQUID_GLASS_LIGHT, toPersistedThemeMode(SakinahBaseTheme.PARCHMENT, true))
+        assertEquals(SakinahThemeMode.DARK, toPersistedThemeMode(SakinahBaseTheme.MIHRAB, false))
+        assertEquals(SakinahThemeMode.LIQUID_GLASS_DARK, toPersistedThemeMode(SakinahBaseTheme.MIHRAB, true))
+        assertEquals(SakinahThemeMode.AMOLED, toPersistedThemeMode(SakinahBaseTheme.AMOLED, false))
+
+        // Reading surfaces are ALWAYS opaque regardless of glass effects
+        SakinahThemeMode.entries.forEach { mode ->
+            val c = sakinahColorsFor(mode)
+            assertEquals("Background must stay opaque for $mode", 1f, c.background.alpha, 0.001f)
+            assertEquals("Content surface must stay opaque for $mode", 1f, c.surface.alpha, 0.001f)
+            assertEquals("Elevated surface must stay opaque for $mode", 1f, c.surfaceElevated.alpha, 0.001f)
+        }
     }
 
     @Test
@@ -68,5 +94,26 @@ class SakinahThemeContrastUnitTest {
                 )
             }
         }
+    }
+
+    @Test
+    fun allReadingSurfacesIncludingSepiaMeetWcagAa() {
+        SakinahReadingSurface.entries.forEach { surface ->
+            val p = readingPaletteFor(surface)
+            assertTrue("$surface ink/pageSurface", contrast(p.ink, p.pageSurface, p.background) >= 12.0)
+            assertTrue("$surface muted/pageSurface", contrast(p.muted, p.pageSurface, p.background) >= 4.5)
+            assertTrue("$surface primary/pageSurface", contrast(p.primary, p.pageSurface, p.background) >= 4.5)
+            assertTrue("$surface gold/pageSurface", contrast(p.gold, p.pageSurface, p.background) >= 4.5)
+            assertTrue("$surface gold/goldSoft", contrast(p.gold, p.goldSoft, p.background) >= 4.5)
+            assertTrue("$surface borderInteractive/pageSurface", contrast(p.borderInteractive, p.pageSurface, p.background) >= 3.0)
+        }
+    }
+
+    @Test
+    fun arabicIndicDigitFormatterConvertsBidirectionally() {
+        assertEquals("صفحة ١٢٣ من ٦٠٤", "صفحة 123 من 604".formatSakinahDigits(useArabicIndic = true))
+        assertEquals("صفحة 123 من 604", "صفحة ١٢٣ من ٦٠٤".formatSakinahDigits(useArabicIndic = false))
+        assertFalse(resolveSakinahTheme(SakinahThemeMode.LIGHT).glassEffectsEnabled)
+        assertTrue(resolveSakinahTheme(SakinahThemeMode.LIQUID_GLASS_DARK).glassEffectsEnabled)
     }
 }

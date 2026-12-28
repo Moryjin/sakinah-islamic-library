@@ -64,6 +64,44 @@ class SakinahAppUnitTest {
         val reverted = SakinahDomainLogic.toggleDailyWard(completed, "2026-12-07")
         assertFalse(reverted.dailyWardCompletedToday)
         assertEquals(4, reverted.dailyWardStreak)
+
+        // Re-toggling ON the same day restores the streak cleanly instead of losing a day
+        val retoggled = SakinahDomainLogic.toggleDailyWard(reverted, "2026-12-07")
+        assertTrue(retoggled.dailyWardCompletedToday)
+        assertEquals(5, retoggled.dailyWardStreak)
+
+        // Multi-day gap resets streak cleanly to 1
+        val afterGap = SakinahDomainLogic.toggleDailyWard(retoggled, "2026-12-15")
+        assertTrue(afterGap.dailyWardCompletedToday)
+        assertEquals(1, afterGap.dailyWardStreak)
+
+        // Year boundary consecutive day increments cleanly
+        val dec31 = ReadingSettings(dailyWardCompletedToday = true, dailyWardDateKey = "2026-12-31", dailyWardStreak = 9)
+        val jan1 = SakinahDomainLogic.toggleDailyWard(dec31, "2027-01-01")
+        assertEquals(10, jan1.dailyWardStreak)
+    }
+
+    @Test
+    fun `internal route validator and deep link parser accept only valid sakinah routes`() {
+        assertTrue(SakinahDomainLogic.isSafeInternalRoute("home"))
+        assertTrue(SakinahDomainLogic.isSafeInternalRoute("quran/18"))
+        assertTrue(SakinahDomainLogic.isSafeInternalRoute("hadith/bukhari/1"))
+        assertTrue(SakinahDomainLogic.isSafeInternalRoute("shamela/6910/12"))
+        assertTrue(SakinahDomainLogic.isSafeInternalRoute("reader/hadith-niyyah"))
+
+        assertFalse(SakinahDomainLogic.isSafeInternalRoute(""))
+        assertFalse(SakinahDomainLogic.isSafeInternalRoute("quran/115"))
+        assertFalse(SakinahDomainLogic.isSafeInternalRoute("quran/0"))
+        assertFalse(SakinahDomainLogic.isSafeInternalRoute("hadith/unknown/1"))
+        assertFalse(SakinahDomainLogic.isSafeInternalRoute("https://evil.example/x"))
+        assertFalse(SakinahDomainLogic.isSafeInternalRoute("../settings"))
+
+        assertEquals("quran/18", SakinahDomainLogic.parseDeepLinkRoute("sakinah://quran/18"))
+        assertEquals("shamela/6910/1", SakinahDomainLogic.parseDeepLinkRoute("sakinah://shamela/6910"))
+        assertEquals("shamela/6910/42", SakinahDomainLogic.parseDeepLinkRoute("sakinah://shamela/6910/42?ref=share"))
+        assertEquals("prayer", SakinahDomainLogic.parseDeepLinkRoute("sakinah://prayer"))
+        assertEquals(null, SakinahDomainLogic.parseDeepLinkRoute("https://sakinah.app/quran/18"))
+        assertEquals(null, SakinahDomainLogic.parseDeepLinkRoute("sakinah://quran/999"))
     }
 
     @Test
@@ -135,10 +173,10 @@ class SakinahAppUnitTest {
         assertFalse(SakinahLaunchThemeCache.isDarkTheme(com.app.sakinah.core.model.SakinahThemeMode.LIGHT))
         assertFalse(SakinahLaunchThemeCache.isDarkTheme(com.app.sakinah.core.model.SakinahThemeMode.LIQUID_GLASS_LIGHT))
 
-        assertEquals(0xFF070F12.toInt(), SakinahLaunchThemeCache.windowBackgroundArgb(com.app.sakinah.core.model.SakinahThemeMode.LIQUID_GLASS_DARK))
+        assertEquals(0xFF0B1114.toInt(), SakinahLaunchThemeCache.windowBackgroundArgb(com.app.sakinah.core.model.SakinahThemeMode.LIQUID_GLASS_DARK))
         assertEquals(0xFFF5EFE4.toInt(), SakinahLaunchThemeCache.windowBackgroundArgb(com.app.sakinah.core.model.SakinahThemeMode.LIGHT))
         assertEquals(0xFF0B1114.toInt(), SakinahLaunchThemeCache.windowBackgroundArgb(com.app.sakinah.core.model.SakinahThemeMode.DARK))
         assertEquals(0xFF050708.toInt(), SakinahLaunchThemeCache.windowBackgroundArgb(com.app.sakinah.core.model.SakinahThemeMode.AMOLED))
-        assertEquals(0xFFECF2F0.toInt(), SakinahLaunchThemeCache.windowBackgroundArgb(com.app.sakinah.core.model.SakinahThemeMode.LIQUID_GLASS_LIGHT))
+        assertEquals(0xFFF5EFE4.toInt(), SakinahLaunchThemeCache.windowBackgroundArgb(com.app.sakinah.core.model.SakinahThemeMode.LIQUID_GLASS_LIGHT))
     }
 }

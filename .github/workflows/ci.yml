@@ -45,9 +45,9 @@ jobs:
           fi
           echo "Manifest privacy & 0% AI policy verified."
 
-      - name: Run Multi-Module Unit Tests (Security, Data Integrity, App Logic)
+      - name: Run Multi-Module Unit Tests (Security, Data Integrity, UI Contrast, App Logic)
         run: |
-          ./gradlew :core:model:test :core:security:test :core:database:testDebugUnitTest :core:data:testDebugUnitTest :app:testDebugUnitTest --stacktrace
+          ./gradlew :core:model:test :core:security:test :core:database:testDebugUnitTest :core:data:testDebugUnitTest :core:ui:testDebugUnitTest :app:testDebugUnitTest --stacktrace
 
       - name: Decode Permanent Release Signing Keystore
         env:

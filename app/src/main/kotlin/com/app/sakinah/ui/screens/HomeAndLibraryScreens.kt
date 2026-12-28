@@ -24,6 +24,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.BookmarkBorder
@@ -32,7 +33,6 @@ import androidx.compose.material.icons.rounded.CloudDone
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.GraphicEq
-import androidx.compose.material.icons.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.RadioButtonUnchecked
 import androidx.compose.material.icons.rounded.Schedule
@@ -87,7 +87,11 @@ import com.app.sakinah.core.ui.components.SakinahTopBar
 import com.app.sakinah.core.ui.components.openTrustedExternalUrl
 import com.app.sakinah.core.ui.theme.LocalSakinahBottomInset
 import com.app.sakinah.core.ui.theme.SakinahTheme
+import com.app.sakinah.core.ui.theme.defaultReadingSurfaceFor
 import com.app.sakinah.core.ui.theme.parseSectionColor
+import com.app.sakinah.core.ui.theme.readingPaletteFor
+import com.app.sakinah.core.ui.theme.resolveSakinahTheme
+import com.app.sakinah.core.ui.theme.sakinahScriptureTextStyle
 import com.app.sakinah.core.ui.R as UiR
 
 @Composable
@@ -703,7 +707,7 @@ fun LibraryScreen(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Text(entry.title, style = MaterialTheme.typography.titleMedium, color = c.foreground, modifier = Modifier.weight(1f))
-                            Icon(Icons.Rounded.OpenInNew, contentDescription = null, tint = c.primary, modifier = Modifier.size(18.dp))
+                            Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null, tint = c.primary, modifier = Modifier.size(18.dp))
                         }
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(entry.description, style = MaterialTheme.typography.bodySmall, color = c.muted)
@@ -751,7 +755,7 @@ fun SectionDetailScreen(
                                 onClick = { openTrustedExternalUrl(context, catalog.catalogUrl) },
                                 border = BorderStroke(1.dp, c.primary),
                             ) {
-                                Icon(Icons.Rounded.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp), tint = c.primary)
+                                Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp), tint = c.primary)
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(catalog.catalogLabel, color = c.primary)
                             }
@@ -792,10 +796,14 @@ fun ReaderScreen(
     val context = LocalContext.current
     val item = remember(itemId) { vm.findItemById(itemId) }
     val settings by vm.settings.collectAsState()
+    val uiExtras by vm.uiExtras.collectAsState()
     val bookmarks by vm.bookmarks.collectAsState()
     val downloadTasks by vm.downloadTasks.collectAsState()
     val savedDownloads by vm.savedDownloads.collectAsState()
     val isBookmarked = bookmarks.any { it.id == itemId }
+    val resolvedTheme = resolveSakinahTheme(settings.themeMode, uiExtras.amoledGlassEffects)
+    val activeReadingSurface = uiExtras.readingSurfaceOverride ?: defaultReadingSurfaceFor(resolvedTheme.baseTheme)
+    val readPalette = readingPaletteFor(activeReadingSurface)
 
     Column(modifier = Modifier.fillMaxSize()) {
         SakinahTopBar(
@@ -846,18 +854,22 @@ fun ReaderScreen(
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             item {
-                SakinahCard(contentPadding = PaddingValues(20.dp)) {
+                SakinahCard(
+                    containerColor = readPalette.pageSurface,
+                    borderColor = readPalette.border,
+                    contentPadding = PaddingValues(20.dp),
+                ) {
                     if (item.subtitle.isNotBlank()) {
-                        Text(item.subtitle, style = MaterialTheme.typography.titleSmall, color = c.primary)
+                        Text(item.subtitle, style = MaterialTheme.typography.titleSmall, color = readPalette.primary)
                         Spacer(modifier = Modifier.height(10.dp))
                     }
                     Text(
                         text = item.body,
-                        style = MaterialTheme.typography.bodyLarge.copy(
-                            fontSize = settings.fontSizeSp.sp,
-                            lineHeight = (settings.fontSizeSp * settings.lineHeightMultiplier).sp,
+                        style = sakinahScriptureTextStyle(
+                            fontSizeSp = settings.fontSizeSp,
+                            lineHeightMultiplier = (settings.lineHeightMultiplier + 0.10f).coerceIn(1.65f, 2.25f),
                         ),
-                        color = c.foreground,
+                        color = readPalette.ink,
                     )
                 }
             }

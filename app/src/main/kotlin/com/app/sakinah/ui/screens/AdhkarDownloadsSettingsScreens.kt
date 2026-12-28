@@ -21,6 +21,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.CloudDone
 import androidx.compose.material.icons.rounded.Delete
@@ -29,7 +30,6 @@ import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.NotificationsActive
-import androidx.compose.material.icons.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
@@ -60,7 +60,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -74,7 +76,6 @@ import com.app.sakinah.core.model.AdhkarCategory
 import com.app.sakinah.core.model.DownloadPackId
 import com.app.sakinah.core.model.DownloadStatus
 import com.app.sakinah.core.model.OnlineDhikr
-import com.app.sakinah.core.model.SakinahThemeMode
 import com.app.sakinah.core.model.formatByteSize
 import com.app.sakinah.core.ui.components.SakinahCard
 import com.app.sakinah.core.ui.components.SakinahEmptyState
@@ -83,7 +84,14 @@ import com.app.sakinah.core.ui.components.SakinahStatusChip
 import com.app.sakinah.core.ui.components.SakinahTopBar
 import com.app.sakinah.core.ui.components.openTrustedExternalUrl
 import com.app.sakinah.core.ui.theme.LocalSakinahBottomInset
+import com.app.sakinah.core.ui.theme.SakinahBaseTheme
+import com.app.sakinah.core.ui.theme.SakinahReadingSurface
 import com.app.sakinah.core.ui.theme.SakinahTheme
+import com.app.sakinah.core.ui.theme.defaultReadingSurfaceFor
+import com.app.sakinah.core.ui.theme.readingPaletteFor
+import com.app.sakinah.core.ui.theme.resolveSakinahTheme
+import com.app.sakinah.core.ui.theme.sakinahQuranTextStyle
+import com.app.sakinah.core.ui.theme.toSakinahDigits
 
 @Composable
 fun AdhkarScreen(
@@ -529,7 +537,7 @@ fun DownloadsScreen(
                     Text(pack.title, style = MaterialTheme.typography.titleMedium, color = c.foreground)
                     Text(pack.subtitle, style = MaterialTheme.typography.bodySmall, color = c.muted)
                     val taskError = task?.error
-                    if (isDownloading && task != null) {
+                    if (task != null && isDownloading) {
                         Spacer(modifier = Modifier.height(10.dp))
                         LinearProgressIndicator(
                             progress = { task.progress },
@@ -647,6 +655,10 @@ fun ReadingSettingsScreen(
 ) {
     val c = SakinahTheme.colors
     val settings by vm.settings.collectAsState()
+    val uiExtras by vm.uiExtras.collectAsState()
+    val resolvedTheme = resolveSakinahTheme(settings.themeMode, uiExtras.amoledGlassEffects)
+    val activeReadingSurface = uiExtras.readingSurfaceOverride ?: defaultReadingSurfaceFor(resolvedTheme.baseTheme)
+    val readPalette = readingPaletteFor(activeReadingSurface)
     val notifPermLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
     fun ensureNotifPermission() {
@@ -663,65 +675,93 @@ fun ReadingSettingsScreen(
             contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = bottomInset),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            // Theme Mode Switcher (Liquid Glass Dark & Light + Classic Modes)
+            // Base Theme + Optional Glass Chrome + Reading Surface + Numerals
             item {
                 SakinahCard {
-                    Text("مظهر الزجاج السائل (Liquid Glass)", style = MaterialTheme.typography.titleMedium, color = c.foreground)
+                    Text("مظهر التطبيق الأساسي", style = MaterialTheme.typography.titleMedium, color = c.foreground)
                     Spacer(modifier = Modifier.height(8.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         listOf(
-                            SakinahThemeMode.LIQUID_GLASS_DARK to "زجاج سائل مظلم",
-                            SakinahThemeMode.LIQUID_GLASS_LIGHT to "زجاج سائل نهاري",
-                        ).forEach { (mode, label) ->
-                            val selected = settings.themeMode == mode
+                            SakinahBaseTheme.PARCHMENT to "رقّ (نهاري)",
+                            SakinahBaseTheme.MIHRAB to "محراب (داكن)",
+                            SakinahBaseTheme.AMOLED to "AMOLED",
+                        ).forEach { (base, label) ->
+                            val selected = resolvedTheme.baseTheme == base
                             if (selected) {
                                 Button(
-                                    onClick = { vm.setThemeMode(mode) },
+                                    onClick = { vm.setBaseTheme(base) },
                                     colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = c.onPrimary),
                                     modifier = Modifier.weight(1f),
-                                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp),
+                                    contentPadding = PaddingValues(horizontal = 6.dp, vertical = 10.dp),
                                 ) {
                                     Text(label, style = MaterialTheme.typography.labelMedium)
                                 }
                             } else {
                                 OutlinedButton(
-                                    onClick = { vm.setThemeMode(mode) },
+                                    onClick = { vm.setBaseTheme(base) },
                                     border = BorderStroke(1.dp, c.borderInteractive),
                                     modifier = Modifier.weight(1f),
-                                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp),
+                                    contentPadding = PaddingValues(horizontal = 6.dp, vertical = 10.dp),
                                 ) {
                                     Text(label, style = MaterialTheme.typography.labelMedium, color = c.foreground)
                                 }
                             }
                         }
                     }
-                    Spacer(modifier = Modifier.height(12.dp))
-                    Text("المظاهر الكلاسيكية", style = MaterialTheme.typography.labelLarge, color = c.muted)
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf(
-                            SakinahThemeMode.LIGHT to "رقّ الأندلس",
-                            SakinahThemeMode.DARK to "سكون المحراب",
-                            SakinahThemeMode.AMOLED to "ليلة السكينة",
-                        ).forEach { (mode, label) ->
-                            val selected = settings.themeMode == mode
+                    Spacer(modifier = Modifier.height(10.dp))
+                    ReminderToggleRow(
+                        label = "تأثير الزجاج السائل لشريط التنقل والمشغّل",
+                        checked = resolvedTheme.glassEffectsEnabled,
+                        onCheckedChange = { vm.setGlassEffectsEnabled(it) },
+                    )
+                    ReminderToggleRow(
+                        label = "استخدام الأرقام العربية الهندية (٠١٢٣)",
+                        checked = uiExtras.useArabicIndicNumerals,
+                        onCheckedChange = { vm.setUseArabicIndicNumerals(it) },
+                    )
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Text("سطح القراءة المخصص (للمصحف والحديث والشاملة)", style = MaterialTheme.typography.titleSmall, color = c.foreground)
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        val autoSelected = uiExtras.readingSurfaceOverride == null
+                        if (autoSelected) {
+                            Button(
+                                onClick = { vm.setReadingSurface(null) },
+                                colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = c.onPrimary),
+                                modifier = Modifier.weight(1f),
+                                contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
+                            ) {
+                                Text("تلقائي", style = MaterialTheme.typography.labelSmall)
+                            }
+                        } else {
+                            OutlinedButton(
+                                onClick = { vm.setReadingSurface(null) },
+                                border = BorderStroke(1.dp, c.borderInteractive),
+                                modifier = Modifier.weight(1f),
+                                contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
+                            ) {
+                                Text("تلقائي", style = MaterialTheme.typography.labelSmall, color = c.foreground)
+                            }
+                        }
+                        SakinahReadingSurface.entries.forEach { surface ->
+                            val selected = uiExtras.readingSurfaceOverride == surface
                             if (selected) {
                                 Button(
-                                    onClick = { vm.setThemeMode(mode) },
+                                    onClick = { vm.setReadingSurface(surface) },
                                     colors = ButtonDefaults.buttonColors(containerColor = c.primary, contentColor = c.onPrimary),
                                     modifier = Modifier.weight(1f),
-                                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp),
+                                    contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
                                 ) {
-                                    Text(label, style = MaterialTheme.typography.labelMedium)
+                                    Text(surface.arabicLabel, style = MaterialTheme.typography.labelSmall)
                                 }
                             } else {
                                 OutlinedButton(
-                                    onClick = { vm.setThemeMode(mode) },
+                                    onClick = { vm.setReadingSurface(surface) },
                                     border = BorderStroke(1.dp, c.borderInteractive),
                                     modifier = Modifier.weight(1f),
-                                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp),
+                                    contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp),
                                 ) {
-                                    Text(label, style = MaterialTheme.typography.labelMedium, color = c.foreground)
+                                    Text(surface.arabicLabel, style = MaterialTheme.typography.labelSmall, color = c.foreground)
                                 }
                             }
                         }
@@ -732,7 +772,7 @@ fun ReadingSettingsScreen(
             // Font Size & Line Height Live Preview
             item {
                 SakinahCard {
-                    Text("حجم الخط: ${settings.fontSizeSp.toInt()} sp", style = MaterialTheme.typography.titleSmall, color = c.foreground)
+                    Text("حجم الخط: ${settings.fontSizeSp.toInt().toSakinahDigits()} sp", style = MaterialTheme.typography.titleSmall, color = c.foreground)
                     Slider(
                         value = settings.fontSizeSp,
                         onValueChange = { vm.setFontSize(it) },
@@ -740,7 +780,7 @@ fun ReadingSettingsScreen(
                         colors = SliderDefaults.colors(thumbColor = c.primary, activeTrackColor = c.primary),
                     )
                     Text(
-                        text = "تباعد الأسطر: ${String.format(java.util.Locale.US, "%.2f", settings.lineHeightMultiplier)}x",
+                        text = "تباعد الأسطر: ${String.format(java.util.Locale.US, "%.2f", settings.lineHeightMultiplier).toSakinahDigits()}x",
                         style = MaterialTheme.typography.titleSmall,
                         color = c.foreground,
                     )
@@ -751,14 +791,18 @@ fun ReadingSettingsScreen(
                         colors = SliderDefaults.colors(thumbColor = c.primary, activeTrackColor = c.primary),
                     )
                     Spacer(modifier = Modifier.height(8.dp))
-                    SakinahCard(containerColor = c.surfaceTint.copy(alpha = 0.45f), contentPadding = PaddingValues(14.dp)) {
+                    SakinahCard(
+                        containerColor = readPalette.pageSurface,
+                        borderColor = readPalette.border,
+                        contentPadding = PaddingValues(14.dp),
+                    ) {
                         Text(
-                            text = "﴿أَلَا بِذِكْرِ ٱللَّهِ تَطْمَئِنُّ ٱلْقُلُوبُ﴾ — معاينة حية لراحة القراءة.",
-                            style = MaterialTheme.typography.bodyLarge.copy(
-                                fontSize = settings.fontSizeSp.sp,
-                                lineHeight = (settings.fontSizeSp * settings.lineHeightMultiplier).sp,
+                            text = "﴿أَلَا بِذِكْرِ ٱللَّهِ تَطْمَئِنُّ ٱلْقُلُوبُ﴾",
+                            style = sakinahQuranTextStyle(
+                                fontSizeSp = settings.fontSizeSp + 2f,
+                                lineHeightMultiplier = (settings.lineHeightMultiplier + 0.25f).coerceIn(1.95f, 2.35f),
                             ),
-                            color = c.foreground,
+                            color = readPalette.ink,
                         )
                     }
                 }
@@ -801,14 +845,18 @@ fun ReadingSettingsScreen(
                     contract = ActivityResultContracts.CreateDocument("application/json"),
                 ) { uri ->
                     if (uri == null) return@rememberLauncherForActivityResult
-                    runCatching {
-                        val payload = vm.exportBackupJson()
-                        backupContext.contentResolver.openOutputStream(uri)?.use { out ->
-                            out.write(payload.toByteArray(Charsets.UTF_8))
-                        } ?: error("تعذر حفظ الملف")
-                        backupStatus = "تم حفظ نسخة المحفوظات والتقدم بنجاح."
-                    }.onFailure {
-                        backupStatus = "تعذر حفظ النسخة الاحتياطية."
+                    backupScope.launch {
+                        runCatching {
+                            val payload = vm.exportBackupJson()
+                            withContext(Dispatchers.IO) {
+                                backupContext.contentResolver.openOutputStream(uri)?.use { out ->
+                                    out.write(payload.toByteArray(Charsets.UTF_8))
+                                } ?: error("تعذر حفظ الملف")
+                            }
+                            backupStatus = "تم حفظ نسخة المحفوظات والتقدم بنجاح."
+                        }.onFailure {
+                            backupStatus = "تعذر حفظ النسخة الاحتياطية."
+                        }
                     }
                 }
                 val importBackupLauncher = rememberLauncherForActivityResult(
@@ -817,11 +865,13 @@ fun ReadingSettingsScreen(
                     if (uri == null) return@rememberLauncherForActivityResult
                     backupScope.launch {
                         runCatching {
-                            val raw = backupContext.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
-                                ?: error("الملف فارغ")
+                            val raw = withContext(Dispatchers.IO) {
+                                backupContext.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
+                                    ?: error("الملف فارغ")
+                            }
                             vm.importBackupJson(raw).getOrThrow()
                         }.onSuccess { count ->
-                            backupStatus = "تمت استعادة المحفوظات والإعدادات بنجاح ($count عنصر)."
+                            backupStatus = "تمت استعادة المحفوظات والإعدادات بنجاح ($count عنصر موثّق)."
                         }.onFailure {
                             backupStatus = "تعذرت قراءة ملف النسخة الاحتياطية."
                         }
@@ -931,7 +981,7 @@ fun MethodologyAndSourcesScreen(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(src.name, style = MaterialTheme.typography.titleSmall, color = c.foreground, modifier = Modifier.weight(1f))
-                        Icon(Icons.Rounded.OpenInNew, contentDescription = null, tint = c.primary, modifier = Modifier.size(18.dp))
+                        Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null, tint = c.primary, modifier = Modifier.size(18.dp))
                     }
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(src.scope, style = MaterialTheme.typography.bodySmall, color = c.muted)

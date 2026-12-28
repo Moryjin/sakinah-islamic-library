@@ -8,7 +8,9 @@ import com.app.sakinah.audio.SakinahAudioPlayer
 import com.app.sakinah.core.data.SakinahDownloadManager
 import com.app.sakinah.core.data.SakinahLibraryLoader
 import com.app.sakinah.core.data.SakinahOnlineRepository
+import com.app.sakinah.core.data.ShamelaHtmlParser
 import com.app.sakinah.core.data.ShamelaReaderRepository
+import com.app.sakinah.core.security.SakinahSecurityPolicy
 import com.app.sakinah.core.database.DownloadRecordEntity
 import com.app.sakinah.core.database.SakinahStorage
 import com.app.sakinah.core.model.BookmarkItem
@@ -23,6 +25,10 @@ import com.app.sakinah.core.model.ReadingSettings
 import com.app.sakinah.core.model.RecitationMeta
 import com.app.sakinah.core.model.SakinahLibraryBundle
 import com.app.sakinah.core.model.SakinahThemeMode
+import com.app.sakinah.core.ui.theme.SakinahBaseTheme
+import com.app.sakinah.core.ui.theme.SakinahReadingSurface
+import com.app.sakinah.core.ui.theme.resolveSakinahTheme
+import com.app.sakinah.core.ui.theme.toPersistedThemeMode
 import com.app.sakinah.reminders.SakinahReminderWorker
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -40,6 +46,8 @@ import java.util.Locale
 class SakinahViewModel(application: Application) : AndroidViewModel(application) {
     private val appContext = application.applicationContext
     val storage = SakinahStorage(appContext)
+    val uiExtrasPrefs = SakinahUiExtraPrefs(appContext)
+    val uiExtras: StateFlow<SakinahUiExtras> = uiExtrasPrefs.state
     val onlineRepo = SakinahOnlineRepository(storage, appContext.filesDir)
     val shamelaRepo = ShamelaReaderRepository(appContext.filesDir)
     val downloadManager = SakinahDownloadManager(appContext, storage)
@@ -98,6 +106,30 @@ class SakinahViewModel(application: Application) : AndroidViewModel(application)
     fun setThemeMode(mode: SakinahThemeMode) {
         SakinahLaunchThemeCache.writeThemeMode(appContext, mode)
         viewModelScope.launch { storage.updateSettings { it.copy(themeMode = mode) } }
+    }
+
+    fun setBaseTheme(baseTheme: SakinahBaseTheme) {
+        val currentResolved = resolveSakinahTheme(settings.value.themeMode, uiExtras.value.amoledGlassEffects)
+        val persisted = toPersistedThemeMode(baseTheme, currentResolved.glassEffectsEnabled)
+        setThemeMode(persisted)
+    }
+
+    fun setGlassEffectsEnabled(enabled: Boolean) {
+        val currentResolved = resolveSakinahTheme(settings.value.themeMode, uiExtras.value.amoledGlassEffects)
+        if (currentResolved.baseTheme == SakinahBaseTheme.AMOLED) {
+            uiExtrasPrefs.setAmoledGlassEffects(enabled)
+        } else {
+            val persisted = toPersistedThemeMode(currentResolved.baseTheme, enabled)
+            setThemeMode(persisted)
+        }
+    }
+
+    fun setReadingSurface(surface: SakinahReadingSurface?) {
+        uiExtrasPrefs.setReadingSurface(surface)
+    }
+
+    fun setUseArabicIndicNumerals(enabled: Boolean) {
+        uiExtrasPrefs.setUseArabicIndicNumerals(enabled)
     }
 
     fun setFontSize(sp: Float) {
@@ -204,6 +236,8 @@ class SakinahViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun toggleMadhabBookBookmark(book: MadhabBookEntry) {
+        val shamelaId = ShamelaHtmlParser.extractBookId(book.sourceUrl)
+        val targetRoute = if (shamelaId != null) "shamela/$shamelaId/1" else "madhabs"
         viewModelScope.launch {
             storage.toggleBookmark(
                 BookmarkItem(
@@ -211,7 +245,7 @@ class SakinahViewModel(application: Application) : AndroidViewModel(application)
                     title = book.title,
                     subtitle = "${book.author} · ${book.school.title}",
                     kind = book.school.id,
-                    route = "madhabs",
+                    route = targetRoute,
                     sourceLabel = book.sourceSite,
                     sourceUrl = book.sourceUrl,
                 ),
@@ -237,38 +271,84 @@ class SakinahViewModel(application: Application) : AndroidViewModel(application)
 
     fun selectPrayerCity(city: CityPreset) {
         viewModelScope.launch {
+            var updated = settings.value
             storage.updateSettings {
-                it.copy(
+                val next = it.copy(
                     selectedCityId = city.id,
                     customLat = null,
                     customLon = null,
                     customLocationLabel = "",
                     prayerMethodId = city.defaultMethod.id,
                 )
+                updated = next
+                next
             }
-            SakinahPrayerWidget.syncAndRefresh(appContext, city.id, city.defaultMethod.id, settings.value.asrHanafi)
+            SakinahPrayerWidget.syncAndRefresh(
+                context = appContext,
+                cityId = updated.selectedCityId,
+                methodId = updated.prayerMethodId,
+                asrHanafi = updated.asrHanafi,
+            )
         }
     }
 
     fun setCustomGpsLocation(lat: Double, lon: Double, label: String) {
         viewModelScope.launch {
+            var updated = settings.value
             storage.updateSettings {
-                it.copy(customLat = lat, customLon = lon, customLocationLabel = label)
+                val next = it.copy(customLat = lat, customLon = lon, customLocationLabel = label)
+                updated = next
+                next
             }
+            SakinahPrayerWidget.syncAndRefresh(
+                context = appContext,
+                cityId = updated.selectedCityId,
+                methodId = updated.prayerMethodId,
+                asrHanafi = updated.asrHanafi,
+                customLat = updated.customLat,
+                customLon = updated.customLon,
+                customLabel = updated.customLocationLabel,
+            )
         }
     }
 
     fun setPrayerMethod(method: PrayerCalculationMethod) {
         viewModelScope.launch {
-            storage.updateSettings { it.copy(prayerMethodId = method.id) }
-            SakinahPrayerWidget.syncAndRefresh(appContext, settings.value.selectedCityId, method.id, settings.value.asrHanafi)
+            var updated = settings.value
+            storage.updateSettings {
+                val next = it.copy(prayerMethodId = method.id)
+                updated = next
+                next
+            }
+            SakinahPrayerWidget.syncAndRefresh(
+                context = appContext,
+                cityId = updated.selectedCityId,
+                methodId = updated.prayerMethodId,
+                asrHanafi = updated.asrHanafi,
+                customLat = updated.customLat,
+                customLon = updated.customLon,
+                customLabel = updated.customLocationLabel,
+            )
         }
     }
 
     fun setAsrHanafi(hanafi: Boolean) {
         viewModelScope.launch {
-            storage.updateSettings { it.copy(asrHanafi = hanafi) }
-            SakinahPrayerWidget.syncAndRefresh(appContext, settings.value.selectedCityId, settings.value.prayerMethodId, hanafi)
+            var updated = settings.value
+            storage.updateSettings {
+                val next = it.copy(asrHanafi = hanafi)
+                updated = next
+                next
+            }
+            SakinahPrayerWidget.syncAndRefresh(
+                context = appContext,
+                cityId = updated.selectedCityId,
+                methodId = updated.prayerMethodId,
+                asrHanafi = updated.asrHanafi,
+                customLat = updated.customLat,
+                customLon = updated.customLon,
+                customLabel = updated.customLocationLabel,
+            )
         }
     }
 
@@ -276,14 +356,32 @@ class SakinahViewModel(application: Application) : AndroidViewModel(application)
 
     suspend fun importBackupJson(rawJson: String): Result<Int> = runCatching {
         val snap = SakinahBackupEngine.decode(rawJson).getOrThrow()
+        val safeBookmarks = snap.bookmarks.filter { bm ->
+            SakinahSecurityPolicy.isTrustedHttpsUrl(bm.sourceUrl) &&
+                SakinahDomainLogic.isSafeInternalRoute(bm.route)
+        }
         storage.updateSettings { snap.settings }
-        snap.bookmarks.forEach { bm -> storage.upsertBookmark(bm) }
-        SakinahPrayerWidget.syncAndRefresh(appContext, snap.settings.selectedCityId, snap.settings.prayerMethodId, snap.settings.asrHanafi)
-        snap.bookmarks.size
+        SakinahLaunchThemeCache.writeThemeMode(appContext, snap.settings.themeMode)
+        SakinahReminderWorker.syncSchedules(appContext, snap.settings)
+        safeBookmarks.forEach { bm -> storage.upsertBookmark(bm) }
+        SakinahPrayerWidget.syncAndRefresh(
+            context = appContext,
+            cityId = snap.settings.selectedCityId,
+            methodId = snap.settings.prayerMethodId,
+            asrHanafi = snap.settings.asrHanafi,
+            customLat = snap.settings.customLat,
+            customLon = snap.settings.customLon,
+            customLabel = snap.settings.customLocationLabel,
+        )
+        safeBookmarks.size
     }
 
     fun startPackDownload(pack: DownloadPackId) {
-        viewModelScope.launch { downloadManager.downloadPack(pack) }
+        viewModelScope.launch {
+            downloadManager.downloadPack(pack).onSuccess {
+                onlineRepo.invalidateOfflineCaches()
+            }
+        }
     }
 
     fun startRecitationDownload(rec: RecitationMeta) {
@@ -300,7 +398,10 @@ class SakinahViewModel(application: Application) : AndroidViewModel(application)
     fun cancelDownload(key: String) = downloadManager.cancelDownload(key)
 
     fun deleteDownload(key: String) {
-        viewModelScope.launch { downloadManager.deleteDownload(key) }
+        viewModelScope.launch {
+            downloadManager.deleteDownload(key)
+            onlineRepo.invalidateOfflineCaches()
+        }
     }
 
     fun playRecitation(rec: RecitationMeta) {
@@ -351,6 +452,28 @@ object SakinahDomainLogic {
         }
     }
 
+    fun isConsecutiveDateKey(previousKey: String, todayKey: String): Boolean {
+        val prevParts = previousKey.split("-").mapNotNull { it.toIntOrNull() }
+        val todayParts = todayKey.split("-").mapNotNull { it.toIntOrNull() }
+        if (prevParts.size != 3 || todayParts.size != 3) return false
+        val cal = Calendar.getInstance(Locale.US).apply {
+            isLenient = false
+            set(Calendar.YEAR, prevParts[0])
+            set(Calendar.MONTH, prevParts[1] - 1)
+            set(Calendar.DAY_OF_MONTH, prevParts[2])
+            set(Calendar.HOUR_OF_DAY, 12)
+            set(Calendar.MINUTE, 0)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+            add(Calendar.DAY_OF_YEAR, 1)
+        }
+        return runCatching {
+            cal.get(Calendar.YEAR) == todayParts[0] &&
+                (cal.get(Calendar.MONTH) + 1) == todayParts[1] &&
+                cal.get(Calendar.DAY_OF_MONTH) == todayParts[2]
+        }.getOrDefault(false)
+    }
+
     fun toggleDailyWard(current: ReadingSettings, todayDateKey: String): ReadingSettings {
         val alreadyToday = current.dailyWardDateKey == todayDateKey && current.dailyWardCompletedToday
         return if (alreadyToday) {
@@ -359,10 +482,10 @@ object SakinahDomainLogic {
                 dailyWardStreak = (current.dailyWardStreak - 1).coerceAtLeast(0),
             )
         } else {
-            val nextStreak = if (current.dailyWardDateKey == todayDateKey) {
-                current.dailyWardStreak.coerceAtLeast(1)
-            } else {
-                current.dailyWardStreak + 1
+            val nextStreak = when {
+                current.dailyWardDateKey == todayDateKey -> current.dailyWardStreak + 1
+                isConsecutiveDateKey(current.dailyWardDateKey, todayDateKey) -> current.dailyWardStreak + 1
+                else -> 1
             }
             current.copy(
                 dailyWardCompletedToday = true,
@@ -370,6 +493,54 @@ object SakinahDomainLogic {
                 dailyWardStreak = nextStreak,
             )
         }
+    }
+
+    private val SAFE_STATIC_ROUTES = setOf(
+        "home", "library", "quran", "adhkar", "more",
+        "madhabs", "prayer", "tasbih", "recitations",
+        "search", "downloads", "saved", "settings", "methodology",
+    )
+    private val SAFE_QURAN_ROUTE = Regex("""^quran/([1-9]|[1-9][0-9]|10[0-9]|11[0-4])$""")
+    private val SAFE_HADITH_COL_ROUTE = Regex("""^hadith/(bukhari|muslim)$""")
+    private val SAFE_HADITH_BOOK_ROUTE = Regex("""^hadith/(bukhari|muslim)/\d{1,3}$""")
+    private val SAFE_SHAMELA_ROUTE = Regex("""^shamela/\d{1,8}/\d{1,6}$""")
+    private val SAFE_SECTION_ROUTE = Regex("""^section/[a-zA-Z0-9_-]{1,64}$""")
+    private val SAFE_READER_ROUTE = Regex("""^reader/[a-zA-Z0-9_-]{1,96}$""")
+
+    fun isSafeInternalRoute(route: String): Boolean {
+        val r = route.trim()
+        if (r.isEmpty()) return false
+        return r in SAFE_STATIC_ROUTES ||
+            SAFE_QURAN_ROUTE.matches(r) ||
+            SAFE_HADITH_COL_ROUTE.matches(r) ||
+            SAFE_HADITH_BOOK_ROUTE.matches(r) ||
+            SAFE_SHAMELA_ROUTE.matches(r) ||
+            SAFE_SECTION_ROUTE.matches(r) ||
+            SAFE_READER_ROUTE.matches(r)
+    }
+
+    /**
+     * Parses a `sakinah://...` deep link into a validated internal NavHost route, or null if invalid.
+     * Examples:
+     * - `sakinah://quran/18` -> `quran/18`
+     * - `sakinah://hadith/bukhari/1` -> `hadith/bukhari/1`
+     * - `sakinah://shamela/6910/12` -> `shamela/6910/12`
+     * - `sakinah://prayer` -> `prayer`
+     */
+    fun parseDeepLinkRoute(rawUri: String?): String? {
+        val trimmed = rawUri?.trim().orEmpty()
+        if (!trimmed.startsWith("sakinah://", ignoreCase = true)) return null
+        val path = trimmed.substringAfter("://")
+            .substringBefore('?')
+            .substringBefore('#')
+            .trim('/')
+        if (path.isEmpty()) return null
+        val normalized = if (path.startsWith("shamela/") && path.count { it == '/' } == 1) {
+            "$path/1"
+        } else {
+            path
+        }
+        return normalized.takeIf { isSafeInternalRoute(it) }
     }
 
     fun incrementTasbih(current: ReadingSettings, todayDateKey: String, delta: Int = 1): ReadingSettings {

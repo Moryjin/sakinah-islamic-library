@@ -6,11 +6,9 @@ import com.app.sakinah.core.model.ShamelaTocItem
 import com.app.sakinah.core.security.SakinahSecurityPolicy
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.TimeUnit
 
 object ShamelaHtmlParser {
     private val BOOK_URL_REGEX = Regex("""https://shamela\.ws/book/(\d+)""")
@@ -39,11 +37,11 @@ object ShamelaHtmlParser {
             .replace("&apos;", "'")
         s = NUMERIC_ENTITY_REGEX.replace(s) { m ->
             val code = m.groupValues[1].toIntOrNull() ?: return@replace m.value
-            code.toChar().toString()
+            if (Character.isValidCodePoint(code)) String(Character.toChars(code)) else m.value
         }
         s = HEX_ENTITY_REGEX.replace(s) { m ->
             val code = m.groupValues[1].toIntOrNull(16) ?: return@replace m.value
-            code.toChar().toString()
+            if (Character.isValidCodePoint(code)) String(Character.toChars(code)) else m.value
         }
         return s
     }
@@ -148,10 +146,7 @@ object ShamelaHtmlParser {
 class ShamelaReaderRepository(
     cacheDir: File? = null,
 ) {
-    private val http = OkHttpClient.Builder()
-        .connectTimeout(20, TimeUnit.SECONDS)
-        .readTimeout(30, TimeUnit.SECONDS)
-        .build()
+    private val http = SakinahTrustedHttp.newClient(connectTimeoutSec = 20L, readTimeoutSec = 30L)
 
     private val diskDir: File? = cacheDir?.let { File(it, "shamela_offline_cache").apply { mkdirs() } }
     private val indexCache = ConcurrentHashMap<Int, ShamelaBookIndex>()
@@ -174,7 +169,7 @@ class ShamelaReaderRepository(
             ?: error("الرابط خارج قائمة مصادر سَكينة الموثوقة.")
         val req = Request.Builder()
             .url(safeUrl)
-            .header("User-Agent", "SakinahIslamicLibrary/2.3 (Android; Native Reader)")
+            .header("User-Agent", "SakinahIslamicLibrary/4.0 (Android; Native Reader)")
             .build()
         http.newCall(req).execute().use { resp ->
             if (!resp.isSuccessful) error("تعذر جلب الصفحة من المكتبة الشاملة (HTTP ${resp.code})")
