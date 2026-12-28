@@ -1,11 +1,11 @@
 <p align="center">
-  <img src="website/assets/icon.png" alt="Sakinah Brand Icon" width="112" height="112" />
+  <img src="website/assets/icon.png" alt="Sakinah Icon" width="112" height="112" />
 </p>
 
-<h1 align="center">Sakinah (<code>v4.0.0</code>)</h1>
+<h1 align="center">Sakinah</h1>
 
 <p align="center">
-  Open-source Arabic Islamic library for Android, built around mandatory source attribution with zero ads, zero tracking, and zero AI.
+  An open-source Arabic Islamic library for Android built for quiet reading, with every text tied to its source and no ads, accounts, or AI chat.
 </p>
 
 <p align="center">
@@ -17,100 +17,106 @@
 <p align="center">
   <a href="README.md">العربية</a> ·
   <strong>English</strong> ·
-  <a href="https://moryjin.github.io/sakinah-islamic-library/">Live Website</a> ·
+  <a href="https://moryjin.github.io/sakinah-islamic-library/">Website</a> ·
   <a href="https://github.com/Moryjin/sakinah-islamic-library/releases/latest">Download v4.0.0</a> ·
-  <a href="#offline-matrix">Offline Matrix</a> ·
-  <a href="#audio-licenses">Audio Licenses</a> ·
-  <a href="#privacy-and-provenance">Privacy &amp; Provenance</a>
+  <a href="#offline-matrix">Offline support</a> ·
+  <a href="#audio-licenses">Audio licenses</a> ·
+  <a href="#privacy-and-provenance">Privacy</a>
 </p>
 
 <p align="center">
-  <img src="docs/images/sakinah-v4-showcase.png" alt="Sakinah v4.0.0 Dark, Light, and Tablet Screenshots" width="100%" />
+  <img src="docs/images/sakinah-v4-showcase.png" alt="Sakinah Dark, Light, and Tablet screenshots" width="100%" />
 </p>
 
-## "No Source, No Text" and Its Clear Limits
+## Why Sakinah exists
 
-Sakinah is built around one rule: every religious text displayed in the app must carry its source. [`SakinahSecurityPolicy`](core/security/src/main/kotlin/com/app/sakinah/core/security/SakinahSecurityPolicy.kt) enforces a complete `CitationProofCard` pointing to an allowlisted HTTPS domain before content is rendered.
+Most Islamic apps on Android are crowded with banners, unsourced quotes, or chatbot widgets guessing at religious answers. Sakinah started from a simpler goal: open the Quran, Sahih al-Bukhari, or a classical fiqh book in clear Arabic typography, and see exactly where the text comes from.
 
-Two practical caveats are worth stating plainly:
-- Attribution proves which digital source a text comes from, not 100% parity with a printed critical edition or immunity from upstream typos. Upstream datasets for the Quran, Hadith, and books are documented in [`SECURITY.md`](SECURITY.md).
-- Sakinah itself includes no ads, analytics, or user accounts. When you open a book in the in-app Shamela reader or stream online audio, your device connects directly to the third-party host (`shamela.ws`, `api.alquran.cloud`, `cdn.jsdelivr.net`, `hisnmuslim.com`, `cdn.islamic.network`, or `upload.wikimedia.org`), which sees your IP address and the requested path.
+The app enforces one rule throughout: **no source, no text**. Before any religious entry renders, [`SakinahSecurityPolicy`](core/security/src/main/kotlin/com/app/sakinah/core/security/SakinahSecurityPolicy.kt) checks that it carries a complete `CitationProofCard` pointing to an allowlisted HTTPS domain. On the network side, `SakinahTrustedHttp` blocks SSL downgrades and verifies every HTTP redirect hop against that same allowlist, backed by `usesCleartextTraffic="false"` in the Android manifest.
 
-## What's Inside `Sakinah v4.0.0`
+Two caveats are worth keeping in mind:
+- A citation card confirms which digital dataset supplied a text. It does not guarantee 100% parity with a printed critical edition or immunity from upstream typos. Upstream sources are listed in [`SECURITY.md`](SECURITY.md).
+- Sakinah itself includes no ads, telemetry, or login screens. When you read a book from Shamela or stream recitations online, your phone connects directly to the upstream host (`shamela.ws`, `api.alquran.cloud`, `cdn.jsdelivr.net`, `hisnmuslim.com`, `cdn.islamic.network`, or `upload.wikimedia.org`), which sees your IP address and the requested path.
 
-Version `v4.0.0` adds Dark and Light Liquid Glass themes alongside the three classic themes, a persistent tablet navigation rail (`>= 600dp`), subtle haptic feedback, a new app icon, permanent `RSA-2048` release signing (`SHA-256: 09:98:54:CA:88:D1:4E:4B:BD:14:5C:3C:C6:17:33:24:C7:CF:A4:31:CD:89:6A:DD:CA:04:18:85:08:ED:C8:2F`), and a CI check enforcing zero AI SDKs or dependencies.
+## What is in the app
 
-Core reading and daily worship tools include:
-- **Offline Astronomical Prayer Times & Qibla**: Local `Jean Meeus` solar engine for `6` calculation methods and `27` cities (plus optional local `GPS`), a `60fps` sky dome tracking the sun and crescent, local Hijri date, and a `±4.5°` magnetic Qibla compass with haptic alignment lock.
-- **Quran, Khatmah Planner & Hifz Mode**: Uthmani script in continuous or verse-by-verse view, configurable `15 / 30 / 60`-day reading plans, tap-to-reveal verse veiling for memorization review, and shareable `1080×1350 PNG` verse and Hadith cards exported via `FileProvider`.
-- **Hadith, Adhkar & Tasbih**: Sahih al-Bukhari (`97` books), Sahih Muslim (`57` sections), Hisn al-Muslim dhikr cards, a `60fps` gliding bead Tasbih with `7` cited prophetic adhkar, and local `WorkManager` reminders.
-- **In-App Shamela Reader**: Read `48` classical books from `shamela.ws` inside the app with searchable TOC, separated footnotes, in-page filtering, saved page progress in `Room`, citation-formatted copy, and a one-tap button to open in your external browser.
-- **Background Audio (`Media3`)**: Lock-screen and Bluetooth playback for all `114` Surahs with speed controls (`0.75x` to `1.5x`), repeat-one for memorization, and a sleep timer (`15 / 30 / 45 / 60` min).
+Sakinah is a native Android app (`Kotlin 2.1.20` and `Jetpack Compose Material 3`) that adapts to phones and tablets (`>= 600dp` with a side navigation rail). You can pick from three base themes (Parchment, Mihrab dark, and AMOLED), toggle translucent Liquid Glass chrome on the bottom bar and mini-player, and choose a dedicated reading surface (Paper, Sepia, Night, or Black) with zero translucency behind text.
+
+All Arabic fonts are bundled locally (`0` network font requests): `Amiri Quran` for Uthmani script, `Amiri` for Hadith and classical books, and `IBM Plex Sans Arabic` plus `Readex Pro` for UI chrome (licenses documented in [`docs/fonts-licenses.md`](docs/fonts-licenses.md)). You can also switch between Arabic-Indic (`٠١٢٣`) and Western (`0123`) numerals, and every theme and reading surface is unit-tested against `WCAG AA` contrast ratios.
+
+Daily reading and worship tools include:
+- The full Quran (`114` Surahs in Uthmani script) in continuous Mushaf or verse-by-verse mode, a `15 / 30 / 60`-day Khatmah planner, tap-to-reveal Hifz mode for memorization review, and `1080×1350 PNG` verse and Hadith cards rendered with `Amiri` and shared via `FileProvider`.
+- Background `Media3` audio for all `114` Surahs with lock-screen and Bluetooth controls, playback speed (`0.75x` to `1.5x`), repeat-one for memorization, and a sleep timer (`15 / 30 / 45 / 60` minutes).
+- Sahih al-Bukhari (`97` books), Sahih Muslim (`57` sections), Hisn al-Muslim adhkar, a gliding-bead Tasbih with `7` cited prophetic adhkar, and local `WorkManager` reminders.
+- Offline astronomical prayer times (`Jean Meeus` solar math for `6` methods and `27` cities plus optional local `GPS`, synced to the home-screen prayer widget), a live solar sky dome, local Hijri date, and a `±4.5°` magnetic Qibla compass.
+- An in-app reader for `48` classical books on `shamela.ws` with TOC navigation, separated footnotes, in-page filtering, saved reading bookmarks in `Room`, citation-formatted copy, and a button to open any page in your browser, alongside validated JSON backup/restore and `sakinah://` deep links.
 
 <p align="center">
   <img src="docs/images/sakinah-v22-screens-showcase.png" alt="Sakinah Home, Shamela Reader, Prayer and Qibla, and Audio Player" width="100%" />
 </p>
 
 <a id="offline-matrix"></a>
-## Offline vs. Downloadable vs. Online
+## What works offline
 
-Because the signed APK is only `4.57 MB`, multi-megabyte text collections and audio recitations are fetched on demand or downloaded locally rather than bundled inside the installer:
+The signed `v4.0.0` APK stays at `4.57 MB` because multi-megabyte corpora and audio files are fetched on demand or downloaded locally instead of packed into the installer:
 
-| Feature / Corpus | Works Offline Out of the Box? | Downloadable Locally? | Needs Live Internet? |
-| :--- | :---: | :---: | :---: |
-| Prayer Times (`27` cities + optional GPS) & 60fps Qibla Compass | Yes (100% local) | Not needed | No |
-| Interactive Tasbih (`7` cited adhkar) & `WorkManager` Reminders | Yes (100% local) | Not needed | No |
-| Bundled Core Library (`sakinah_library_v2.json`), Bookmarks (`Room`) & Catalog | Yes | Not needed | No |
-| Full Quran (`114` Surahs, Uthmani script) | No (fetched on open) | Yes (`pack:quran` from `api.alquran.cloud`) | Until pack downloaded |
-| Sahih al-Bukhari (`97` books) & Sahih Muslim (`57` sections) | No (fetched on open) | Yes (`pack:bukhari`, `pack:muslim` from `jsDelivr`) | Until packs downloaded |
-| Quran (`114` Surahs) & Wikimedia Audio Recitations | No (streamed) | Yes (per-track download to `sakinah_audio`) | For streaming or first download |
-| Hisn al-Muslim Full Adhkar Categories (`hisnmuslim.com`) | No (session RAM cache only) | No | Yes |
-| In-App Shamela Book Reader (`48` books from `shamela.ws`) | No (session RAM cache only) | No | Yes |
-| External Reference Links (`binbaz.org.sa`, `sunnah.com`, `dorar.net`) | No | No | Yes (external browser) |
+| Feature or dataset | Works offline right away? | Saved locally on disk? | When is internet needed? |
+| :--- | :---: | :---: | :--- |
+| Prayer times (`27` cities + optional GPS) and Qibla compass | Yes (100% local) | Not needed | Never |
+| Interactive Tasbih (`7` cited adhkar) and `WorkManager` reminders | Yes (100% local) | Not needed | Never |
+| Bundled core library (`sakinah_library_v2.json`) and bookmarks (`Room`) | Yes | Not needed | Never |
+| Full Quran (`114` Surahs, Uthmani script) | No (fetched on open) | Yes (`pack:quran` from `api.alquran.cloud`) | Until the pack is downloaded |
+| Sahih al-Bukhari (`97` books) and Sahih Muslim (`57` sections) | No (fetched on open) | Yes (`pack:bukhari`, `pack:muslim` from `jsDelivr`) | Until the packs are downloaded |
+| Quran (`114` Surahs) and Wikimedia audio recitations | No (streamed) | Yes (saved per track in `sakinah_audio`) | For streaming or first download |
+| Hisn al-Muslim categories (`hisnmuslim.com`) | No | Yes (opened categories cache to `hisn_offline_cache`) | First time opening a category |
+| In-app Shamela reader (`48` books from `shamela.ws`) | No | Yes (opened indexes and pages cache to `shamela_offline_cache`) | First time opening a page |
+| External references (`binbaz.org.sa`, `sunnah.com`, `dorar.net`) | No | No | Always (external browser) |
 
-## 49 References: Four Fiqh Madhabs & Athari/Salafi Creed
+## 49 references: four fiqh madhabs and Athari/Salafi creed
 
 <p align="center">
   <img src="docs/images/sakinah-v22-madhabs-showcase.png" alt="Four Madhabs and Athari Creed catalog of 48 Shamela books and 1 BinBaz reference" width="100%" />
 </p>
 
-The catalog lists `49` references in total: `48` classical books hosted on `shamela.ws` readable inside the built-in reader (**Hanafi 9**, **Maliki 9**, **Shafi'i 10**, **Hanbali 10**, **Athari & Salafi Creed 10**), plus `1` external reference ([Imam Ibn Baz Fatawa](https://binbaz.org.sa/categories/fiqhi) on `binbaz.org.sa`, opened in your browser).
+The catalog holds `49` references in total: `48` classical books hosted on `shamela.ws` readable inside the app (Hanafi `9`, Maliki `9`, Shafi'i `10`, Hanbali `10`, Athari and Salafi creed `10`), plus `1` external reference ([Imam Ibn Baz Fatawa](https://binbaz.org.sa/categories/fiqhi) on `binbaz.org.sa`, opened in your browser).
 
-The fifth section is titled **Athari & Salafi Creed (`العقيدة الأثرية ومنهج السلف`)** rather than the broader "Ahl al-Sunnah" label so the title accurately reflects its `11` texts while respecting that large Sunni communities follow the Ash'ari and Maturidi creed traditions. Verified pull requests adding clearly labeled Ash'ari or Maturidi classical creed sections are welcome.
+The fifth section is named **Athari & Salafi Creed (`العقيدة الأثرية ومنهج السلف`)** instead of the broader "Ahl al-Sunnah" label so it accurately describes its `11` texts while respecting that large Sunni communities follow the Ash'ari and Maturidi schools. Pull requests adding clearly labeled, sourced Ash'ari or Maturidi classical creed sections are welcome.
 
-Live link availability was checked manually during curation. Automated CI unit tests in [`SakinahSecurityUnitTest.kt`](core/security/src/test/kotlin/com/app/sakinah/core/security/SakinahSecurityUnitTest.kt) run offline and verify HTTPS syntax, allowlist membership, unique IDs, required metadata, and the exact `48 + 1` split without making flaky live network calls.
+Links were verified manually during curation. Automated CI tests in [`SakinahSecurityUnitTest.kt`](core/security/src/test/kotlin/com/app/sakinah/core/security/SakinahSecurityUnitTest.kt) run offline and verify HTTPS syntax, allowlist membership, unique IDs, required metadata, and the exact `48 + 1` split without flaky live network checks.
 
 <a id="audio-licenses"></a>
-## Audio Reciters & Actual Licenses
+## Audio reciters and actual licenses
 
 Not all audio in Sakinah is `CC0`. Per-track attribution and source URLs are listed in [`docs/audio-sources.md`](docs/audio-sources.md):
 
-| Audio Group | Reciters / Tracks | Upstream Host | Actual License Status |
+| Audio group | Reciters or tracks | Upstream host | Actual license status |
 | :--- | :--- | :--- | :--- |
-| Full 114-Surah Recitations | Mishary Alafasy (`ar.alafasy`), Abdul Basit (`ar.abdulbasitmurattal`), Abdullah Basfar (`ar.abdullahbasfar`) | `cdn.islamic.network` | **Not `CC0`**: streamed via Islamic Network's free public API for personal, non-commercial listening; no `CC0` dedication exists. |
-| Wikimedia Curated (`3` tracks) | Al-Fatihah (`Ibrahimmusa4`), Al-Fatihah Hamzah style (`PeaceSeekers`), Ayat al-Kursi by Saud Al-Shuraim (`StroveAnimations`) | `Wikimedia Commons` | **`CC0 1.0`** *(third-party upload note applies to the Al-Shuraim track before commercial reuse)*. |
-| Wikimedia Curated (`1` track) | Ayat al-Kursi by Sheikh Maher Al-Muaiqly (`Science&Vérité`) | `Wikimedia Commons` | **`CC BY-SA 4.0`** *(Attribution + ShareAlike required, not `CC0`)*. |
-| Wikimedia Curated (`1` track) | Al-Baqarah 2:256 by Sheikh Abdul Rahman Al-Sudais (`Fauzan`) | `Wikimedia Commons` | **`CC BY 4.0`** *(Attribution required, not `CC0`)*. |
+| Full 114-Surah recitations | Mishary Alafasy (`ar.alafasy`), Abdul Basit (`ar.abdulbasitmurattal`), Abdullah Basfar (`ar.abdullahbasfar`) | `cdn.islamic.network` | **Not `CC0`**: streamed via Islamic Network's free public API for personal, non-commercial listening; no `CC0` dedication exists. |
+| Wikimedia curated (`3` tracks) | Al-Fatihah (`Ibrahimmusa4`), Al-Fatihah Hamzah style (`PeaceSeekers`), Ayat al-Kursi by Saud Al-Shuraim (`StroveAnimations`) | `Wikimedia Commons` | **`CC0 1.0`** *(check third-party upload provenance on the Al-Shuraim track before commercial reuse)*. |
+| Wikimedia curated (`1` track) | Ayat al-Kursi by Sheikh Maher Al-Muaiqly (`Science&Vérité`) | `Wikimedia Commons` | **`CC BY-SA 4.0`** *(Attribution + ShareAlike required, not `CC0`)*. |
+| Wikimedia curated (`1` track) | Al-Baqarah 2:256 by Sheikh Abdul Rahman Al-Sudais (`Fauzan`) | `Wikimedia Commons` | **`CC BY 4.0`** *(Attribution required, not `CC0`)*. |
 
 <a id="privacy-and-provenance"></a>
-## Privacy & Google Play Pre-Release Notice
+## Privacy and Google Play notice
 
-Sakinah collects no telemetry, ads, or user accounts. Using the in-app Shamela reader makes direct HTTPS requests to `shamela.ws/book/{id}/{page}`, which exposes your IP address, book ID, and page number to `shamela.ws`.
+Sakinah has no analytics, ad SDKs (`AD_ID` is blocked in CI), `RECORD_AUDIO`, or AI dependencies. Reading pages from `shamela.ws` inside the app sends direct HTTPS requests to `shamela.ws/book/{id}/{page}`, which exposes your IP address, book ID, and page number to `shamela.ws`.
 
-Before commercial or Google Play publication, fetching and parsing `shamela.ws` HTML inside the app and streaming third-party Quran recitations from `cdn.islamic.network` should be reviewed against `shamela.ws` Terms of Use and audio rights holders. The reader already includes a one-tap **Open in External Browser** button. Full permission details (including optional `ACCESS_COARSE_LOCATION` for GPS prayer and Qibla) are documented in [`SECURITY.md`](SECURITY.md).
+Before commercial or Google Play distribution, review `shamela.ws` Terms of Use and recitation rights for `cdn.islamic.network` (the reader already provides a one-tap external browser button). Full permission details, including optional `ACCESS_COARSE_LOCATION` for local GPS prayer and Qibla, plus the permanent `RSA-2048` signing certificate (`SHA-256: 09:98:54:CA:88:D1:4E:4B:BD:14:5C:3C:C6:17:33:24:C7:CF:A4:31:CD:89:6A:DD:CA:04:18:85:08:ED:C8:2F`), are documented in [`SECURITY.md`](SECURITY.md).
 
-## Official Downloads (`v4.0.0`)
+## Downloads (latest tagged release `v4.0.0`)
 
 | Artifact | Size | SHA-256 |
 | :--- | :--- | :--- |
 | [**`sakinah-v4.0.0-kotlin.apk`**](https://github.com/Moryjin/sakinah-islamic-library/releases/download/v4.0.0/sakinah-v4.0.0-kotlin.apk) | `4.57 MB` | `08e0771cc6e1c28554fbe9f2380c4ff1c5d98155e1fd9126bc7dd21e0417dee0` |
 | [**`sakinah-v4.0.0-play.aab`**](https://github.com/Moryjin/sakinah-islamic-library/releases/download/v4.0.0/sakinah-v4.0.0-play.aab) | `8.21 MB` | `74cf3879bf7c10abc8521fd07b9071ea191643283ef46fed9b9efb654a2ad9f4` |
 
+*(Fresh signed CI artifacts from `main` are also built on every push in [GitHub Actions](https://github.com/Moryjin/sakinah-islamic-library/actions/workflows/ci.yml)).*
+
 <details>
-<summary>Build &amp; verify locally</summary>
+<summary>Build and test locally</summary>
 
 ```bash
-./gradlew :core:model:test :core:security:test :core:database:testDebugUnitTest :core:data:testDebugUnitTest :app:testDebugUnitTest
+./gradlew :core:model:test :core:security:test :core:database:testDebugUnitTest :core:data:testDebugUnitTest :core:ui:testDebugUnitTest :app:testDebugUnitTest
 ./gradlew :app:assembleRelease :app:bundleRelease
 ```
 
@@ -118,4 +124,4 @@ Before commercial or Google Play publication, fetching and parsing `shamela.ws` 
 
 ## License
 
-Released under the [MIT License](LICENSE). The legacy Expo v1 codebase is preserved on [`archive/expo-v1`](https://github.com/Moryjin/sakinah-islamic-library/tree/archive/expo-v1).
+Released under the [MIT License](LICENSE). Bundled font licenses are listed in [docs/fonts-licenses.md](docs/fonts-licenses.md), and the archived Expo v1 codebase lives on [`archive/expo-v1`](https://github.com/Moryjin/sakinah-islamic-library/tree/archive/expo-v1).
